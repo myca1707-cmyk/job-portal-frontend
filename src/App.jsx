@@ -12,7 +12,7 @@ import AudienceSplit from "./AudienceSplit";
 import ReferFriend from './ReferFriend';
 import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge";
 
-const API_BASE = "https://NEW-DOMAIN-HERE";
+const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
 
 // ================= ABOUT SECTION (tabbed: About Us / Founder / Vision / Mission / Achievements) =================
 function AboutSection() {

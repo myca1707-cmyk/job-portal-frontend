@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const API_BASE = 'https://NEW-DOMAIN-HERE';
+const API_BASE = 'https://job-portal-backend-production-6d9d.up.railway.app';
 
 const DOMAINS = ['all', 'Engineering', 'Polytechnic', 'Arts and Science', 'ITI'];
 
