@@ -1,10 +1,15 @@
 import { useState, useEffect, useRef } from "react";
+import "./InterviewCall.css";
 
-function fmt(total) {
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
+const BAR_HEIGHTS = [10, 14, 18, 22, 26];
+const QUESTIONS = ["Introduce yourself", "Current role and notice period", "Expected salary"];
+
+const ICONS = {
+  mic: ["M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z", "M19 11a7 7 0 0 1-14 0M12 18v3"],
+  cam: ["M3 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z", "m15 10 6-3v10l-6-3"],
+  share: ["M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", "M8 20h8M12 16v4"],
+  end: ["M3 15c5-5 13-5 18 0l-2 3-3-1.5V14c-2.5-1-5.5-1-8 0v2.5L5 18l-2-3Z"],
+};
 
 const CONN_LABELS = {
   new: "Connecting...",
@@ -13,6 +18,45 @@ const CONN_LABELS = {
   disconnected: "Weak connection",
   failed: "Reconnecting...",
 };
+
+function Icon({ name, off }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name].map((d) => <path key={d} d={d} />)}
+      {off && <path d="M4 4l16 16" />}
+    </svg>
+  );
+}
+
+function Ctl({ label, icon, onClick, off, on }) {
+  return (
+    <div className="ic-ctl">
+      <button type="button" className={`ic-btn${off ? " off" : ""}${on ? " on" : ""}`} aria-label={label} onClick={onClick}>
+        <Icon name={icon} off={off} />
+      </button>
+      <span className="ic-lbl">{label}</span>
+    </div>
+  );
+}
+
+function fmt(total) {
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function formatIST(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }) + " IST";
+}
 
 export default function InterviewCall({ roomToken, role, token, interviewId, apiBase, onExit }) {
   const isRecruiter = role === "recruiter";
@@ -31,6 +75,9 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
   const [devices, setDevices] = useState({ cams: [], mics: [] });
   const [camId, setCamId] = useState("");
   const [micId, setMicId] = useState("");
+  const [info, setInfo] = useState(null);
+  const [cand, setCand] = useState(null);
+  const [checks, setChecks] = useState([false, false, false]);
   const [result, setResult] = useState("selected");
   const [notes, setNotes] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
@@ -68,6 +115,40 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
   useEffect(() => {
     attach();
   });
+
+  // ---------- who and what this interview is ----------
+
+  useEffect(() => {
+    const headers = { Authorization: `Bearer ${token}` };
+    const listUrl = isRecruiter ? `${apiBase}/interviews/recruiter/mine` : `${apiBase}/interviews/candidate/mine`;
+    fetch(listUrl, { headers })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list) => {
+        const found = (Array.isArray(list) ? list : []).find((i) => i.room_token === roomToken);
+        if (!found) return;
+        setInfo(found);
+        if (isRecruiter && found.candidate_id) {
+          fetch(`${apiBase}/candidates/${found.candidate_id}`, { headers })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((c) => c && setCand(c))
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function openResume() {
+    if (!info) return;
+    try {
+      const res = await fetch(`${apiBase}/candidates/${info.candidate_id}/resume`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error("no resume");
+      const blob = await res.blob();
+      window.open(window.URL.createObjectURL(blob), "_blank");
+    } catch (e) {
+      setMessage("Couldn't open the resume. The candidate may not have uploaded one.");
+    }
+  }
 
   // ---------- camera and microphone ----------
 
@@ -383,11 +464,13 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
 
   // ---------- recruiter result ----------
 
+  const ivId = interviewId || (info ? info.id : null);
+
   async function saveResult() {
     setSaving(true);
     setSaveMsg("");
     try {
-      const res = await fetch(`${apiBase}/interviews/${interviewId}/complete`, {
+      const res = await fetch(`${apiBase}/interviews/${ivId}/complete`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ result, recruiter_notes: notes }),
@@ -425,146 +508,222 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
 
   // ---------- screens ----------
 
-  const tile = { position: "relative", background: "#0A1930", borderRadius: 10, overflow: "hidden", aspectRatio: "16 / 10" };
-  const videoFill = { width: "100%", height: "100%", objectFit: "cover", display: "block" };
+  const title = info && info.job_title ? `Interview: ${info.job_title}` : "Interview";
+  const sub = info
+    ? isRecruiter
+      ? `${info.candidate_name || "Candidate"} · ${info.duration_min} minutes · times in IST`
+      : `${info.company_name ? info.company_name + " · " : ""}${info.duration_min} minutes · times in IST`
+    : "";
+  const otherName = isRecruiter ? (info && info.candidate_name) || "Candidate" : "Recruiter";
+  const candName = (info && info.candidate_name) || "Candidate";
+  const initials = candName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 
-  const preview = (
-    <div style={{ ...tile, maxWidth: 480 }}>
-      <video ref={localVideoRef} autoPlay playsInline muted style={{ ...videoFill, transform: "scaleX(-1)" }} />
-      <span style={{ position: "absolute", left: 8, bottom: 8, fontSize: 12, color: "#fff" }}>Your preview</span>
-    </div>
-  );
+  let statusText = "Check your camera and microphone, then join.";
+  if (phase === "lobby") {
+    statusText = isRecruiter
+      ? peerPresent ? "The candidate is in the lobby." : "Waiting for the candidate to join."
+      : peerPresent ? "The recruiter is here and will start shortly." : "Waiting for the recruiter to start the interview.";
+  }
 
-  const levelBar = (
-    <p className="hint" style={{ margin: "0.5rem 0" }}>
-      Microphone: {"▮".repeat(level)}{"▯".repeat(5 - level)} {level === 0 ? "Speak to test it" : ""}
-    </p>
-  );
+  function toggleCheck(i) {
+    setChecks((c) => c.map((v, idx) => (idx === i ? !v : v)));
+  }
 
   return (
-    <div style={{ maxWidth: 900, margin: "0 auto", padding: "1rem" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: "0.75rem" }}>
-        <h2 className="page-title" style={{ margin: 0 }}>Interview</h2>
+    <div className="ic-root">
+      <div className="ic-head">
+        <div style={{ minWidth: 0 }}>
+          <h1>{title}</h1>
+          {sub && <p className="ic-sub">{sub}</p>}
+        </div>
         {phase === "live" && (
-          <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13 }}>
-            <span>{fmt(seconds)}</span>
-            {connState && <span className="hint">{CONN_LABELS[connState] || connState}</span>}
+          <div className="ic-head-right">
+            <span className="ic-timer">{fmt(seconds)}</span>
+            {connState && (
+              <span className={`ic-badge${connState === "connected" ? "" : " warn"}`}>
+                <i />{CONN_LABELS[connState] || connState}
+              </span>
+            )}
           </div>
         )}
       </div>
 
-      {mediaError && <p className="msg-error">{mediaError}</p>}
-      {message && <p className="msg-error">{message}</p>}
+      {mediaError && <p className="ic-error">{mediaError}</p>}
+      {message && <p className="ic-error">{message}</p>}
 
-      {phase === "precheck" && (
-        <div>
-          {preview}
-          {levelBar}
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.5rem 0" }}>
-            {devices.cams.length > 1 && (
-              <select value={camId} onChange={(e) => { setCamId(e.target.value); startMedia(e.target.value, micId); }}>
-                <option value="">Default camera</option>
-                {devices.cams.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Camera ${i + 1}`}</option>)}
-              </select>
-            )}
-            {devices.mics.length > 1 && (
-              <select value={micId} onChange={(e) => { setMicId(e.target.value); startMedia(camId, e.target.value); }}>
-                <option value="">Default microphone</option>
-                {devices.mics.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}
-              </select>
+      {(phase === "precheck" || phase === "lobby") && (
+        <div className="ic-lobby">
+          <div className="ic-lobby-main">
+            <div className="ic-preview">
+              <video ref={localVideoRef} className="ic-video ic-mirror" autoPlay playsInline muted />
+              <div className="ic-chip">Your preview</div>
+            </div>
+            <div className="ic-meter">
+              <span style={{ fontWeight: 500 }}>Microphone level</span>
+              <div className="ic-meter-bars" aria-hidden="true">
+                {BAR_HEIGHTS.map((h, i) => <span key={h} className={i < level ? "on" : ""} style={{ height: h }} />)}
+              </div>
+              <span className="ic-muted" style={{ fontSize: 13 }}>{level === 0 ? "Speak to test it" : "Your microphone works"}</span>
+            </div>
+            {phase === "precheck" && (devices.cams.length > 1 || devices.mics.length > 1) && (
+              <div className="ic-selects">
+                {devices.cams.length > 1 && (
+                  <div className="ic-field">
+                    <label htmlFor="ic-cam">Camera</label>
+                    <select id="ic-cam" value={camId} onChange={(e) => { setCamId(e.target.value); startMedia(e.target.value, micId); }}>
+                      <option value="">Default camera</option>
+                      {devices.cams.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Camera ${i + 1}`}</option>)}
+                    </select>
+                  </div>
+                )}
+                {devices.mics.length > 1 && (
+                  <div className="ic-field">
+                    <label htmlFor="ic-mic">Microphone</label>
+                    <select id="ic-mic" value={micId} onChange={(e) => { setMicId(e.target.value); startMedia(camId, e.target.value); }}>
+                      <option value="">Default microphone</option>
+                      {devices.mics.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}
+                    </select>
+                  </div>
+                )}
+              </div>
             )}
           </div>
-          <p className="hint">This call isn't recorded. Check that you can see yourself, then join.</p>
-          <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
-            <button className="btn-primary" onClick={join}>Join interview</button>
-            <button onClick={leaveCall}>Back</button>
-          </div>
-        </div>
-      )}
 
-      {phase === "lobby" && (
-        <div>
-          {preview}
-          {levelBar}
-          {isRecruiter ? (
-            peerPresent ? (
-              <>
-                <p style={{ fontWeight: 600 }}>The candidate is in the lobby.</p>
-                <button className="btn-primary" onClick={startInterview}>Start interview</button>
-              </>
-            ) : (
-              <p className="hint">Waiting for the candidate to join. You can start as soon as they arrive.</p>
-            )
-          ) : (
-            <p style={{ fontWeight: 600 }}>
-              {peerPresent ? "The recruiter is here and will let you in shortly." : "Waiting for the recruiter to join and start the interview."}
-            </p>
-          )}
-          <div style={{ marginTop: "0.75rem" }}>
-            <button onClick={leaveCall}>Leave</button>
+          <div className="ic-card">
+            <div>
+              <h2>{(info && info.job_title) || "Interview"}</h2>
+              {info && (
+                <p className="ic-muted" style={{ marginTop: 4, fontSize: 14, lineHeight: "20px" }}>
+                  {formatIST(info.scheduled_at)} · {info.duration_min} minutes
+                </p>
+              )}
+            </div>
+            <div className="ic-status"><i /><span>{statusText}</span></div>
+            {!isRecruiter && info && info.instructions && (
+              <p className="ic-note">Note from the recruiter: {info.instructions}</p>
+            )}
+            <p className="ic-note">This call isn't recorded. It's encrypted between you and the other person.</p>
+            <div className="ic-actions">
+              {phase === "precheck" && <button type="button" className="ic-primary" onClick={join}>Join interview</button>}
+              {phase === "lobby" && isRecruiter && peerPresent && (
+                <button type="button" className="ic-primary" onClick={startInterview}>Start interview</button>
+              )}
+              <button type="button" className="ic-secondary" onClick={leaveCall}>{phase === "precheck" ? "Back to dashboard" : "Leave"}</button>
+            </div>
           </div>
         </div>
       )}
 
       {phase === "live" && (
-        <div>
-          <div style={tile}>
-            <video ref={remoteVideoRef} autoPlay playsInline style={videoFill} />
-            {!hasRemote && (
-              <p style={{ position: "absolute", inset: 0, margin: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", textAlign: "center", padding: "1rem" }}>
-                {peerPresent ? "Connecting video..." : "Waiting for the other person to join..."}
-              </p>
-            )}
-            <div style={{ position: "absolute", right: 10, top: 10, width: 120, aspectRatio: "4 / 3", background: "#1B2B48", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(255,255,255,0.4)" }}>
-              <video ref={localVideoRef} autoPlay playsInline muted style={{ ...videoFill, transform: "scaleX(-1)" }} />
+        <div className={`ic-live${isRecruiter ? " ic-recruiter" : ""}`}>
+          <div className="ic-main">
+            <div className="ic-stage">
+              <video ref={remoteVideoRef} className="ic-video" autoPlay playsInline />
+              {!hasRemote && (
+                <div className="ic-wait">{peerPresent ? "Connecting video..." : "Waiting for the other person to join..."}</div>
+              )}
+              {sharing && <div className="ic-banner">You are sharing your screen</div>}
+              {hasRemote && <div className="ic-name">{otherName}</div>}
+              <div className="ic-self">
+                <video ref={localVideoRef} className="ic-video ic-mirror" autoPlay playsInline muted />
+              </div>
+            </div>
+
+            <div className="ic-controls">
+              <div className="ic-pill">
+                <Ctl label={micOn ? "Mute" : "Unmute"} icon="mic" off={!micOn} onClick={toggleMic} />
+                <Ctl label={camOn ? "Camera" : "Camera on"} icon="cam" off={!camOn} onClick={toggleCam} />
+                {canShare && <Ctl label={sharing ? "Stop sharing" : "Share screen"} icon="share" on={sharing} onClick={toggleShare} />}
+                <div className="ic-ctl">
+                  <button type="button" className="ic-end" aria-label={isRecruiter ? "End interview" : "Leave interview"} onClick={isRecruiter ? endInterview : leaveCall}>
+                    <Icon name="end" />{isRecruiter ? "End interview" : "Leave"}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "center", marginTop: "0.75rem" }}>
-            <button onClick={toggleMic}>{micOn ? "Mute" : "Unmute"}</button>
-            <button onClick={toggleCam}>{camOn ? "Camera off" : "Camera on"}</button>
-            <button onClick={toggleShare}>{sharing ? "Stop sharing" : "Share screen"}</button>
-            {isRecruiter ? (
-              <button onClick={endInterview} style={{ color: "#B3261E" }}>End interview</button>
-            ) : (
-              <button onClick={leaveCall} style={{ color: "#B3261E" }}>Leave</button>
-            )}
-          </div>
+
+          {isRecruiter && (
+            <aside className="ic-panel">
+              <div>
+                <div className="ic-who">
+                  <div className="ic-avatar">{initials}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <h2>{candName}</h2>
+                    <p className="ic-muted" style={{ fontSize: 13, lineHeight: "18px" }}>
+                      {(cand && cand.designation) || (info && info.job_title ? `Applied for ${info.job_title}` : "")}
+                    </p>
+                  </div>
+                </div>
+                <div className="ic-facts">
+                  <span className="ic-muted">Experience</span><span>{(cand && cand.years_of_experience) || "Not shared"}</span>
+                  <span className="ic-muted">Location</span><span>{(cand && cand.location) || "Not shared"}</span>
+                  <span className="ic-muted">Notice period</span><span>{(cand && cand.notice_period) || "Not shared"}</span>
+                </div>
+                <button type="button" className="ic-small" onClick={openResume}>Open resume</button>
+              </div>
+
+              <div>
+                <label className="ic-h" htmlFor="ic-notes">Private notes</label>
+                <textarea
+                  id="ic-notes"
+                  rows={5}
+                  placeholder="Only you can see these. They are added to your result when the call ends."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </div>
+
+              <fieldset>
+                <legend>Questions to cover</legend>
+                {QUESTIONS.map((q, i) => (
+                  <div className="ic-check" key={q}>
+                    <input type="checkbox" id={`ic-q${i}`} checked={checks[i]} onChange={() => toggleCheck(i)} />
+                    <label htmlFor={`ic-q${i}`}>{q}</label>
+                  </div>
+                ))}
+              </fieldset>
+            </aside>
+          )}
         </div>
       )}
 
       {phase === "ended" && (
-        <div className="card">
-          <h3 style={{ marginTop: 0 }}>Interview ended</h3>
+        <div className="ic-ended">
+          <h2>Interview ended</h2>
           {isRecruiter ? (
-            interviewId ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", maxWidth: 360 }}>
-                <label className="hint">Result</label>
-                <select value={result} onChange={(e) => setResult(e.target.value)}>
-                  <option value="selected">Selected</option>
-                  <option value="on_hold">On hold</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-                <label className="hint">Private notes (optional)</label>
-                <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
-                <button className="btn-primary" disabled={saving} onClick={saveResult}>{saving ? "Saving..." : "Save result"}</button>
-                {saveMsg && <p className="hint">{saveMsg}</p>}
-              </div>
+            ivId ? (
+              <>
+                <div className="ic-field">
+                  <label htmlFor="ic-result">Result</label>
+                  <select id="ic-result" value={result} onChange={(e) => setResult(e.target.value)}>
+                    <option value="selected">Selected</option>
+                    <option value="on_hold">On hold</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+                <div className="ic-field">
+                  <label htmlFor="ic-result-notes">Private notes</label>
+                  <textarea id="ic-result-notes" rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} />
+                </div>
+                <button type="button" className="ic-primary" disabled={saving} onClick={saveResult}>{saving ? "Saving..." : "Save result"}</button>
+                {saveMsg && <p className="ic-note">{saveMsg}</p>}
+              </>
             ) : (
-              <p className="hint">Record the result from the Interviews tab.</p>
+              <p className="ic-note">Record the result from the Interviews tab.</p>
             )
           ) : (
-            <p className="hint">Thanks for joining. The recruiter will update you on the next steps.</p>
+            <p className="ic-note">Thanks for joining. The recruiter will update you on the next steps.</p>
           )}
-          <div style={{ marginTop: "1rem" }}>
-            <button onClick={leaveCall}>Back to dashboard</button>
-          </div>
+          <button type="button" className="ic-secondary" onClick={leaveCall}>Back to dashboard</button>
         </div>
       )}
 
       {phase === "error" && (
-        <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
-          <button className="btn-primary" onClick={retry}>Try again</button>
-          <button onClick={leaveCall}>Back</button>
+        <div className="ic-actions" style={{ maxWidth: 320 }}>
+          <button type="button" className="ic-primary" onClick={retry}>Try again</button>
+          <button type="button" className="ic-secondary" onClick={leaveCall}>Back</button>
         </div>
       )}
     </div>
