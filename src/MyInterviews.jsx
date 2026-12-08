@@ -1,6 +1,16 @@
 import { useState, useEffect } from "react";
+import InterviewCalendar from "./InterviewCalendar";
 
 const UPCOMING = ["scheduled", "confirmed", "reschedule_requested"];
+
+function canJoin(iv) {
+  if (iv.status !== "scheduled" && iv.status !== "confirmed") return false;
+  const start = new Date(iv.scheduled_at).getTime();
+  const end = start + iv.duration_min * 60000;
+  const now = Date.now();
+  return now >= start - 10 * 60000 && now <= end + 30 * 60000;
+}
+
 
 const STATUS_LABELS = {
   scheduled: "Waiting for your confirmation",
@@ -76,6 +86,17 @@ function InterviewCard({ iv, token, apiBase, onChanged }) {
       {iv.company_name && <p className="card-meta" style={{ margin: "0.2rem 0 0" }}>{iv.company_name}</p>}
       <p style={{ margin: "0.5rem 0 0" }}>{formatIST(iv.scheduled_at)} · {iv.duration_min} min</p>
       <p className="hint" style={{ marginTop: "0.35rem" }}>{STATUS_LABELS[iv.status] || iv.status}</p>
+      {canJoin(iv) && (
+        <a
+          className="btn-primary"
+          style={{ display: "inline-block", marginTop: "0.5rem", padding: "0.4rem 0.9rem", textDecoration: "none" }}
+          href={`/interview/${iv.room_token}?role=candidate&id=${iv.id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Join call
+        </a>
+      )}
       {iv.instructions && (
         <p className="card-meta" style={{ marginTop: "0.35rem" }}>Note from the recruiter: {iv.instructions}</p>
       )}
@@ -120,6 +141,7 @@ function InterviewCard({ iv, token, apiBase, onChanged }) {
 export default function MyInterviews({ token, apiBase, onBack }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState("list");
   const [error, setError] = useState("");
 
   function load() {
@@ -150,6 +172,13 @@ export default function MyInterviews({ token, apiBase, onBack }) {
         <button className="btn-link" onClick={onBack}>← Back</button>
       )}
       <h2 className="page-title">My Interviews</h2>
+      <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0 1rem" }}>
+        <button className={mode === "list" ? "btn-primary" : ""} onClick={() => setMode("list")}>List</button>
+        <button className={mode === "calendar" ? "btn-primary" : ""} onClick={() => setMode("calendar")}>Calendar</button>
+      </div>
+      {mode === "calendar" && !loading && (
+        <InterviewCalendar items={items} renderCard={(iv) => (<InterviewCard key={iv.id} iv={iv} token={token} apiBase={apiBase} onChanged={load} />)} />
+      )}
 
       {loading && <p className="hint">Loading your interviews...</p>}
       {error && <p className="msg-error">{error}</p>}
@@ -158,7 +187,7 @@ export default function MyInterviews({ token, apiBase, onBack }) {
         <p className="hint">No interviews yet. When a recruiter invites you, it will show up here.</p>
       )}
 
-      {upcoming.length > 0 && (
+      {mode === "list" && upcoming.length > 0 && (
         <>
           <h3 style={{ marginTop: "1rem" }}>Upcoming</h3>
           {upcoming.map((iv) => (
@@ -167,7 +196,7 @@ export default function MyInterviews({ token, apiBase, onBack }) {
         </>
       )}
 
-      {past.length > 0 && (
+      {mode === "list" && past.length > 0 && (
         <>
           <h3 style={{ marginTop: "1.5rem" }}>Past</h3>
           {past.map((iv) => (

@@ -13,6 +13,8 @@ import ReferFriend from './ReferFriend';
 import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge";
 import Disclaimer from "./Disclaimer";
 import MyInterviews from "./MyInterviews";
+import RecruiterInterviews from "./RecruiterInterviews";
+import InterviewCall from "./InterviewCall";
 
 const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
 
@@ -5386,6 +5388,7 @@ function RecruiterShell({ token, onLogout }) {
     { key: "searchCandidates", label: "Search", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-5.6-5.6" },
     { key: "postJob", label: "Post Job", icon: "M12 5v14M5 12h14" },
     { key: "campusExploration", label: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
+    { key: "recruiterInterviews", label: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
   ];
 
   if (isMobile) {
@@ -5416,6 +5419,7 @@ function RecruiterShell({ token, onLogout }) {
           {view === "searchCandidates" && <CandidateSearch token={token} />}
           {view === "postJob" && <PostJobPage token={token} />}
           {view === "campusExploration" && <CampusExplorationPage />}
+          {view === "recruiterInterviews" && <RecruiterInterviews token={token} apiBase={API_BASE} />}
         </div>
 
         <div
@@ -5472,6 +5476,7 @@ function RecruiterShell({ token, onLogout }) {
         {view === "searchCandidates" && <CandidateSearch token={token} />}
         {view === "postJob" && <PostJobPage token={token} />}
         {view === "campusExploration" && <CampusExplorationPage />}
+        {view === "recruiterInterviews" && <RecruiterInterviews token={token} apiBase={API_BASE} />}
       </div>
     </div>
   );
@@ -6786,6 +6791,32 @@ useEffect(() => {
   );
 }
 
+function InterviewCallPage() {
+  const { roomToken } = useParams();
+  const navigate = useNavigate();
+  const q = new URLSearchParams(window.location.search);
+  const role = q.get("role") === "recruiter" ? "recruiter" : "candidate";
+  const token = localStorage.getItem(role === "recruiter" ? "recruiter_token" : "candidate_token");
+  if (!token) {
+    return (
+      <div style={{ maxWidth: 600, margin: "3rem auto", padding: "1rem" }}>
+        <p>Please log in as the {role} in this browser, then open the interview link again.</p>
+        <Link to="/">Go to the home page</Link>
+      </div>
+    );
+  }
+  return (
+    <InterviewCall
+      roomToken={roomToken}
+      role={role}
+      token={token}
+      interviewId={q.get("id")}
+      apiBase={API_BASE}
+      onExit={() => navigate("/")}
+    />
+  );
+}
+
 function DisclaimerPage() {
   const navigate = useNavigate();
   return <Disclaimer onBack={() => navigate("/")} />;
@@ -6801,6 +6832,7 @@ function App() {
      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
      <Route path="/terms-of-service" element={<TermsOfService />} />
      <Route path="/disclaimer" element={<DisclaimerPage />} />
+     <Route path="/interview/:roomToken" element={<InterviewCallPage />} />
     </Routes>
   );
 }
