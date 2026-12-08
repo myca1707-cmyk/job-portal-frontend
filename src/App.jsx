@@ -11,8 +11,9 @@ import TermsOfService from "./TermsOfService";
 import AudienceSplit from "./AudienceSplit";
 import ReferFriend from './ReferFriend';
 import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge";
+import Disclaimer from "./Disclaimer";
 
-const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
+const API_BASE = "https://NEW-DOMAIN-HERE";
 
 // ================= ABOUT SECTION (tabbed: About Us / Founder / Vision / Mission / Achievements) =================
 function AboutSection() {
@@ -812,6 +813,8 @@ function HomeSection({ onLogin }) {
           <Link to="/privacy-policy">Privacy Policy</Link>
           {" · "}
           <Link to="/terms-of-service">Terms of Service</Link>
+          {" · "}
+          <Link to="/disclaimer">Disclaimer</Link>
         </p>
         <div style={{ marginTop: "0.75rem", display: "flex", justifyContent: "center" }}></div>
           <ReferFriend />
@@ -6712,6 +6715,11 @@ useEffect(() => {
   );
 }
 
+function DisclaimerPage() {
+  const navigate = useNavigate();
+  return <Disclaimer onBack={() => navigate("/")} />;
+}
+
 function App() {
   return (
     <Routes>
@@ -6721,6 +6729,7 @@ function App() {
      <Route path="/services/resume-building" element={<ResumeServices />} />
      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
      <Route path="/terms-of-service" element={<TermsOfService />} />
+     <Route path="/disclaimer" element={<DisclaimerPage />} />
     </Routes>
   );
 }
