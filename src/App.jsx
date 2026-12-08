@@ -3345,6 +3345,51 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
     }
   }
 
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [ivDate, setIvDate] = useState("");
+  const [ivTime, setIvTime] = useState("11:00");
+  const [ivDuration, setIvDuration] = useState(30);
+  const [ivNote, setIvNote] = useState("");
+  const [scheduling, setScheduling] = useState(false);
+  const [ivMessage, setIvMessage] = useState("");
+
+  async function scheduleInterview() {
+    setError("");
+    setIvMessage("");
+    if (!ivDate || !ivTime) {
+      setError("Choose a date and time");
+      return;
+    }
+    const when = new Date(`${ivDate}T${ivTime}:00+05:30`);
+    if (isNaN(when.getTime())) {
+      setError("That date or time isn't valid");
+      return;
+    }
+    setScheduling(true);
+    try {
+      const res = await fetch(`${API_BASE}/interviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          application_id: applicant.application_id,
+          scheduled_at: when.toISOString(),
+          duration_min: Number(ivDuration),
+          instructions: ivNote,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(Array.isArray(data.detail) ? "Check the details and try again" : data.detail || "Failed to schedule interview");
+      }
+      setIvMessage(`Interview scheduled for ${ivDate} at ${ivTime} IST`);
+      setShowSchedule(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setScheduling(false);
+    }
+  }
+
   const normalizedStatus =
     applicant.status === "pending" ? "applied" : applicant.status === "accepted" ? "hired" : applicant.status;
   const currentIndex = PIPELINE_STAGES.indexOf(normalizedStatus);
@@ -3379,7 +3424,29 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           <button onClick={handleDownloadResume} disabled={downloading}>
             {downloading ? "Downloading..." : "Download Resume"}
           </button>
+          <button onClick={() => setShowSchedule((s) => !s)}>Schedule interview</button>
         </div>
+        {showSchedule && (
+          <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            <label className="hint">Date (IST)</label>
+            <input type="date" value={ivDate} onChange={(e) => setIvDate(e.target.value)} />
+            <label className="hint">Time (IST)</label>
+            <input type="time" value={ivTime} onChange={(e) => setIvTime(e.target.value)} />
+            <label className="hint">Duration</label>
+            <select value={ivDuration} onChange={(e) => setIvDuration(e.target.value)}>
+              <option value={15}>15 minutes</option>
+              <option value={30}>30 minutes</option>
+              <option value={45}>45 minutes</option>
+              <option value={60}>60 minutes</option>
+            </select>
+            <label className="hint">Note for the candidate (optional)</label>
+            <input type="text" value={ivNote} onChange={(e) => setIvNote(e.target.value)} placeholder="Keep your resume handy" />
+            <button className="btn-primary" disabled={scheduling} onClick={scheduleInterview}>
+              {scheduling ? "Scheduling..." : "Send invite"}
+            </button>
+          </div>
+        )}
+        {ivMessage && <p className="hint" style={{ marginTop: "0.5rem" }}>{ivMessage}</p>}
         {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
       </div>
     </div>
