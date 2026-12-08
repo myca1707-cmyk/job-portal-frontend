@@ -12,6 +12,7 @@ import AudienceSplit from "./AudienceSplit";
 import ReferFriend from './ReferFriend';
 import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge";
 import Disclaimer from "./Disclaimer";
+import MyInterviews from "./MyInterviews";
 
 const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
 
@@ -5492,6 +5493,7 @@ function CandidateShell({ token, onLogout }) {
     { key: "profile", label: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
     { key: "browseJobs", label: "Jobs", icon: "M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 6h7v10h-7V10ZM4 13h7v7H4v-7Z" },
     { key: "myApplications", label: "Applications", icon: "M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14l-7-3-7 3V5a2 2 0 0 1 2-2Z" },
+    { key: "myInterviews", label: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
     { key: "myResume", label: "Resume", icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 8H8m8 4H8m4-8H8" },
   ];
 
@@ -5521,6 +5523,7 @@ function CandidateShell({ token, onLogout }) {
           {view === "profile" && <CandidateProfile token={token} />}
           {view === "browseJobs" && <CandidateJobBrowser token={token} />}
           {view === "myApplications" && <MyApplications token={token} onBack={() => setView("profile")} />}
+          {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
           {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
         </div>
 
@@ -5576,6 +5579,7 @@ function CandidateShell({ token, onLogout }) {
         {view === "profile" && <CandidateProfile token={token} />}
         {view === "browseJobs" && <CandidateJobBrowser token={token} />}
         {view === "myApplications" && <MyApplications token={token} onBack={() => setView("profile")} />}
+        {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
         {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
       </div>
     </div>
