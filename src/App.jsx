@@ -1600,15 +1600,30 @@ function LoginForm({ endpoint, label, onLogin, role }) {
   const [loading, setLoading] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [capsOn, setCapsOn] = useState(false);
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const showEmailError = emailTouched && email !== "" && !emailValid;
+
+  function friendlyError(status, detail) {
+    if (status === 401 || status === 400) return "That email and password don't match. Check them and try again.";
+    if (status === 403) return detail || "Your account isn't active yet. If you've just signed up as a recruiter, wait for our approval email.";
+    if (status === 429) return "Too many attempts. Please wait a minute and try again.";
+    if (status >= 500) return "Our server is having trouble right now. Please try again in a few minutes.";
+    return detail || "Log in failed. Please try again.";
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setEmailTouched(true);
+    if (!emailValid) return;
     setError("");
     setLoading(true);
 
     try {
       const body = new URLSearchParams();
-      body.append("username", email);
+      body.append("username", email.trim());
       body.append("password", password);
 
       const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -1619,35 +1634,61 @@ function LoginForm({ endpoint, label, onLogin, role }) {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || "Login failed");
+        throw new Error(friendlyError(res.status, typeof errData.detail === "string" ? errData.detail : ""));
       }
 
       const data = await res.json();
       onLogin(data.access_token);
     } catch (err) {
-      setError(err.message);
+      setError(err.message === "Failed to fetch" ? "Can't reach the server. Check your internet connection and try again." : err.message);
     } finally {
       setLoading(false);
     }
   }
 
+  function checkCaps(e) {
+    if (e.getModifierState) setCapsOn(e.getModifierState("CapsLock"));
+  }
+
   return (
     <div className="form-card login-shell">
       <h2>{label}</h2>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="field">
           <label htmlFor={`${role}-login-email`}>Email</label>
-          <input id={`${role}-login-email`} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            id={`${role}-login-email`}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setError(""); }}
+            onBlur={() => setEmailTouched(true)}
+            aria-invalid={showEmailError}
+            aria-describedby={showEmailError ? `${role}-email-err` : undefined}
+            className={showEmailError ? "input-bad" : ""}
+            required
+          />
+          {showEmailError && <p id={`${role}-email-err`} className="field-error">Enter a valid email, like name@example.com</p>}
         </div>
         <div className="field">
-          <label htmlFor={`${role}-login-password`}>Password</label>
+          <div className="field-label-row">
+            <label htmlFor={`${role}-login-password`}>Password</label>
+            <button type="button" className="btn-link field-link" onClick={() => setShowForgotPassword(true)}>
+              Forgot password?
+            </button>
+          </div>
           <div className="pw-wrap">
             <input
               id={`${role}-login-password`}
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              placeholder="Your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
+              onKeyUp={checkCaps}
+              onKeyDown={checkCaps}
               required
             />
             <button
@@ -1659,18 +1700,13 @@ function LoginForm({ endpoint, label, onLogin, role }) {
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
+          {capsOn && <p className="field-warn">Caps Lock is on</p>}
         </div>
-        {error && <p className="msg-error">{error}</p>}
-        <button type="submit" className="btn-primary auth-submit" disabled={loading}>
-          {loading ? "Logging in..." : "Log in"}
+        {error && <p className="msg-error" role="alert">{error}</p>}
+        <button type="submit" className="btn-primary auth-submit" disabled={loading || !email || !password}>
+          {loading ? <span className="auth-spinner-wrap"><span className="auth-spinner" aria-hidden="true" />Logging in...</span> : "Log in"}
         </button>
       </form>
-
-      <div style={{ textAlign: "center", marginTop: "0.75rem" }}>
-        <button type="button" className="btn-link" onClick={() => setShowForgotPassword(true)}>
-          Forgot password?
-        </button>
-      </div>
 
       {showForgotPassword && (
         <ForgotPasswordFlow role={role} onClose={() => setShowForgotPassword(false)} />
@@ -1975,15 +2011,41 @@ function RecruiterSignupForm({ onSuccess }) {
   );
 }
 
+const AUTH_COPY = {
+  candidate: {
+    eyebrow: "For job seekers",
+    brandTitle: "Your next job is one profile away.",
+    brandPoints: [
+      "Free profile and resume builder",
+      "Jobs from verified manufacturing and corporate employers",
+      "Track every application and interview in one place",
+    ],
+    login: ["Welcome back", "Log in to see jobs matched to your profile."],
+    signup: ["Create your free profile", "It takes about two minutes. No fees, ever."],
+    switchTo: "I'm hiring",
+  },
+  recruiter: {
+    eyebrow: "For employers",
+    brandTitle: "Hire skilled people, faster.",
+    brandPoints: [
+      "Search a pool of verified candidates",
+      "Move applicants through your hiring pipeline",
+      "Schedule interviews and plan campus drives",
+    ],
+    login: ["Recruiter log in", "Manage your job posts and applicants."],
+    signup: ["Create a recruiter account", "Our team verifies every company before it can post jobs."],
+    switchTo: "I'm looking for a job",
+  },
+};
+
 function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole = null, initialMode = "login" }) {
-  const [role, setRole] = useState(initialRole);
+  const [role, setRole] = useState(initialRole || "candidate");
   const [mode, setMode] = useState(initialMode);
   const [candidateSignupDone, setCandidateSignupDone] = useState(false);
   const [recruiterSignupDone, setRecruiterSignupDone] = useState(false);
 
   function chooseRole(newRole) {
     setRole(newRole);
-    setMode("login");
     setCandidateSignupDone(false);
     setRecruiterSignupDone(false);
   }
@@ -1994,39 +2056,63 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
     setRecruiterSignupDone(false);
   }
 
+  const copy = AUTH_COPY[role];
+  const [title, subtitle] = copy[mode];
+
   return (
-    <div className={role ? "container auth-wrap" : "container"} style={{ maxWidth: role ? 480 : "100%" }}>
-      {!role && (
-        <AudienceSplit
-          onCandidateClick={() => chooseRole("candidate")}
-          onRecruiterClick={() => chooseRole("recruiter")}
-        />
-      )}
+    <div className="auth-page">
+      <aside className={"auth-brand auth-brand-" + role}>
+        <div className="auth-brand-inner">
+          <p className="auth-brand-eyebrow">{copy.eyebrow}</p>
+          <h2>{copy.brandTitle}</h2>
+          <ul>
+            {copy.brandPoints.map((pt) => (
+              <li key={pt}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="auth-brand-foot">
+            Need help? Write to <a href="mailto:info@coretechtalents.com">info@coretechtalents.com</a>
+          </p>
+        </div>
+      </aside>
 
-      {role && (
-        <>
-          <div className="auth-head">
-            <p className="auth-eyebrow">{role === "candidate" ? "For job seekers" : "For employers"}</p>
-            <h1>
-              {mode === "login"
-                ? role === "candidate" ? "Candidate log in" : "Recruiter log in"
-                : role === "candidate" ? "Create your free profile" : "Create a recruiter account"}
-            </h1>
-            <p className="auth-sub">
-              {role === "candidate"
-                ? "Get matched to openings from verified companies."
-                : "Post jobs, search candidates and manage your hiring pipeline."}
-            </p>
-          </div>
+      <div className="auth-panel">
+        <div className="auth-role" role="radiogroup" aria-label="I am a">
+          {[["candidate", "Job seeker", "Find and apply for jobs"], ["recruiter", "Employer", "Post jobs and hire"]].map(([key, label, hint]) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={role === key}
+              className={"auth-role-btn" + (role === key ? " on" : "")}
+              onClick={() => chooseRole(key)}
+            >
+              <span className="auth-role-dot" aria-hidden="true" />
+              <span className="auth-role-text">
+                <strong>{label}</strong>
+                <small>{hint}</small>
+              </span>
+            </button>
+          ))}
+        </div>
 
-          <div className="auth-tabs" role="tablist" aria-label="Log in or sign up">
-            <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => switchMode("login")}>Log in</button>
-            <button role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "on" : ""} onClick={() => switchMode("signup")}>Sign up</button>
-          </div>
+        <div className="auth-head">
+          <h1>{title}</h1>
+          <p className="auth-sub">{subtitle}</p>
+        </div>
 
+        <div className="auth-tabs" role="tablist" aria-label="Log in or sign up">
+          <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => switchMode("login")}>Log in</button>
+          <button role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "on" : ""} onClick={() => switchMode("signup")}>Sign up</button>
+        </div>
+
+        <div className="auth-form-area" key={role + mode}>
           {role === "candidate" && mode === "login" && (
             <>
-              {candidateSignupDone && <p className="msg-success" style={{ marginBottom: "1rem" }}>Account created successfully — please log in.</p>}
+              {candidateSignupDone && <p className="msg-success">Account created. Log in with your email and password.</p>}
               <LoginForm endpoint="/auth/login" label="Candidate Login" onLogin={onCandidateLogin} role="candidate" />
             </>
           )}
@@ -2038,8 +2124,8 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
           {role === "recruiter" && mode === "login" && (
             <>
               {recruiterSignupDone && (
-                <p className="msg-success" style={{ marginBottom: "1rem" }}>
-                  Account created. It's pending admin approval — you'll get an email once you're approved and can log in.
+                <p className="msg-success">
+                  Account created. Our team will review it, and you'll get an email when you can log in.
                 </p>
               )}
               <LoginForm endpoint="/recruiter-auth/login" label="Recruiter Login" onLogin={onRecruiterLogin} role="recruiter" />
@@ -2049,16 +2135,18 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
           {role === "recruiter" && mode === "signup" && (
             <RecruiterSignupForm onSuccess={() => { setRecruiterSignupDone(true); setMode("login"); }} />
           )}
-        </>
-      )}
+        </div>
 
-      <div className="auth-foot">
-        {role && (
-          <button className="btn-link" onClick={() => chooseRole(role === "candidate" ? "recruiter" : "candidate")}>
-            {role === "candidate" ? "Hiring? Go to recruiter log in" : "Looking for a job? Go to candidate log in"}
+        <p className="auth-switch">
+          {mode === "login" ? "New to CoreTech Talents? " : "Already have an account? "}
+          <button type="button" className="btn-link" onClick={() => switchMode(mode === "login" ? "signup" : "login")}>
+            {mode === "login" ? "Create an account" : "Log in"}
           </button>
-        )}
-        <button className="btn-link" onClick={onClose}>← Back to home</button>
+        </p>
+
+        <div className="auth-foot">
+          <button className="btn-link" onClick={onClose}>← Back to home</button>
+        </div>
       </div>
     </div>
   );
