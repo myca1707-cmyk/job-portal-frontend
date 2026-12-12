@@ -76,9 +76,9 @@ export default function InterviewCalendar({ items, renderCard }) {
     <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", alignItems: "flex-start" }}>
       <div className="card" style={{ flex: "1 1 300px", maxWidth: 380 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <button aria-label="Previous month" onClick={() => shift(-1)}>?</button>
+          <button aria-label="Previous month" onClick={() => shift(-1)}>‹</button>
           <span style={{ fontWeight: 600 }}>{monthTitle}</span>
-          <button aria-label="Next month" onClick={() => shift(1)}>?</button>
+          <button aria-label="Next month" onClick={() => shift(1)}>›</button>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, textAlign: "center", fontSize: 12, color: "#6B7280", marginBottom: 4 }}>

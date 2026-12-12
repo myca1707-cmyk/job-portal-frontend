@@ -15,6 +15,7 @@ import Disclaimer from "./Disclaimer";
 import MyInterviews from "./MyInterviews";
 import RecruiterInterviews from "./RecruiterInterviews";
 import InterviewCall from "./InterviewCall";
+import './responsive.css'
 
 const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
 
