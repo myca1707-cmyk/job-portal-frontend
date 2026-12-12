@@ -171,7 +171,7 @@ export default function MyInterviews({ token, apiBase, onBack }) {
       {onBack && (
         <button className="btn-link" onClick={onBack}>← Back</button>
       )}
-      <h2 className="page-title">My Interviews</h2>
+      <h2 className="page-title shell-dup-title">My Interviews</h2>
       <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0 1rem" }}>
         <button className={mode === "list" ? "btn-primary" : ""} onClick={() => setMode("list")}>List</button>
         <button className={mode === "calendar" ? "btn-primary" : ""} onClick={() => setMode("calendar")}>Calendar</button>

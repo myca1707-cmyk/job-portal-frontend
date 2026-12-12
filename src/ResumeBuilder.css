@@ -21,7 +21,7 @@
 }
 
 .rb-progress-step.active {
-  color: var(--text-primary, #1a1a1a);
+  color: var(--text-primary, #17153B);
   font-weight: 600;
 }
 
@@ -155,7 +155,7 @@
   font-size: 1.3rem;
   font-weight: 700;
   margin: 0;
-  color: var(--text-primary, #1a1a1a);
+  color: var(--text-primary, #17153B);
 }
 
 .rb-paper-title {

@@ -53,7 +53,7 @@ function CookieConsent() {
         bottom: 0,
         left: 0,
         right: 0,
-        background: "#1a1a1a",
+        background: "#17153B",
         color: "#fff",
         padding: "1rem 1.5rem",
         display: "flex",

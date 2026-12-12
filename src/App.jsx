@@ -84,8 +84,8 @@ function AboutSection() {
             style={{
               padding: "0.6rem 1.4rem",
               borderRadius: "999px",
-              border: activeTab === tab.id ? "2px solid #1a1a1a" : "1px solid #ccc",
-              background: activeTab === tab.id ? "#1a1a1a" : "#fff",
+              border: activeTab === tab.id ? "2px solid #17153B" : "1px solid #E4E3EF",
+              background: activeTab === tab.id ? "#17153B" : "#fff",
               color: activeTab === tab.id ? "#fff" : "#333",
               fontWeight: 600,
               cursor: "pointer",
@@ -179,7 +179,7 @@ function ServicesPage({ onCampusExploration }) {
   }
 
   const roles = [
-    { icon: "💻", label: "IT", desc: "Software, infrastructure & IT services", bg: "#ECEAFD", fg: "#3A3D42" },
+    { icon: "💻", label: "IT", desc: "Software, infrastructure & IT services", bg: "#ECEAFD", fg: "#2E2A66" },
     { icon: "🎧", label: "ITES", desc: "Support, BPO & IT-enabled services", bg: "#E1F5EE", fg: "#0F6E56" },
     { icon: "🏭", label: "Manufacturing", desc: "Production, plant & shop-floor roles", bg: "#FDECD8", fg: "#8A4B0C" },
     { icon: "✈️", label: "Aerospace", desc: "Aviation & aerospace engineering", bg: "#EEEDFE", fg: "#3C3489" },
@@ -375,7 +375,7 @@ function ServicesPage({ onCampusExploration }) {
           display: flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; border: 1px solid #E3E1F5;
           background: #fff; color: #5B567D; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-        .sv-tab.active { background: #34333E; color: #fff; border-color: #34333E; }
+        .sv-tab.active { background: #17153B; color: #fff; border-color: #17153B; }
         .sv-tab-icon { font-size: 15px; }
 
         .sv-panel { max-width: 720px; margin: 0 auto; }
@@ -394,14 +394,14 @@ function ServicesPage({ onCampusExploration }) {
         .sv-locked-icon { width: 56px; height: 56px; border-radius: 14px; background: #FDECD8; color: #8A4B0C; font-size: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
         .sv-locked-card h3 { font-family: 'Manrope', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1B1A24; margin: 0 0 0.5rem; }
         .sv-locked-card p { font-size: 13.5px; color: #6E6B88; max-width: 420px; margin: 0 auto 1.25rem; line-height: 1.55; }
-        .sv-locked-btn { background: #34333E; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+        .sv-locked-btn { background: #17153B; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 
         .hp-funnel-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem 1.5rem 1.5rem; margin-bottom: 1.5rem; }
         .hp-funnel { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 auto; max-width: 500px; }
         .hp-stage { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 13.5px; position: relative; }
         .hp-stage-icon { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; }
         .hp-stage-num { position: absolute; left: 14px; font-size: 10.5px; font-weight: 700; opacity: 0.7; }
-        .hp-s1 { width: 100%; background: #3A3D42; }
+        .hp-s1 { width: 100%; background: #2E2A66; }
         .hp-s2 { width: 88%; background: #3F31B5; }
         .hp-s3 { width: 74%; background: #5B4BDB; }
         .hp-s4 { width: 60%; background: #6C5DDD; }
@@ -425,7 +425,7 @@ function ServicesPage({ onCampusExploration }) {
         .rpo-step { text-align: center; padding: 0 8px; position: relative; }
         .rpo-step::after { content: "→"; position: absolute; top: 22px; right: -12px; color: #C9C4EF; font-size: 18px; font-weight: 700; }
         .rpo-step.last::after { content: ""; }
-        .rpo-step-num { width: 44px; height: 44px; border-radius: 50%; background: #ECEAFD; color: #3A3D42; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
+        .rpo-step-num { width: 44px; height: 44px; border-radius: 50%; background: #ECEAFD; color: #2E2A66; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
         .rpo-step h4 { font-size: 13px; font-weight: 700; color: #19143D; margin: 0 0 4px; }
         .rpo-step p { font-size: 11.5px; color: #7E7A9C; margin: 0; line-height: 1.45; }
 
@@ -433,7 +433,7 @@ function ServicesPage({ onCampusExploration }) {
         .rb-features { display: flex; flex-direction: column; gap: 10px; margin: 1.25rem 0 1.5rem; }
         .rb-feature { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #4D4A68; }
         .rb-check { color: #0F6E56; font-weight: 800; }
-        .rb-btn { background: #34333E; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+        .rb-btn { background: #17153B; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 
         @media (max-width: 640px) {
           .hp-desc-row { grid-template-columns: repeat(3, 1fr); row-gap: 12px; }
@@ -503,110 +503,97 @@ function SplashScreen() {
 
 function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, onHome }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
-
-  useEffect(() => {
-    function handleResize() {
-      setIsMobile(window.innerWidth <= 640);
-    }
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   function go(fn) {
     setMenuOpen(false);
     fn();
   }
 
+  const links = [
+    ["Home", onHome],
+    ["About", onAbout],
+    ["Services", onServices],
+    ["Career Advancement", onNewsletter],
+  ];
+
   return (
-    <div className="hero">
-      <svg className="hero-bg" viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="navyGlow" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1B1A24" />
-            <stop offset="60%" stopColor="#15103E" />
-            <stop offset="100%" stopColor="#1B1A24" />
-          </linearGradient>
-          <radialGradient id="mintGlow" cx="80%" cy="20%" r="55%">
-            <stop offset="0%" stopColor="#B9B0FF" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#B9B0FF" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="800" height="240" fill="url(#navyGlow)" />
-        <rect width="800" height="240" fill="url(#mintGlow)" />
-        <path d="M0,200 L100,175 L200,195 L300,165 L400,190 L500,160 L600,185 L700,170 L800,195 L800,240 L0,240 Z" fill="#17123F" opacity="0.7" />
-        <line x1="0" y1="60" x2="800" y2="60" stroke="#B9B0FF" strokeOpacity="0.06" strokeWidth="1" />
-        <line x1="0" y1="120" x2="800" y2="120" stroke="#B9B0FF" strokeOpacity="0.06" strokeWidth="1" />
-      </svg>
-
-      <div className="hero-content">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.75rem" }}>
-          <div className="brand" onClick={onAdminAccess} style={{ cursor: "pointer" }}>
-            <img src={logo} alt="Coretech Talents" className="brand-mark" />
-            <div className="brand-name">Coretech Talents</div>
-          </div>
-
-          {isMobile ? (
-            <button
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Menu"
-              style={{
-                width: 40, height: 40, borderRadius: 10, border: "1px solid rgba(255,255,255,0.25)",
-                background: "rgba(255,255,255,0.06)", display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-                {menuOpen ? <path d="M6 6l12 12M6 18 18 6" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-              </svg>
-            </button>
-          ) : (
-            <div className="hero-nav" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <button onClick={onHome}>Home</button>
-              <button onClick={onAbout}>About</button>
-              <button onClick={onServices}>Services</button>
-              <button onClick={onNewsletter}>Career Advancement</button>
-              <button onClick={onOpenPortal}>Login / Sign Up</button>
-            </div>
-          )}
+    <header className="site-nav">
+      <div className="site-nav-inner">
+        <div className="brand site-brand" onClick={onAdminAccess} style={{ cursor: "pointer" }}>
+          <img src={logo} alt="Coretech Talents" className="brand-mark" />
+          <div className="brand-name">CoreTech Talents</div>
         </div>
 
-        {isMobile && menuOpen && (
-          <div
-            style={{
-              marginTop: "0.85rem", background: "rgba(10,25,47,0.97)", borderRadius: 14,
-              border: "1px solid rgba(255,255,255,0.12)", padding: "0.5rem", display: "flex", flexDirection: "column", gap: "0.25rem",
-            }}
+        <nav className="site-links" aria-label="Main menu">
+          {links.map(([label, fn]) => (
+            <button key={label} onClick={fn}>{label}</button>
+          ))}
+        </nav>
+
+        <div className="site-cta">
+          <button className="site-login" onClick={onOpenPortal}>Log in / Sign up</button>
+          <button
+            className="site-burger"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
           >
-            {[
-              ["Home", onHome],
-              ["About", onAbout],
-              ["Services", onServices],
-              ["Career Advancement", onNewsletter],
-            ].map(([label, fn]) => (
-              <button
-                key={label}
-                onClick={() => go(fn)}
-                style={{
-                  background: "none", border: "none", color: "#fff", textAlign: "left",
-                  padding: "0.85rem 1rem", fontSize: 15, fontWeight: 500, borderRadius: 8,
-                }}
-              >
-                {label}
-              </button>
-            ))}
-            <button
-              onClick={() => go(onOpenPortal)}
-              style={{
-                background: "#5B4BDB", border: "none", color: "#fff", textAlign: "center",
-                padding: "0.85rem 1rem", fontSize: 15, fontWeight: 700, borderRadius: 8, marginTop: "0.35rem",
-              }}
-            >
-              Login / Sign Up
-            </button>
-          </div>
-        )}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {menuOpen ? <path d="M6 6l12 12M6 18 18 6" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
+
+      {menuOpen && (
+        <nav className="site-mobile-menu" aria-label="Main menu">
+          {links.map(([label, fn]) => (
+            <button key={label} onClick={() => go(fn)}>{label}</button>
+          ))}
+          <button className="site-mobile-cta" onClick={() => go(onOpenPortal)}>Log in / Sign up</button>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+function LandingIntro({ onCandidate, onRecruiter }) {
+  return (
+    <section className="lp-intro">
+      <div className="lp-intro-inner">
+        <div className="lp-intro-copy">
+          <p className="lp-eyebrow">Recruitment &amp; staffing · Hosur, Tamil Nadu</p>
+          <h1>Hire skilled talent. Find your next job.</h1>
+          <p className="lp-lead">
+            CoreTech Talents connects candidates with manufacturing, industrial and corporate employers across India.
+          </p>
+          <div className="lp-actions">
+            <button className="lp-btn lp-btn-primary" onClick={onCandidate}>Find a job</button>
+            <button className="lp-btn lp-btn-ghost" onClick={onRecruiter}>Hire talent</button>
+          </div>
+        </div>
+        <div className="lp-intro-cards">
+          <div className="lp-card">
+            <p className="lp-card-eyebrow">For candidates</p>
+            <h2>Get matched to real openings</h2>
+            <ul>
+              <li>Free profile and resume builder</li>
+              <li>Jobs matched to your skills</li>
+              <li>Track every application</li>
+            </ul>
+          </div>
+          <div className="lp-card lp-card-dark">
+            <p className="lp-card-eyebrow">For recruiters</p>
+            <h2>Hire from one dashboard</h2>
+            <ul>
+              <li>Search verified candidates</li>
+              <li>Move applicants through your pipeline</li>
+              <li>Plan campus drives</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -720,7 +707,7 @@ function HomeSection({ onLogin }) {
         <div className="ch-features">
           <div className="ch-feature" onClick={onLogin}>
             <div className="ch-feature-top">
-              <div className="ch-feature-icon" style={{ background: "#ECEAFD", color: "#3A3D42" }}>
+              <div className="ch-feature-icon" style={{ background: "#ECEAFD", color: "#2E2A66" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
                 </svg>
@@ -828,18 +815,18 @@ function HomeSection({ onLogin }) {
       <style>{`
         .ch-wrap { max-width: 1000px; margin: 0 auto; font-family: 'Inter', sans-serif; }
 
-        .ch-hero { background: linear-gradient(160deg, #34333E 0%, #3A3D42 100%); padding: 3.25rem 2rem 4.5rem; border-radius: 20px; }
+        .ch-hero { background: linear-gradient(160deg, #17153B 0%, #2E2A66 100%); padding: 3.25rem 2rem 4.5rem; border-radius: 20px; }
         .ch-hero-inner { max-width: 560px; margin: 0 auto; text-align: center; }
         .ch-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #A99FEF; text-transform: uppercase; margin-bottom: 0.75rem; }
         .ch-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: clamp(1.9rem, 3.4vw, 2.5rem); color: #fff; margin: 0 0 0.85rem; line-height: 1.22; }
         .ch-sub { font-size: 15px; color: #BFB9EC; margin: 0 auto 1.75rem; max-width: 480px; line-height: 1.6; }
-        .ch-hero-btn { background: #fff; color: #34333E; border: none; border-radius: 10px; padding: 13px 26px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .ch-hero-btn { background: #fff; color: #17153B; border: none; border-radius: 10px; padding: 13px 26px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
         .ch-hero-note { font-size: 12px; color: #A99FEF; margin-top: 0.75rem; }
 
         .ch-stats { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(14,42,99,0.08); display: flex; margin: -2.75rem auto 3rem; max-width: 500px; overflow: hidden; }
         .ch-stat { flex: 1; text-align: center; padding: 1.1rem 0.5rem; }
         .ch-stat + .ch-stat { border-left: 1px solid #EFEEF9; }
-        .ch-stat-num { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.5rem; color: #34333E; }
+        .ch-stat-num { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.5rem; color: #17153B; }
         .ch-stat-label { font-size: 11.5px; color: #6E6B88; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
         .ch-section { margin-bottom: 3rem; padding: 0 0.5rem; }
@@ -851,7 +838,7 @@ function HomeSection({ onLogin }) {
         .ch-jobs { display: flex; flex-direction: column; gap: 10px; }
         .ch-job { background: #fff; border: 1px solid #E8E6F7; border-radius: 12px; padding: 1rem 1.15rem; display: flex; align-items: center; gap: 14px; cursor: pointer; }
         .ch-job:hover { border-color: #C9C4EF; }
-        .ch-job-badge { width: 42px; height: 42px; border-radius: 10px; background: #ECEAFD; color: #3A3D42; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+        .ch-job-badge { width: 42px; height: 42px; border-radius: 10px; background: #ECEAFD; color: #2E2A66; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
         .ch-job-info { flex: 1; min-width: 0; }
         .ch-job-title { font-size: 14.5px; font-weight: 700; color: #19143D; margin: 0 0 2px; }
         .ch-job-meta { font-size: 12.5px; color: #7E7A9C; margin: 0; }
@@ -876,10 +863,10 @@ function HomeSection({ onLogin }) {
         .ch-why-item h4 { font-size: 13.5px; font-weight: 700; color: #19143D; margin: 0 0 0.3rem; }
         .ch-why-item p { font-size: 12px; color: #7E7A9C; margin: 0; line-height: 1.5; }
 
-        .ch-final { background: #34333E; border-radius: 20px; padding: 2.5rem; text-align: center; }
+        .ch-final { background: #17153B; border-radius: 20px; padding: 2.5rem; text-align: center; }
         .ch-final h2 { font-family: 'Manrope', sans-serif; font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0 0 0.6rem; }
         .ch-final p { font-size: 13.5px; color: #BFB9EC; margin: 0 0 1.35rem; }
-        .ch-final button { background: #fff; color: #34333E; border: none; border-radius: 10px; padding: 12px 26px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .ch-final button { background: #fff; color: #17153B; border: none; border-radius: 10px; padding: 12px 26px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
         .ch-footer { text-align: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #E3E1F5; }
         .ch-footer p { font-size: 12.5px; color: #8E8AAC; margin: 0; }
@@ -1123,7 +1110,7 @@ function CoretechMinis() {
                   aspectRatio: "9 / 16",
                   borderRadius: 20,
                   overflow: "hidden",
-                  background: "linear-gradient(155deg, #1B1A24 0%, #3A3D42 100%)",
+                  background: "linear-gradient(155deg, #1B1A24 0%, #2E2A66 100%)",
                   boxShadow: isActive ? "0 12px 32px rgba(10,25,48,0.3)" : "0 6px 16px rgba(10,25,48,0.18)",
                   display: "flex",
                   alignItems: "center",
@@ -1380,8 +1367,8 @@ function CareerAdvancementSection() {
             style={{
               padding: "0.6rem 1.4rem",
               borderRadius: "999px",
-              border: activeTab === tab.id ? "2px solid #1a1a1a" : "1px solid #ccc",
-              background: activeTab === tab.id ? "#1a1a1a" : "#fff",
+              border: activeTab === tab.id ? "2px solid #17153B" : "1px solid #E4E3EF",
+              background: activeTab === tab.id ? "#17153B" : "#fff",
               color: activeTab === tab.id ? "#fff" : "#333",
               fontWeight: 600,
               cursor: "pointer",
@@ -1432,14 +1419,14 @@ function CareerAdvancementSection() {
               padding: 8px 16px; border-radius: 999px; border: 1px solid #E3E1F5; background: #fff;
               color: #5B567D; font-size: 13px; font-weight: 600; cursor: pointer;
             }
-            .nl-filter.active { background: #34333E; color: #fff; border-color: #34333E; }
+            .nl-filter.active { background: #17153B; color: #fff; border-color: #17153B; }
             .nl-count { font-size: 12.5px; color: #8E8AAC; text-align: center; margin-bottom: 1.25rem; }
             .nl-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
             .nl-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 14px; padding: 1.5rem 1.75rem; transition: border-color 0.15s ease, transform 0.15s ease; }
             .nl-card:hover { border-color: #C9C4EF; transform: translateY(-2px); }
             .nl-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; margin-bottom: 0.65rem; }
             .nl-badge.candidate { background: #E1F5EE; color: #0F6E56; }
-            .nl-badge.recruiter { background: #EAE7FB; color: #3A3D42; }
+            .nl-badge.recruiter { background: #EAE7FB; color: #2E2A66; }
             .nl-badge.both { background: #FAEEDA; color: #854F0B; }
             .nl-card h3 { font-size: 15.5px; font-weight: 700; color: #19143D; margin: 0 0 0.6rem; line-height: 1.35; }
             .nl-card p { font-size: 13px; color: #6E6B88; margin: 0; line-height: 1.75; }
@@ -1611,6 +1598,7 @@ function LoginForm({ endpoint, label, onLogin, role }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -1647,15 +1635,32 @@ function LoginForm({ endpoint, label, onLogin, role }) {
       <h2>{label}</h2>
       <form onSubmit={handleSubmit}>
         <div className="field">
-          <label>Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label htmlFor={`${role}-login-email`}>Email</label>
+          <input id={`${role}-login-email`} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div className="field">
-          <label>Password</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <label htmlFor={`${role}-login-password`}>Password</label>
+          <div className="pw-wrap">
+            <input
+              id={`${role}-login-password`}
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="pw-toggle"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </div>
         {error && <p className="msg-error">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={loading}>
+        <button type="submit" className="btn-primary auth-submit" disabled={loading}>
           {loading ? "Logging in..." : "Log in"}
         </button>
       </form>
@@ -1989,7 +1994,7 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
   }
 
   return (
-    <div className="container" style={{ maxWidth: role ? 480 : "100%" }}>
+    <div className={role ? "container auth-wrap" : "container"} style={{ maxWidth: role ? 480 : "100%" }}>
       {!role && (
         <AudienceSplit
           onCandidateClick={() => chooseRole("candidate")}
@@ -1999,13 +2004,23 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
 
       {role && (
         <>
-          <h3 style={{ marginTop: "1rem", marginBottom: "0.75rem" }}>
-            {role === "candidate" ? "Candidate" : "Recruiter"}
-          </h3>
+          <div className="auth-head">
+            <p className="auth-eyebrow">{role === "candidate" ? "For job seekers" : "For employers"}</p>
+            <h1>
+              {mode === "login"
+                ? role === "candidate" ? "Candidate log in" : "Recruiter log in"
+                : role === "candidate" ? "Create your free profile" : "Create a recruiter account"}
+            </h1>
+            <p className="auth-sub">
+              {role === "candidate"
+                ? "Get matched to openings from verified companies."
+                : "Post jobs, search candidates and manage your hiring pipeline."}
+            </p>
+          </div>
 
-          <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.5rem" }}>
-            <button className={mode === "login" ? "btn-applied" : ""} style={{ flex: 1 }} onClick={() => switchMode("login")}>Login</button>
-            <button className={mode === "signup" ? "btn-applied" : ""} style={{ flex: 1 }} onClick={() => switchMode("signup")}>Sign Up</button>
+          <div className="auth-tabs" role="tablist" aria-label="Log in or sign up">
+            <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => switchMode("login")}>Log in</button>
+            <button role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "on" : ""} onClick={() => switchMode("signup")}>Sign up</button>
           </div>
 
           {role === "candidate" && mode === "login" && (
@@ -2036,7 +2051,12 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
         </>
       )}
 
-      <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
+      <div className="auth-foot">
+        {role && (
+          <button className="btn-link" onClick={() => chooseRole(role === "candidate" ? "recruiter" : "candidate")}>
+            {role === "candidate" ? "Hiring? Go to recruiter log in" : "Looking for a job? Go to candidate log in"}
+          </button>
+        )}
         <button className="btn-link" onClick={onClose}>← Back to home</button>
       </div>
     </div>
@@ -2046,7 +2066,7 @@ function PortalAccess({ onCandidateLogin, onRecruiterLogin, onClose, initialRole
 // ================= SHARE JOB BUTTON (single icon → popup: WhatsApp / LinkedIn / Instagram / SMS / copy) =================
 function ShareIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: 18, height: 18, minWidth: 18, minHeight: 18, flexShrink: 0, display: "block" }}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17153B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: 18, height: 18, minWidth: 18, minHeight: 18, flexShrink: 0, display: "block" }}>
       <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
       <line x1="8.6" y1="10.6" x2="15.4" y2="6.4" /><line x1="8.6" y1="13.4" x2="15.4" y2="17.6" />
     </svg>
@@ -2076,7 +2096,7 @@ function ShareJobButton({ job }) {
     gap: 8,
     padding: "8px 14px",
     fontSize: 13.5,
-    color: "var(--text-primary, #1a1a1a)",
+    color: "var(--text-primary, #17153B)",
     background: "none",
     border: "none",
     width: "100%",
@@ -2150,7 +2170,7 @@ function ShareJobButton({ job }) {
 // ================= JOB ACTIONS MENU (single pencil icon → popup: Edit / Close / Reopen) =================
 function PencilIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: 16, height: 16, minWidth: 16, minHeight: 16, flexShrink: 0, display: "block" }}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17153B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: 16, height: 16, minWidth: 16, minHeight: 16, flexShrink: 0, display: "block" }}>
       <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
     </svg>
   );
@@ -2163,7 +2183,7 @@ function JobActionsMenu({ job, onEdit, onToggleStatus, statusUpdating }) {
     display: "block",
     padding: "8px 14px",
     fontSize: 13.5,
-    color: "var(--text-primary, #1a1a1a)",
+    color: "var(--text-primary, #17153B)",
     background: "none",
     border: "none",
     width: "100%",
@@ -2378,7 +2398,7 @@ function JobCard({ job, token, onRequireLogin }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 19, fontWeight: 700, color: "#100C2E", margin: "0 0 4px" }}>{job.title}</p>
             <p style={{ fontSize: 13.5, color: "#6D6B80", margin: 0 }}>
-              <strong style={{ color: "#1A1A1A", fontWeight: 600 }}>{job.company_name}</strong> · {job.location}
+              <strong style={{ color: "#17153B", fontWeight: 600 }}>{job.company_name}</strong> · {job.location}
             </p>
             <p style={{ fontSize: 12, color: "#9D9AB8", margin: "6px 0 0" }}>
               {job.employment_type}
@@ -2498,7 +2518,7 @@ function JobCard({ job, token, onRequireLogin }) {
             <p style={{ fontSize: 14, fontWeight: 700, color: "#100C2E", margin: "0 0 10px" }}>Job highlights</p>
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
               {highlights.map((h, i) => (
-                <li key={i} style={{ fontSize: 13.5, color: "#1A1A1A", display: "flex", gap: 8, lineHeight: 1.5 }}>
+                <li key={i} style={{ fontSize: 13.5, color: "#17153B", display: "flex", gap: 8, lineHeight: 1.5 }}>
                   <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#5B4BDB", flexShrink: 0, marginTop: 7 }} />
                   {h}
                 </li>
@@ -2546,7 +2566,7 @@ function JobCard({ job, token, onRequireLogin }) {
                 display: "inline-block",
                 background: "#F6F5FB",
                 border: "1px solid #E3E2EC",
-                color: "#1A1A1A",
+                color: "#17153B",
                 fontSize: 12,
                 fontWeight: 600,
                 padding: "5px 12px",
@@ -2906,7 +2926,7 @@ function PostJobForm({ token, onPosted }) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: 19, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 4px" }}>{title || "Job title"}</p>
                 <p style={{ fontSize: 13.5, color: "#6D6B80", margin: 0 }}>
-                  <strong style={{ color: "#1A1A1A", fontWeight: 600 }}>{companyName || "Company"}</strong> · {location || "Location"}
+                  <strong style={{ color: "#17153B", fontWeight: 600 }}>{companyName || "Company"}</strong> · {location || "Location"}
                 </p>
                 <p style={{ fontSize: 12, color: "#9D9AB8", margin: "6px 0 0" }}>
                   {employmentType} · Posted today
@@ -2985,7 +3005,7 @@ function PostJobForm({ token, onPosted }) {
             {domain && (
               <div>
                 <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 10px" }}>Industry</p>
-                <span style={{ display: "inline-block", background: "#F6F5FB", border: "1px solid #E3E2EC", color: "#1A1A1A", fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999 }}>{domain}</span>
+                <span style={{ display: "inline-block", background: "#F6F5FB", border: "1px solid #E3E2EC", color: "#17153B", fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999 }}>{domain}</span>
               </div>
             )}
           </div>
@@ -3009,7 +3029,7 @@ function PostJobPage({ token }) {
 
   return (
     <div>
-      <h2 className="page-title">Post a Job</h2>
+      <h2 className="page-title shell-dup-title">Post a Job</h2>
       <PostJobForm token={token} onPosted={() => { setPosted(true); setTimeout(() => setPosted(false), 3000); }} />
       {posted && <p className="msg-success">Job posted successfully.</p>}
     </div>
@@ -3160,7 +3180,7 @@ function CampusExplorationPage() {
 
   return (
     <div>
-      <h2 className="page-title">Campus Exploration</h2>
+      <h2 className="page-title shell-dup-title">Campus Exploration</h2>
       <p className="card-desc" style={{ marginBottom: "1.5rem" }}>Explore campus hiring support and nearby college partnerships.</p>
 
       <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1.5rem" }}>
@@ -3931,7 +3951,7 @@ function MyApplications({ token, onBack }) {
   return (
     <div>
       {onBack && <button className="btn-link" onClick={onBack}>← Back to profile</button>}
-      <h2 className="page-title">My Applications</h2>
+      <h2 className="page-title shell-dup-title">My Applications</h2>
 
       {loading && <p className="empty-state">Loading your applications...</p>}
       {error && <p className="msg-error">{error}</p>}
@@ -4036,7 +4056,7 @@ function MyResume({ token, onBack }) {
   return (
     <div>
       {onBack && <button className="btn-link" onClick={onBack}>← Back to profile</button>}
-      <h2 className="page-title">My Resume</h2>
+      <h2 className="page-title shell-dup-title">My Resume</h2>
 
       <div className="card">
         {checking ? (
@@ -4321,7 +4341,7 @@ function CandidateProfile({ token }) {
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      <h2 className="page-title">My Profile</h2>
+      <h2 className="page-title shell-dup-title">My Profile</h2>
 
       {!editing && (
         <>
@@ -4544,7 +4564,7 @@ function CandidateJobBrowser({ token }) {
 
   return (
     <div>
-      <div style={{ background: "#34333E", borderRadius: 16, padding: "24px 24px 40px", marginBottom: "-24px" }}>
+      <div style={{ background: "#17153B", borderRadius: 16, padding: "24px 24px 40px", marginBottom: "-24px" }}>
         <p style={{ margin: "0 0 4px", fontSize: 13, color: "#BAB3EC" }}>Welcome back</p>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, color: "#fff" }}>Find your next role</h1>
         <div style={{ marginTop: 16, background: "#fff", borderRadius: 12, padding: 6, display: "flex", gap: 6, alignItems: "center" }}>
@@ -5223,18 +5243,23 @@ function AdminLogin({ onLogin }) {
   }
 
   return (
-    <div className="form-card login-shell">
-      <h2>Super Admin Login</h2>
+    <div className="auth-wrap" style={{ maxWidth: 480, margin: "0 auto" }}>
+      <div className="auth-head">
+        <p className="auth-eyebrow">Restricted</p>
+        <h1>Super admin log in</h1>
+      </div>
+      <div className="form-card">
       <form onSubmit={handleSubmit}>
         <div className="field">
-          <label>Admin Passkey</label>
-          <input type="password" value={key} onChange={(e) => setKey(e.target.value)} required />
+          <label htmlFor="admin-passkey">Admin passkey</label>
+          <input id="admin-passkey" type="password" value={key} onChange={(e) => setKey(e.target.value)} required />
         </div>
         {error && <p className="msg-error">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={loading}>
+        <button type="submit" className="btn-primary auth-submit" disabled={loading}>
           {loading ? "Verifying..." : "Log in"}
         </button>
       </form>
+      </div>
     </div>
   );
 }
@@ -5316,7 +5341,7 @@ function RecruiterProfile({ token }) {
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      <h2 className="page-title">My Profile</h2>
+      <h2 className="page-title shell-dup-title">My Profile</h2>
 
       {!editing && (
         <>
@@ -5405,6 +5430,7 @@ const RECRUITER_UI_CSS = `
   display:flex; min-height:100vh; background:var(--rs-bg); color:var(--rs-ink); text-align:left;
   font-family:'Inter',system-ui,sans-serif; }
 .rs-shell *{ box-sizing:border-box; }
+.rs-shell .shell-dup-title{ display:none; }
 .rs-shell h1,.rs-shell h2,.rs-shell h3{ font-family:'Manrope','Inter',sans-serif; }
 .rs-side{ width:232px; flex-shrink:0; background:var(--rs-side); padding:24px 14px; display:flex; flex-direction:column; gap:24px; }
 .rs-brand{ display:flex; align-items:center; gap:10px; padding:0 8px; }
@@ -5688,6 +5714,14 @@ function RecruiterShell({ token, onLogout }) {
 }
 /* ===== RECRUITER_SHELL_END ===== */
 
+const CANDIDATE_VIEW_TITLES = {
+  profile: ["My profile", "Keep your profile complete to get matched to more jobs"],
+  browseJobs: ["Jobs", "Openings from verified companies"],
+  myApplications: ["My applications", "Track where each application stands"],
+  myInterviews: ["My interviews", "Upcoming and past interviews"],
+  myResume: ["My resume", "Upload or update the resume recruiters see"],
+};
+
 function CandidateShell({ token, onLogout }) {
   const [view, setView] = useState("profile");
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -5701,48 +5735,59 @@ function CandidateShell({ token, onLogout }) {
   }, []);
 
   const tabs = [
-    { key: "profile", label: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
-    { key: "browseJobs", label: "Jobs", icon: "M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 6h7v10h-7V10ZM4 13h7v7H4v-7Z" },
-    { key: "myApplications", label: "Applications", icon: "M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14l-7-3-7 3V5a2 2 0 0 1 2-2Z" },
-    { key: "myInterviews", label: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
-    { key: "myResume", label: "Resume", icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 8H8m8 4H8m4-8H8" },
+    { key: "profile", label: "My profile", short: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
+    { key: "browseJobs", label: "Jobs", short: "Jobs", icon: "M4 8h16v11H4zM9 8V5h6v3M4 13h16" },
+    { key: "myApplications", label: "Applications", short: "Applied", icon: "M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14l-7-3-7 3V5a2 2 0 0 1 2-2Z" },
+    { key: "myInterviews", label: "Interviews", short: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    { key: "myResume", label: "Resume", short: "Resume", icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 8H8m8 4H8m4-8H8" },
   ];
+
+  const [title, subtitle] = CANDIDATE_VIEW_TITLES[view] || ["", ""];
+
+  const content = (
+    <>
+      {view === "profile" && <CandidateProfile token={token} />}
+      {view === "browseJobs" && <CandidateJobBrowser token={token} />}
+      {view === "myApplications" && <MyApplications token={token} onBack={() => setView("profile")} />}
+      {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
+      {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
+    </>
+  );
 
   if (isMobile) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#F6F5FB" }}>
+      <div className="rs-shell rs-mobile" style={{ flexDirection: "column" }}>
+        <style>{RECRUITER_UI_CSS}</style>
         <div
           style={{
-            display: "flex", alignItems: "center", gap: 10, padding: "0.9rem 1rem",
-            background: "#100C2E", position: "sticky", top: 0, zIndex: 50,
+            display: "flex", alignItems: "center", gap: 10, padding: "0 12px 0 16px", minHeight: 60,
+            background: "#17153B", position: "sticky", top: 0, zIndex: 50,
           }}
         >
-          <img src={logo} alt="Coretech Talents" style={{ width: 28, height: 28 }} />
-          <span style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Coretech Talents</span>
+          <img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 6, background: "#fff" }} />
+          <span style={{ color: "#fff", fontFamily: "'Manrope',sans-serif", fontWeight: 800, fontSize: 16 }}>CoreTech Talents</span>
           <button
             onClick={onLogout}
             style={{
               marginLeft: "auto", background: "none", border: "1px solid rgba(255,255,255,0.3)",
-              color: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, cursor: "pointer",
+              color: "#fff", borderRadius: 8, minHeight: 36, padding: "0 12px", fontSize: 13, cursor: "pointer",
             }}
           >
             Log out
           </button>
         </div>
 
-        <div style={{ flex: 1, padding: "1rem", paddingBottom: "5.5rem", overflowY: "auto" }}>
-          {view === "profile" && <CandidateProfile token={token} />}
-          {view === "browseJobs" && <CandidateJobBrowser token={token} />}
-          {view === "myApplications" && <MyApplications token={token} onBack={() => setView("profile")} />}
-          {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
-          {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
+        <div style={{ flex: 1, padding: "16px", paddingBottom: "6rem" }}>
+          <h1 style={{ margin: "0 0 14px", fontSize: 22, fontWeight: 800 }}>{title}</h1>
+          {content}
         </div>
 
-        <div
+        <nav
+          aria-label="Candidate menu"
           style={{
             position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 60,
-            background: "#fff", borderTop: "1px solid #E3E2EC",
-            display: "flex", paddingBottom: "env(safe-area-inset-bottom, 0px)",
+            background: "#fff", borderTop: "1px solid #E4E3EF",
+            display: "flex", flexWrap: "nowrap", paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
           {tabs.map((tab) => {
@@ -5751,47 +5796,67 @@ function CandidateShell({ token, onLogout }) {
               <button
                 key={tab.key}
                 onClick={() => setView(tab.key)}
+                aria-current={active ? "page" : undefined}
                 style={{
-                  flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                  padding: "8px 2px 7px", background: "none", border: "none", cursor: "pointer",
-                  color: active ? "#5B4BDB" : "#9D9AB8",
+                  flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+                  padding: "8px 0 7px", minHeight: 58, background: "none", border: "none", cursor: "pointer",
+                  color: active ? "#5B4BDB" : "#55536E",
                 }}
               >
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={tab.icon} />
                 </svg>
-                <span style={{ fontSize: 10, fontWeight: active ? 700 : 500 }}>{tab.label}</span>
+                <span style={{ fontSize: 11, fontWeight: active ? 800 : 600 }}>{tab.short}</span>
               </button>
             );
           })}
-        </div>
+        </nav>
       </div>
     );
   }
 
   return (
-    <div className="candidate-shell" style={{ display: "flex", minHeight: "100vh" }}>
-      <div className="candidate-sidebar" style={{ width: 240, borderRight: "1px solid rgba(255,255,255,0.12)", padding: "2rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-        <div className="brand" style={{ marginBottom: "1rem" }}>
-          <img src={logo} alt="Coretech Talents" className="brand-mark" style={{ width: 32, height: 32 }} />
-          <div className="brand-name" style={{ fontSize: "1rem" }}>Coretech Talents</div>
+    <div className="rs-shell">
+      <style>{RECRUITER_UI_CSS}</style>
+      <div className="rs-side">
+        <div className="rs-brand">
+          <img src={logo} alt="" />
+          <span>CoreTech Talents</span>
         </div>
-
-        {tabs.map((tab) => (
-          <button key={tab.key} className={view === tab.key ? "btn-primary" : ""} onClick={() => setView(tab.key)}>
-            {tab.label}
-          </button>
-        ))}
-
-        <button onClick={onLogout} style={{ marginTop: "auto" }}>Candidate Log out</button>
+        <nav className="rs-nav" aria-label="Candidate menu">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              className={"rs-nav-btn" + (view === tab.key ? " on" : "")}
+              aria-current={view === tab.key ? "page" : undefined}
+              onClick={() => setView(tab.key)}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={tab.icon} />
+              </svg>
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+        <button className="rs-nav-btn rs-logout" onClick={onLogout}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />
+          </svg>
+          <span>Log out</span>
+        </button>
       </div>
 
-      <div className="candidate-main" style={{ flex: 1, padding: "2.5rem" }}>
-        {view === "profile" && <CandidateProfile token={token} />}
-        {view === "browseJobs" && <CandidateJobBrowser token={token} />}
-        {view === "myApplications" && <MyApplications token={token} onBack={() => setView("profile")} />}
-        {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
-        {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
+      <div className="rs-main">
+        <header className="rs-top">
+          <div>
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+          </div>
+          {view !== "browseJobs" && (
+            <button className="rs-post-btn" onClick={() => setView("browseJobs")}>Browse jobs</button>
+          )}
+        </header>
+        <div className="rs-content">{content}</div>
       </div>
     </div>
   );
@@ -5875,9 +5940,12 @@ function AdminDashboard({ adminKey, onBack }) {
   }, [adminKey]);
 
   return (
-    <div style={{ padding: "2rem" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-        <h2>Super Admin Dashboard</h2>
+    <div className="adm-wrap">
+      <div className="adm-head">
+        <div>
+          <p className="auth-eyebrow">Super admin</p>
+          <h1>Platform overview</h1>
+        </div>
         <button onClick={onBack}>Log out</button>
       </div>
 
@@ -5885,13 +5953,13 @@ function AdminDashboard({ adminKey, onBack }) {
       {error && <p className="msg-error">{error}</p>}
 
       {stats && (
-        <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "1rem", marginBottom: "2rem" }}>
-          <div className="card"><p className="meta">Total Jobs</p><h3>{stats.total_jobs}</h3></div>
-          <div className="card"><p className="meta">Active Jobs</p><h3>{stats.active_jobs}</h3></div>
-          <div className="card"><p className="meta">Total Applications</p><h3>{stats.total_applications}</h3></div>
-          <div className="card"><p className="meta">Total Recruiters</p><h3>{stats.total_recruiters}</h3></div>
-          <div className="card"><p className="meta">Total Candidates</p><h3>{stats.total_candidates}</h3></div>
-          <div className="card"><p className="meta">Total Views</p><h3>{stats.total_views}</h3></div>
+        <div className="adm-stats">
+          <div className="adm-stat"><p>Total jobs</p><strong>{stats.total_jobs ?? "–"}</strong></div>
+          <div className="adm-stat"><p>Active jobs</p><strong>{stats.active_jobs ?? "–"}</strong></div>
+          <div className="adm-stat"><p>Total applications</p><strong>{stats.total_applications ?? "–"}</strong></div>
+          <div className="adm-stat"><p>Total recruiters</p><strong>{stats.total_recruiters ?? "–"}</strong></div>
+          <div className="adm-stat"><p>Total candidates</p><strong>{stats.total_candidates ?? "–"}</strong></div>
+          <div className="adm-stat"><p>Total views</p><strong>{stats.total_views ?? "–"}</strong></div>
         </div>
       )}
 
@@ -6773,7 +6841,7 @@ function ChatbotWidget() {
                 style={{
                   alignSelf: m.from === "user" ? "flex-end" : "flex-start",
                   background: m.from === "user" ? "var(--blue-600, #5B4BDB)" : "var(--bg, #F5F4FC)",
-                  color: m.from === "user" ? "#fff" : "var(--text-primary, #1a1a1a)",
+                  color: m.from === "user" ? "#fff" : "var(--text-primary, #17153B)",
                   padding: "0.5rem 0.75rem",
                   borderRadius: 10,
                   fontSize: 13,
@@ -6929,6 +6997,20 @@ useEffect(() => {
       />
       <CookieConsent />
 
+      {!portalOpen && view === "jobs" && (
+        <LandingIntro
+          onCandidate={() => {
+            setPortalInitialRole("candidate");
+            setPortalInitialMode("signup");
+            setPortalOpen(true);
+          }}
+          onRecruiter={() => {
+            setPortalInitialRole("recruiter");
+            setPortalInitialMode("login");
+            setPortalOpen(true);
+          }}
+        />
+      )}
       {!portalOpen && view === "jobs" && <CareerAdvancementSection />}
 
       <div className="container">
