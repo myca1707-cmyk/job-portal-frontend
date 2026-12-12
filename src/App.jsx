@@ -4149,7 +4149,7 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function DeleteAccountFlow({ token, endpoint }) {
+function DeleteAccountFlow({ token, endpoint, description }) {
   const [step, setStep] = useState("closed"); // "closed" | "confirm" | "success"
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -4189,7 +4189,7 @@ function DeleteAccountFlow({ token, endpoint }) {
         <h2>Delete account</h2>
       </div>
       <p className="cp-muted">
-        This permanently removes your profile, resume and all your applications. Recruiters will no longer see you.
+        {description || "This permanently removes your profile, resume and all your applications. Recruiters will no longer see you."}
       </p>
       <button type="button" className="cp-btn cp-btn-danger-outline" onClick={() => { setConfirmText(""); setStep("confirm"); }}>
         Delete my account
@@ -4200,7 +4200,7 @@ function DeleteAccountFlow({ token, endpoint }) {
           <div className="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-del-title" onClick={(e) => e.stopPropagation()}>
             <h3 id="cp-del-title">Delete your account?</h3>
             <p className="cp-muted">
-              Your profile, resume and applications will be removed for good. This can't be undone.
+              {description || "Your profile, resume and applications will be removed for good."} This can't be undone.
             </p>
             <label className="cp-label" htmlFor="cp-del-confirm">Type <strong>DELETE</strong> to confirm</label>
             <input
@@ -4766,6 +4766,11 @@ const CANDIDATE_PROFILE_CSS = `
 .cp-photo-row .cp-label{ margin-top:0; }
 .cp-check{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; cursor:pointer; }
 .cp-check input{ width:18px; height:18px; }
+.rp-logo{ border-radius:14px; background:#17153B; color:#fff; }
+.rp-count{ font-size:12px; color:#55536E; text-align:right; margin-top:4px; }
+.rp-empty{ display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:14px; border:1.5px dashed #C9C4EF; border-radius:10px; background:#FAFAFE; }
+.rp-person{ display:flex; align-items:center; gap:12px; }
+.cp-edit textarea{ width:100%; font:inherit; font-size:15px; line-height:1.5; padding:10px 12px; border:1px solid #E4E3EF; border-radius:8px; }
 .cp-edit-bar{ position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:10px; padding:12px 0; background:linear-gradient(to top, #F5F5FA 70%, rgba(245,245,250,0)); }
 @media (max-width:640px){
   .cp-card,.cp-section{ padding:16px; }
@@ -5511,37 +5516,67 @@ function AdminLogin({ onLogin }) {
   );
 }
 
+const COMPANY_INDUSTRIES = [
+  "Manufacturing", "Automotive", "Engineering services", "Electronics", "IT and software",
+  "ITES / BPO", "Healthcare", "Construction", "Logistics", "Retail", "Education", "Staffing and recruitment", "Other",
+];
+const COMPANY_SIZES = ["1-10 employees", "11-50 employees", "51-200 employees", "201-500 employees", "501-1000 employees", "1000+ employees"];
+const COMPANY_ABOUT_MAX = 1000;
+
+function websiteHref(url) {
+  if (!url) return null;
+  const u = url.trim();
+  return /^https?:\/\//i.test(u) ? u : `https://${u}`;
+}
+
 function RecruiterProfile({ token }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({
+  const EMPTY = {
     full_name: "",
     company_name: "",
     designation: "",
     mobile_number: "",
     location: "",
-  });
+    company_about: "",
+    company_industry: "",
+    company_size: "",
+    company_website: "",
+  };
+  const [form, setForm] = useState(EMPTY);
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
 
+  function fillForm(data) {
+    setForm({
+      full_name: data.full_name || "",
+      company_name: data.company_name || "",
+      designation: data.designation || "",
+      mobile_number: data.mobile_number || "",
+      location: data.location || "",
+      company_about: data.company_about || "",
+      company_industry: data.company_industry || "",
+      company_size: data.company_size || "",
+      company_website: data.company_website || "",
+    });
+  }
+
   function loadProfile() {
     setLoading(true);
     fetch(`${API_BASE}/recruiters/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not load your profile");
+        return data;
+      })
       .then((data) => {
         setProfile(data);
-        setForm({
-          full_name: data.full_name || "",
-          company_name: data.company_name || "",
-          designation: data.designation || "",
-          mobile_number: data.mobile_number || "",
-          location: data.location || "",
-        });
+        fillForm(data);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -5556,6 +5591,13 @@ function RecruiterProfile({ token }) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  function startEditing(focusAbout) {
+    setSaveMessage("");
+    setSaveError("");
+    setEditing(true);
+    if (focusAbout) setTimeout(() => document.getElementById("rp-about")?.focus(), 50);
+  }
+
   async function handleSaveProfile(e) {
     e.preventDefault();
     setSaveError("");
@@ -5566,15 +5608,18 @@ function RecruiterProfile({ token }) {
       const res = await fetch(`${API_BASE}/recruiters/me`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, company_website: form.company_website.trim() }),
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to update profile");
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Failed to update profile");
 
       setProfile(data);
-      setSaveMessage("Profile updated successfully");
+      fillForm(data);
+      const notStored = form.company_about.trim() && !(data.company_about || "").trim();
+      setSaveMessage(notStored ? "Saved, but the company summary wasn't stored. Deploy the backend update and try again." : "Profile saved.");
       setEditing(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setSaveError(err.message);
     } finally {
@@ -5586,85 +5631,200 @@ function RecruiterProfile({ token }) {
   if (error) return <p className="msg-error">{error}</p>;
   if (!profile) return null;
 
-  return (
-    <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      <h2 className="page-title shell-dup-title">My Profile</h2>
+  const companyName = profile.company_name || "Your company";
+  const companyInitials = getInitials(companyName);
+  const facts = [
+    profile.company_industry && { label: "Industry", value: profile.company_industry },
+    profile.company_size && { label: "Company size", value: profile.company_size },
+    profile.location && { label: "Location", value: profile.location },
+  ].filter(Boolean);
+  const checklist = [
+    [!!profile.company_about, "company summary"],
+    [!!profile.company_industry, "industry"],
+    [!!profile.company_size, "company size"],
+    [!!profile.company_website, "website"],
+    [!!profile.location, "location"],
+    [!!profile.mobile_number, "mobile number"],
+  ];
+  const done = checklist.filter(([ok]) => ok).length;
+  const completion = Math.round(((done + 2) / (checklist.length + 2)) * 100);
+  const missing = checklist.filter(([ok]) => !ok).map(([, t]) => t);
 
-      {!editing && (
-        <>
-          <div className="card" style={{ padding: 0, marginBottom: "1.25rem" }}>
-            <div style={{ padding: "1.25rem", borderBottom: "1px solid var(--line)" }}>
-              <p style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>{profile.full_name}</p>
-              <p className="card-meta" style={{ margin: "4px 0 0" }}>
-                {profile.designation}
-                {profile.company_name && ` at ${profile.company_name}`}
-              </p>
-            </div>
-            <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }}>
-              <span className="card-meta">Email</span>
-              <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.email}</span>
-            </div>
-            {profile.mobile_number && (
-              <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }}>
-                <span className="card-meta">Mobile</span>
-                <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.mobile_number}</span>
-              </div>
-            )}
-            {profile.company_name && (
-              <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }}>
-                <span className="card-meta">Company</span>
-                <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.company_name}</span>
-              </div>
-            )}
-            {profile.location && (
-              <div style={{ padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between" }}>
-                <span className="card-meta">Location</span>
-                <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.location}</span>
-              </div>
-            )}
+  if (editing) {
+    const aboutLeft = COMPANY_ABOUT_MAX - form.company_about.length;
+    return (
+      <div className="cp-page">
+        <h2 className="page-title shell-dup-title">My Profile</h2>
+        <form onSubmit={handleSaveProfile} className="cp-edit">
+          <div className="cp-edit-head">
+            <h2>Edit company profile</h2>
+            <p className="cp-muted">Candidates see your company details on your job posts. Fields marked * are required.</p>
           </div>
 
-          <button className="btn-primary" style={{ width: "100%" }} onClick={() => setEditing(true)}>
-            Edit Profile
+          <section className="cp-section">
+            <h3 className="cp-group-title">About the company</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="rp-company">Company name *</label>
+                <input id="rp-company" value={form.company_name} onChange={(e) => handleFormChange("company_name", e.target.value)} required />
+              </div>
+              <div className="field">
+                <label htmlFor="rp-industry">Industry</label>
+                <select id="rp-industry" value={form.company_industry} onChange={(e) => handleFormChange("company_industry", e.target.value)}>
+                  <option value="">Select</option>
+                  {COMPANY_INDUSTRIES.map((i) => <option key={i} value={i}>{i}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="rp-size">Company size</label>
+                <select id="rp-size" value={form.company_size} onChange={(e) => handleFormChange("company_size", e.target.value)}>
+                  <option value="">Select</option>
+                  {COMPANY_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="rp-loc">Location</label>
+                <input id="rp-loc" value={form.location} onChange={(e) => handleFormChange("location", e.target.value)} placeholder="e.g. Hosur, Tamil Nadu" />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="rp-web">Website</label>
+              <input id="rp-web" value={form.company_website} onChange={(e) => handleFormChange("company_website", e.target.value)} placeholder="e.g. www.yourcompany.com" inputMode="url" />
+            </div>
+            <div className="field">
+              <label htmlFor="rp-about">Company summary</label>
+              <textarea
+                id="rp-about"
+                rows={6}
+                maxLength={COMPANY_ABOUT_MAX}
+                value={form.company_about}
+                onChange={(e) => handleFormChange("company_about", e.target.value)}
+                placeholder="What does your company make or do? Where are you based, who are your customers, and what is it like to work with you?"
+              />
+              <div className="rp-count" aria-live="polite">{aboutLeft} characters left</div>
+            </div>
+          </section>
+
+          <section className="cp-section">
+            <h3 className="cp-group-title">Your details</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="rp-name">Your name *</label>
+                <input id="rp-name" value={form.full_name} onChange={(e) => handleFormChange("full_name", e.target.value)} required />
+              </div>
+              <div className="field">
+                <label htmlFor="rp-des">Your designation</label>
+                <input id="rp-des" value={form.designation} onChange={(e) => handleFormChange("designation", e.target.value)} placeholder="e.g. HR Manager" />
+              </div>
+              <div className="field">
+                <label htmlFor="rp-mobile">Mobile number</label>
+                <input id="rp-mobile" inputMode="numeric" value={form.mobile_number} onChange={(e) => handleFormChange("mobile_number", e.target.value.replace(/\D/g, "").slice(0, 10))} pattern="[0-9]{10}" title="10-digit mobile number" />
+              </div>
+              <div className="field">
+                <label htmlFor="rp-email">Email</label>
+                <input id="rp-email" value={profile.email} disabled />
+              </div>
+            </div>
+          </section>
+
+          {saveError && <p className="msg-error">{saveError}</p>}
+
+          <div className="cp-edit-bar">
+            <button type="button" className="cp-btn" onClick={() => { setEditing(false); setSaveError(""); fillForm(profile); }} disabled={saving}>
+              Cancel
+            </button>
+            <button type="submit" className="cp-btn cp-btn-primary" disabled={saving}>
+              {saving ? "Saving..." : "Save changes"}
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cp-page">
+      <h2 className="page-title shell-dup-title">My Profile</h2>
+      {saveMessage && <p className="msg-success">{saveMessage}</p>}
+
+      <section className="cp-card">
+        <div className="cp-card-top">
+          <div className="cp-avatar rp-logo"><span>{companyInitials}</span></div>
+          <div className="cp-card-id">
+            <h2>{companyName}</h2>
+            <p className="cp-role">{[profile.company_industry, profile.location].filter(Boolean).join(" · ") || "Add your industry and location"}</p>
+            {profile.company_website && (
+              <p className="cp-loc">
+                <a href={websiteHref(profile.company_website)} target="_blank" rel="noopener noreferrer">{profile.company_website}</a>
+              </p>
+            )}
+          </div>
+          <button type="button" className="cp-btn cp-btn-primary cp-edit-btn" onClick={() => startEditing(false)}>
+            Edit profile
           </button>
-        </>
-      )}
-
-      {editing && (
-        <div className="form-card">
-          <h2>Edit Profile</h2>
-          <form onSubmit={handleSaveProfile}>
-            <div className="field">
-              <label>Full name</label>
-              <input value={form.full_name} onChange={(e) => handleFormChange("full_name", e.target.value)} required />
-            </div>
-            <div className="field">
-              <label>Company name</label>
-              <input value={form.company_name} onChange={(e) => handleFormChange("company_name", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Designation</label>
-              <input value={form.designation} onChange={(e) => handleFormChange("designation", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Mobile number</label>
-              <input value={form.mobile_number} onChange={(e) => handleFormChange("mobile_number", e.target.value)} pattern="[0-9]{10}" />
-            </div>
-            <div className="field">
-              <label>Location</label>
-              <input value={form.location} onChange={(e) => handleFormChange("location", e.target.value)} />
-            </div>
-
-            {saveError && <p className="msg-error">{saveError}</p>}
-            {saveMessage && <p className="msg-success">{saveMessage}</p>}
-
-            <div style={{ display: "flex", gap: "0.75rem" }}>
-              <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Saving..." : "Save"}</button>
-              <button type="button" onClick={() => { setEditing(false); loadProfile(); }} disabled={saving}>Cancel</button>
-            </div>
-          </form>
         </div>
-      )}
+
+        {facts.length > 0 && (
+          <div className="cp-quick">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <span>{f.label}</span>
+                <strong>{f.value}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="cp-progress">
+          <div className="cp-progress-label">
+            <span>Company profile {completion}% complete</span>
+            {missing.length > 0 && <span className="cp-muted">Add {missing.slice(0, 3).join(", ")}</span>}
+          </div>
+          <div className="cp-bar" role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label="Company profile completion">
+            <div style={{ width: `${completion}%` }} />
+          </div>
+        </div>
+      </section>
+
+      <section className="cp-section">
+        <div className="cp-section-head">
+          <h2>About {profile.company_name || "the company"}</h2>
+          {profile.company_about && (
+            <button type="button" className="btn-link" onClick={() => startEditing(true)}>Edit</button>
+          )}
+        </div>
+        {profile.company_about ? (
+          <p className="cp-summary" style={{ whiteSpace: "pre-line" }}>{profile.company_about}</p>
+        ) : (
+          <div className="rp-empty">
+            <p className="cp-muted">
+              Tell candidates what your company does, where you work and why they should join. A good summary gets more applications.
+            </p>
+            <button type="button" className="cp-btn cp-btn-primary" onClick={() => startEditing(true)}>Write a company summary</button>
+          </div>
+        )}
+      </section>
+
+      <section className="cp-section">
+        <div className="cp-section-head"><h2>Recruiter</h2></div>
+        <div className="rp-person">
+          <div className="cp-avatar cp-avatar-sm"><span>{getInitials(profile.full_name)}</span></div>
+          <div>
+            <strong>{profile.full_name}</strong>
+            {profile.designation && <span className="cp-muted"> · {profile.designation}</span>}
+          </div>
+        </div>
+        <dl className="cp-details" style={{ marginTop: 14 }}>
+          <div><dt>Email</dt><dd>{profile.email}</dd></div>
+          {profile.mobile_number && <div><dt>Mobile</dt><dd>{profile.mobile_number}</dd></div>}
+        </dl>
+      </section>
+
+      <DeleteAccountFlow
+        token={token}
+        endpoint="/recruiters/me"
+        description="This permanently removes your recruiter account, all your job posts and the applications on them."
+      />
     </div>
   );
 }
