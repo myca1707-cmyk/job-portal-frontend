@@ -1,8 +1,8 @@
 /* Disclaimer page: all classes are prefixed with .disc- so they can't clash with App.css */
 
 .disc-page {
-  background: #f6f8fc;
-  color: #1e2a3d;
+  background: #F7F6FC;
+  color: #221E3D;
   min-height: 100vh;
   font-family: inherit;
 }
@@ -14,7 +14,7 @@
 }
 
 .disc-hero {
-  background: #0f2a5c;
+  background: #1D1556;
   color: #ffffff;
   padding: 44px 0 36px;
 }
@@ -27,7 +27,7 @@
 
 .disc-updated {
   margin: 0;
-  color: #b9c8e6;
+  color: #BEB9E6;
   font-size: 0.95rem;
 }
 
@@ -50,7 +50,7 @@
 
 .disc-body {
   background: #ffffff;
-  border: 1px solid #dfe6f3;
+  border: 1px solid #E1DFF3;
   border-radius: 10px;
   margin-top: -16px;
   margin-bottom: 40px;
@@ -66,13 +66,13 @@
 
 .disc-section {
   padding: 18px 0;
-  border-top: 1px solid #e8edf6;
+  border-top: 1px solid #EAE8F6;
 }
 
 .disc-section h2 {
   margin: 0 0 10px;
   font-size: 1.15rem;
-  color: #0f2a5c;
+  color: #1D1556;
 }
 
 .disc-section p,
@@ -100,7 +100,7 @@
 }
 
 .disc-contact a {
-  color: #1a56c4;
+  color: #4C3CCB;
 }
 
 @media (max-width: 600px) {

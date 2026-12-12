@@ -30,8 +30,8 @@ function ReferFriend() {
         onClick={() => setOpen(!open)}
         style={{
           background: 'transparent',
-          border: '1px solid #2554E8',
-          color: '#2554E8',
+          border: '1px solid #5B4BDB',
+          color: '#5B4BDB',
           padding: '6px 14px',
           borderRadius: '6px',
           cursor: 'pointer',
@@ -77,7 +77,7 @@ const menuItemStyle = {
   borderRadius: '4px',
   cursor: 'pointer',
   fontSize: '14px',
-  color: '#0B2E59'
+  color: '#1A1252'
 };
 
 export default ReferFriend;

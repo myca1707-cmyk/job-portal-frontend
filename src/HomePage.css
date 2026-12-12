@@ -1,12 +1,12 @@
 .ct-home {
-  --ink: #0e2a5c;
-  --paper: #f5f8fe;
-  --steel: #1d5fd6;
-  --steel-dark: #13418f;
-  --amber: #4c8df0;
-  --slate: #5a6b85;
+  --ink: #1C1456;
+  --paper: #F7F6FD;
+  --steel: #5B4BDB;
+  --steel-dark: #2A1E84;
+  --amber: #6D5FDD;
+  --slate: #5F5A85;
   --green: #2e9e6b;
-  --line: #dce6f5;
+  --line: #DFDCF5;
   --card: #ffffff;
 
   font-family: "Inter", sans-serif;
@@ -102,8 +102,8 @@
   font-size: 12.5px;
   font-weight: 600;
   color: var(--steel-dark);
-  background: #e8eff7;
-  border: 1px solid #d3e1ee;
+  background: #EAE8F7;
+  border: 1px solid #D6D3EE;
   padding: 6px 12px;
   border-radius: 20px;
   margin-bottom: 22px;
@@ -185,7 +185,7 @@
 .ct-stage-bar-bg {
   flex: 1;
   height: 26px;
-  background: #eef1f5;
+  background: #EFEEF5;
   border-radius: 6px;
   overflow: hidden;
   position: relative;
@@ -235,11 +235,11 @@
   font-family: "IBM Plex Mono";
   font-size: 30px;
   font-weight: 600;
-  color: #7fb0ff;
+  color: #9C92EC;
 }
 .ct-stat-label {
   font-size: 13px;
-  color: #aebbd1;
+  color: #B2AED1;
   margin-top: 4px;
 }
 
@@ -300,10 +300,10 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
-  background: #e8eff7;
+  background: #EAE8F7;
 }
 .ct-icon-badge-blue {
-  background: #e7f0fe;
+  background: #ECEAFB;
 }
 .ct-path-card h3 {
   font-family: "Space Grotesk", sans-serif;
@@ -444,7 +444,7 @@
   margin-bottom: 14px;
 }
 .ct-cta-band p {
-  color: #c6d2e3;
+  color: #C9C6E3;
   font-size: 15.5px;
   margin-bottom: 30px;
 }

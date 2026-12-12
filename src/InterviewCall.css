@@ -7,8 +7,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #0a1930;
-  color: #f4f7fc;
+  background: #100C2E;
+  color: #F5F4FC;
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -31,17 +31,17 @@
 .ic-root select:focus-visible,
 .ic-root textarea:focus-visible,
 .ic-root input:focus-visible {
-  outline: 2px solid #5b9bff;
+  outline: 2px solid #8173E7;
   outline-offset: 2px;
 }
 
 .ic-muted {
-  color: #a9b6ce;
+  color: #ADA9CE;
 }
 
 .ic-error {
   background: #3a1a28;
-  color: #ffd5da;
+  color: #E4E0FB;
   border-radius: 10px;
   padding: 10px 14px;
   font-size: 14px;
@@ -68,7 +68,7 @@
   margin-top: 2px;
   font-size: 13px;
   line-height: 18px;
-  color: #a9b6ce;
+  color: #ADA9CE;
 }
 
 .ic-head-right {
@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #12264a;
+  background: #1A1448;
   color: #3dd68c;
   font-size: 13px;
   line-height: 18px;
@@ -132,7 +132,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 16px;
   overflow: hidden;
-  background: #1b3563;
+  background: #241C62;
 }
 
 .ic-video {
@@ -141,7 +141,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #1b3563;
+  background: #241C62;
 }
 
 .ic-mirror {
@@ -153,7 +153,7 @@
   left: 12px;
   bottom: 12px;
   background: rgba(10, 25, 48, 0.78);
-  color: #f4f7fc;
+  color: #F5F4FC;
   font-size: 13px;
   line-height: 18px;
   padding: 6px 12px;
@@ -177,7 +177,7 @@
 .ic-meter-bars span {
   width: 8px;
   border-radius: 2px;
-  background: #2e4a7c;
+  background: #372E7C;
 }
 
 .ic-meter-bars span.on {
@@ -200,16 +200,16 @@
 .ic-field label {
   font-size: 13px;
   line-height: 18px;
-  color: #a9b6ce;
+  color: #ADA9CE;
 }
 
 .ic-root select,
 .ic-root textarea {
   box-sizing: border-box;
   width: 100%;
-  background: #12264a;
-  color: #f4f7fc;
-  border: 1px solid #2e4a7c;
+  background: #1A1448;
+  color: #F5F4FC;
+  border: 1px solid #372E7C;
   border-radius: 10px;
   font-family: inherit;
   font-size: 14px;
@@ -221,14 +221,14 @@
 }
 
 .ic-root textarea {
-  background: #0a1930;
+  background: #100C2E;
   padding: 12px;
   line-height: 20px;
   resize: none;
 }
 
 .ic-root textarea::placeholder {
-  color: #a9b6ce;
+  color: #ADA9CE;
 }
 
 .ic-card {
@@ -236,7 +236,7 @@
   max-width: 400px;
   min-width: 0;
   box-sizing: border-box;
-  background: #12264a;
+  background: #1A1448;
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -254,7 +254,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #1b3563;
+  background: #241C62;
   border-radius: 10px;
   padding: 12px 14px;
   font-size: 14px;
@@ -266,13 +266,13 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #5b9bff;
+  background: #8173E7;
 }
 
 .ic-note {
   font-size: 13px;
   line-height: 19px;
-  color: #a9b6ce;
+  color: #ADA9CE;
 }
 
 .ic-actions {
@@ -290,14 +290,14 @@
 }
 
 .ic-primary {
-  background: #5b9bff;
-  color: #0a1930;
+  background: #8173E7;
+  color: #100C2E;
   font-weight: 600;
 }
 
 .ic-secondary {
-  background: #1b3563;
-  color: #f4f7fc;
+  background: #241C62;
+  color: #F5F4FC;
   font-weight: 500;
 }
 
@@ -325,7 +325,7 @@
   min-height: 520px;
   border-radius: 16px;
   overflow: hidden;
-  background: #12264a;
+  background: #1A1448;
 }
 
 .ic-wait {
@@ -336,9 +336,9 @@
   justify-content: center;
   padding: 16px;
   text-align: center;
-  color: #f4f7fc;
+  color: #F5F4FC;
   font-size: 15px;
-  background: #1b3563;
+  background: #241C62;
 }
 
 .ic-name {
@@ -346,7 +346,7 @@
   left: 16px;
   bottom: 16px;
   background: rgba(10, 25, 48, 0.78);
-  color: #f4f7fc;
+  color: #F5F4FC;
   font-size: 13px;
   line-height: 18px;
   padding: 6px 12px;
@@ -362,7 +362,7 @@
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: #12264a;
+  background: #1A1448;
 }
 
 .ic-recruiter .ic-self {
@@ -375,8 +375,8 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  background: #5b9bff;
-  color: #0a1930;
+  background: #8173E7;
+  color: #100C2E;
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
@@ -395,7 +395,7 @@
   gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
-  background: #12264a;
+  background: #1A1448;
   border-radius: 999px;
   padding: 8px 12px;
 }
@@ -411,34 +411,34 @@
   display: none;
   font-size: 12px;
   line-height: 16px;
-  color: #a9b6ce;
+  color: #ADA9CE;
 }
 
 .ic-btn {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #1b3563;
-  color: #f4f7fc;
+  background: #241C62;
+  color: #F5F4FC;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .ic-btn.off {
-  background: #2e4a7c;
+  background: #372E7C;
 }
 
 .ic-btn.on {
-  background: #5b9bff;
-  color: #0a1930;
+  background: #8173E7;
+  color: #100C2E;
 }
 
 .ic-end {
   height: 48px;
   padding: 0 22px;
   border-radius: 999px;
-  background: #c41e3a;
+  background: #5B4BDB;
   color: #ffffff;
   font-size: 15px;
   font-weight: 600;
@@ -454,7 +454,7 @@
   max-width: 420px;
   min-width: 0;
   box-sizing: border-box;
-  background: #12264a;
+  background: #1A1448;
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -473,7 +473,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #1b3563;
+  background: #241C62;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -501,8 +501,8 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 10px;
-  background: #1b3563;
-  color: #f4f7fc;
+  background: #241C62;
+  color: #F5F4FC;
   font-size: 14px;
   font-weight: 500;
 }
@@ -545,7 +545,7 @@
   max-width: 520px;
   margin: 0 auto;
   box-sizing: border-box;
-  background: #12264a;
+  background: #1A1448;
   border-radius: 16px;
   padding: 24px;
   display: flex;

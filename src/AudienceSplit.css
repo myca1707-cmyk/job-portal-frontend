@@ -1,5 +1,5 @@
 /* AudienceSplit — candidate / recruiter stacked panels
-   Palette: navy #0F2A4A, blue #2563EB, sky #EAF2FF, amber #F5A524, slate text #1E293B
+   Palette: navy #181247, blue #5B4BDB, sky #EFEDFC, amber #F5A524, slate text #211E3B
    Light panel = candidate (open, approachable). Dark panel = recruiter (authority, premium).
    The two meet on a diagonal seam rather than a straight line, since the content
    itself is "one platform, two paths." */
@@ -20,13 +20,13 @@
 }
 
 .audience-panel--candidate {
-  background: linear-gradient(155deg, #eaf2ff 0%, #f7fbff 100%);
+  background: linear-gradient(155deg, #EFEDFC 0%, #F9F8FE 100%);
   clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
   padding-bottom: 116px;
 }
 
 .audience-panel--recruiter {
-  background: linear-gradient(155deg, #0f2a4a 0%, #16345c 100%);
+  background: linear-gradient(155deg, #181247 0%, #20185A 100%);
   clip-path: polygon(0 8%, 100% 0, 100% 100%, 0 100%);
   margin-top: -64px;
   padding-top: 152px;
@@ -37,7 +37,7 @@
   height: 5px;
   width: 160px;
   margin: -2px auto 0;
-  background: linear-gradient(90deg, #2563eb, #f5a524);
+  background: linear-gradient(90deg, #5B4BDB, #f5a524);
   transform: rotate(-3deg);
   border-radius: 3px;
   position: relative;
@@ -59,7 +59,7 @@
 }
 
 .audience-panel--candidate .audience-panel__eyebrow {
-  color: #2563eb;
+  color: #5B4BDB;
 }
 
 .audience-panel--recruiter .audience-panel__eyebrow {
@@ -75,7 +75,7 @@
 }
 
 .audience-panel--candidate .audience-panel__headline {
-  color: #0f2a4a;
+  color: #181247;
 }
 
 .audience-panel--recruiter .audience-panel__headline {
@@ -90,11 +90,11 @@
 }
 
 .audience-panel--candidate .audience-panel__support {
-  color: #1e293b;
+  color: #211E3B;
 }
 
 .audience-panel--recruiter .audience-panel__support {
-  color: #c9d6e8;
+  color: #CDC9E8;
 }
 
 .audience-panel__cta {
@@ -112,12 +112,12 @@
 }
 
 .audience-panel__cta:focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid #5B4BDB;
   outline-offset: 3px;
 }
 
 .audience-panel__cta--candidate {
-  background: #2563eb;
+  background: #5B4BDB;
   color: #ffffff;
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
 }
@@ -141,24 +141,24 @@
 
 /* -- illustration theming -- */
 .illus-bg--candidate {
-  fill: #d7e6ff;
+  fill: #E0DDF9;
 }
 
 .illus-bg--recruiter {
-  fill: #1f3f68;
+  fill: #281F68;
 }
 
 .audience-panel--candidate .illus-figure {
-  fill: #0f2a4a;
+  fill: #181247;
 }
 
 .audience-panel--recruiter .illus-figure {
-  fill: #eaf2ff;
+  fill: #EFEDFC;
 }
 
 .audience-panel--candidate .illus-paper {
   fill: #ffffff;
-  stroke: #2563eb;
+  stroke: #5B4BDB;
   stroke-width: 2;
 }
 
@@ -169,39 +169,39 @@
 }
 
 .audience-panel--candidate .illus-line {
-  stroke: #9fb8dd;
+  stroke: #A69FDD;
   stroke-width: 3;
   stroke-linecap: round;
 }
 
 .audience-panel--candidate .illus-line--bold {
-  stroke: #2563eb;
+  stroke: #5B4BDB;
   stroke-width: 4;
 }
 
 .audience-panel--recruiter .illus-line {
-  stroke: #a9c3e6;
+  stroke: #B0A9E6;
   stroke-width: 3;
   stroke-linecap: round;
 }
 
 .audience-panel--candidate .illus-arm {
   fill: none;
-  stroke: #0f2a4a;
+  stroke: #181247;
   stroke-width: 8;
   stroke-linecap: round;
 }
 
 .illus-laptop-base {
-  fill: #0f2a4a;
+  fill: #181247;
 }
 
 .audience-panel--recruiter .illus-laptop-base {
-  fill: #eaf2ff;
+  fill: #EFEDFC;
 }
 
 .illus-laptop-screen {
-  fill: #16345c;
+  fill: #20185A;
   stroke: #f5a524;
   stroke-width: 2;
 }

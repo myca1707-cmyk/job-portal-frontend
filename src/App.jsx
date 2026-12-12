@@ -179,7 +179,7 @@ function ServicesPage({ onCampusExploration }) {
   }
 
   const roles = [
-    { icon: "💻", label: "IT", desc: "Software, infrastructure & IT services", bg: "#FBDCE1", fg: "#3A3D42" },
+    { icon: "💻", label: "IT", desc: "Software, infrastructure & IT services", bg: "#ECEAFD", fg: "#3A3D42" },
     { icon: "🎧", label: "ITES", desc: "Support, BPO & IT-enabled services", bg: "#E1F5EE", fg: "#0F6E56" },
     { icon: "🏭", label: "Manufacturing", desc: "Production, plant & shop-floor roles", bg: "#FDECD8", fg: "#8A4B0C" },
     { icon: "✈️", label: "Aerospace", desc: "Aviation & aerospace engineering", bg: "#EEEDFE", fg: "#3C3489" },
@@ -253,7 +253,7 @@ function ServicesPage({ onCampusExploration }) {
       {activeTab === "tech" && (
         <div className="sv-panel">
           <div className="sv-panel-head">
-            <div className="sv-panel-badge" style={{ background: "#FBDCE1" }}>💼</div>
+            <div className="sv-panel-badge" style={{ background: "#ECEAFD" }}>💼</div>
             <div>
               <h2>Tech and Non Tech Hiring</h2>
               <p>Permanent placement solutions across technical and non-technical roles</p>
@@ -366,74 +366,74 @@ function ServicesPage({ onCampusExploration }) {
         .sv-wrap { font-family: 'Inter', sans-serif; }
 
         .sv-head { text-align: center; max-width: 560px; margin: 0 auto 2rem; }
-        .sv-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: #C41E3A; text-transform: uppercase; margin-bottom: 0.5rem; }
-        .sv-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.6rem; font-weight: 800; color: #1A1D24; margin: 0 0 0.6rem; }
-        .sv-sub { font-size: 14px; color: #6B7688; margin: 0; line-height: 1.55; }
+        .sv-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: #5B4BDB; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .sv-title { font-family: 'Manrope', sans-serif; font-size: 1.6rem; font-weight: 800; color: #1B1A24; margin: 0 0 0.6rem; }
+        .sv-sub { font-size: 14px; color: #6E6B88; margin: 0; line-height: 1.55; }
 
         .sv-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.75rem; flex-wrap: wrap; }
         .sv-tab {
-          display: flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; border: 1px solid #E1E8F5;
-          background: #fff; color: #56637D; font-size: 13px; font-weight: 600; cursor: pointer;
+          display: flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; border: 1px solid #E3E1F5;
+          background: #fff; color: #5B567D; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-        .sv-tab.active { background: #33363E; color: #fff; border-color: #33363E; }
+        .sv-tab.active { background: #34333E; color: #fff; border-color: #34333E; }
         .sv-tab-icon { font-size: 15px; }
 
         .sv-panel { max-width: 720px; margin: 0 auto; }
 
         .sv-panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
         .sv-panel-badge { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-        .sv-panel-head h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.2rem; font-weight: 700; color: #1A1D24; margin: 0 0 2px; }
-        .sv-panel-head p { font-size: 13px; color: #6B7688; margin: 0; }
+        .sv-panel-head h2 { font-family: 'Manrope', sans-serif; font-size: 1.2rem; font-weight: 700; color: #1B1A24; margin: 0 0 2px; }
+        .sv-panel-head p { font-size: 13px; color: #6E6B88; margin: 0; }
         .sv-access-tag { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; margin-left: 6px; vertical-align: middle; }
         .sv-access-tag.recruiters { background: #FDECD8; color: #8A4B0C; }
         .sv-access-tag.free { background: #E1F5EE; color: #0F6E56; }
 
-        .sv-body-text { font-size: 14px; color: #4A5468; line-height: 1.65; margin: 0 0 1.5rem; }
+        .sv-body-text { font-size: 14px; color: #4D4A68; line-height: 1.65; margin: 0 0 1.5rem; }
 
-        .sv-locked-card { background: #fff; border: 1px solid #E6ECF7; border-radius: 18px; padding: 2rem; text-align: center; }
+        .sv-locked-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem; text-align: center; }
         .sv-locked-icon { width: 56px; height: 56px; border-radius: 14px; background: #FDECD8; color: #8A4B0C; font-size: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
-        .sv-locked-card h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1A1D24; margin: 0 0 0.5rem; }
-        .sv-locked-card p { font-size: 13.5px; color: #6B7688; max-width: 420px; margin: 0 auto 1.25rem; line-height: 1.55; }
-        .sv-locked-btn { background: #33363E; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+        .sv-locked-card h3 { font-family: 'Manrope', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1B1A24; margin: 0 0 0.5rem; }
+        .sv-locked-card p { font-size: 13.5px; color: #6E6B88; max-width: 420px; margin: 0 auto 1.25rem; line-height: 1.55; }
+        .sv-locked-btn { background: #34333E; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 
-        .hp-funnel-card { background: #fff; border: 1px solid #E6ECF7; border-radius: 18px; padding: 2rem 1.5rem 1.5rem; margin-bottom: 1.5rem; }
+        .hp-funnel-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem 1.5rem 1.5rem; margin-bottom: 1.5rem; }
         .hp-funnel { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 auto; max-width: 500px; }
         .hp-stage { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 13.5px; position: relative; }
         .hp-stage-icon { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; }
         .hp-stage-num { position: absolute; left: 14px; font-size: 10.5px; font-weight: 700; opacity: 0.7; }
         .hp-s1 { width: 100%; background: #3A3D42; }
-        .hp-s2 { width: 88%; background: #1C48A3; }
-        .hp-s3 { width: 74%; background: #C41E3A; }
-        .hp-s4 { width: 60%; background: #4A7BF0; }
+        .hp-s2 { width: 88%; background: #3F31B5; }
+        .hp-s3 { width: 74%; background: #5B4BDB; }
+        .hp-s4 { width: 60%; background: #6C5DDD; }
         .hp-s5 { width: 46%; background: #F2A93B; color: #4A2E00; }
         .hp-desc-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 1.1rem; }
         .hp-desc-item { text-align: center; }
-        .hp-desc-item p { font-size: 11px; color: #7A879C; margin: 0; line-height: 1.4; }
-        .hp-desc-item span { display: block; font-size: 11.5px; font-weight: 700; color: #14213D; margin-bottom: 2px; }
+        .hp-desc-item p { font-size: 11px; color: #7E7A9C; margin: 0; line-height: 1.4; }
+        .hp-desc-item span { display: block; font-size: 11.5px; font-weight: 700; color: #19143D; margin-bottom: 2px; }
 
         .hp-roles-head { text-align: center; margin: 0 0 1rem; }
-        .hp-roles-head h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1A1D24; margin: 0 0 4px; }
-        .hp-roles-head p { font-size: 12.5px; color: #7A879C; margin: 0; }
+        .hp-roles-head h3 { font-family: 'Manrope', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1B1A24; margin: 0 0 4px; }
+        .hp-roles-head p { font-size: 12.5px; color: #7E7A9C; margin: 0; }
         .hp-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .hp-role-card { background: #fff; border: 1px solid #E6ECF7; border-radius: 14px; padding: 1.25rem 1rem; text-align: center; }
+        .hp-role-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 14px; padding: 1.25rem 1rem; text-align: center; }
         .hp-role-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; margin: 0 auto 0.65rem; }
-        .hp-role-card h4 { font-size: 13px; font-weight: 700; color: #14213D; margin: 0 0 3px; }
-        .hp-role-card p { font-size: 11px; color: #7A879C; margin: 0; line-height: 1.4; }
+        .hp-role-card h4 { font-size: 13px; font-weight: 700; color: #19143D; margin: 0 0 3px; }
+        .hp-role-card p { font-size: 11px; color: #7E7A9C; margin: 0; line-height: 1.4; }
 
-        .rpo-card { background: #fff; border: 1px solid #E6ECF7; border-radius: 18px; padding: 2rem 1.5rem; }
+        .rpo-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem 1.5rem; }
         .rpo-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
         .rpo-step { text-align: center; padding: 0 8px; position: relative; }
-        .rpo-step::after { content: "→"; position: absolute; top: 22px; right: -12px; color: #C3D5F0; font-size: 18px; font-weight: 700; }
+        .rpo-step::after { content: "→"; position: absolute; top: 22px; right: -12px; color: #C9C4EF; font-size: 18px; font-weight: 700; }
         .rpo-step.last::after { content: ""; }
-        .rpo-step-num { width: 44px; height: 44px; border-radius: 50%; background: #FBDCE1; color: #3A3D42; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
-        .rpo-step h4 { font-size: 13px; font-weight: 700; color: #14213D; margin: 0 0 4px; }
-        .rpo-step p { font-size: 11.5px; color: #7A879C; margin: 0; line-height: 1.45; }
+        .rpo-step-num { width: 44px; height: 44px; border-radius: 50%; background: #ECEAFD; color: #3A3D42; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
+        .rpo-step h4 { font-size: 13px; font-weight: 700; color: #19143D; margin: 0 0 4px; }
+        .rpo-step p { font-size: 11.5px; color: #7E7A9C; margin: 0; line-height: 1.45; }
 
-        .rb-card { background: #fff; border: 1px solid #E6ECF7; border-radius: 18px; padding: 2rem; }
+        .rb-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem; }
         .rb-features { display: flex; flex-direction: column; gap: 10px; margin: 1.25rem 0 1.5rem; }
-        .rb-feature { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #4A5468; }
+        .rb-feature { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #4D4A68; }
         .rb-check { color: #0F6E56; font-weight: 800; }
-        .rb-btn { background: #33363E; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+        .rb-btn { background: #34333E; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 
         @media (max-width: 640px) {
           .hp-desc-row { grid-template-columns: repeat(3, 1fr); row-gap: 12px; }
@@ -477,7 +477,7 @@ function SplashScreen() {
       style={{
         position: "fixed",
         inset: 0,
-        background: "#1A1D24",
+        background: "#1B1A24",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -490,7 +490,7 @@ function SplashScreen() {
         alt="Coretech Talents"
         style={{ width: 100, height: 100, marginBottom: "1rem", animation: "pulse 1.2s ease-in-out infinite" }}
       />
-      <h1 style={{ color: "#64FFDA", fontSize: "1.5rem", letterSpacing: "0.05em" }}>Coretech Talents</h1>
+      <h1 style={{ color: "#B9B0FF", fontSize: "1.5rem", letterSpacing: "0.05em" }}>Coretech Talents</h1>
       <style>{`
         @keyframes pulse {
           0%, 100% { transform: scale(1); opacity: 1; }
@@ -523,20 +523,20 @@ function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, 
       <svg className="hero-bg" viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="navyGlow" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1A1D24" />
-            <stop offset="60%" stopColor="#0D2141" />
-            <stop offset="100%" stopColor="#1A1D24" />
+            <stop offset="0%" stopColor="#1B1A24" />
+            <stop offset="60%" stopColor="#15103E" />
+            <stop offset="100%" stopColor="#1B1A24" />
           </linearGradient>
           <radialGradient id="mintGlow" cx="80%" cy="20%" r="55%">
-            <stop offset="0%" stopColor="#64FFDA" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#64FFDA" stopOpacity="0" />
+            <stop offset="0%" stopColor="#B9B0FF" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#B9B0FF" stopOpacity="0" />
           </radialGradient>
         </defs>
         <rect width="800" height="240" fill="url(#navyGlow)" />
         <rect width="800" height="240" fill="url(#mintGlow)" />
-        <path d="M0,200 L100,175 L200,195 L300,165 L400,190 L500,160 L600,185 L700,170 L800,195 L800,240 L0,240 Z" fill="#112240" opacity="0.7" />
-        <line x1="0" y1="60" x2="800" y2="60" stroke="#64FFDA" strokeOpacity="0.06" strokeWidth="1" />
-        <line x1="0" y1="120" x2="800" y2="120" stroke="#64FFDA" strokeOpacity="0.06" strokeWidth="1" />
+        <path d="M0,200 L100,175 L200,195 L300,165 L400,190 L500,160 L600,185 L700,170 L800,195 L800,240 L0,240 Z" fill="#17123F" opacity="0.7" />
+        <line x1="0" y1="60" x2="800" y2="60" stroke="#B9B0FF" strokeOpacity="0.06" strokeWidth="1" />
+        <line x1="0" y1="120" x2="800" y2="120" stroke="#B9B0FF" strokeOpacity="0.06" strokeWidth="1" />
       </svg>
 
       <div className="hero-content">
@@ -597,7 +597,7 @@ function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, 
             <button
               onClick={() => go(onOpenPortal)}
               style={{
-                background: "#C41E3A", border: "none", color: "#fff", textAlign: "center",
+                background: "#5B4BDB", border: "none", color: "#fff", textAlign: "center",
                 padding: "0.85rem 1rem", fontSize: 15, fontWeight: 700, borderRadius: 8, marginTop: "0.35rem",
               }}
             >
@@ -720,7 +720,7 @@ function HomeSection({ onLogin }) {
         <div className="ch-features">
           <div className="ch-feature" onClick={onLogin}>
             <div className="ch-feature-top">
-              <div className="ch-feature-icon" style={{ background: "#FBDCE1", color: "#3A3D42" }}>
+              <div className="ch-feature-icon" style={{ background: "#ECEAFD", color: "#3A3D42" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
                 </svg>
@@ -828,61 +828,61 @@ function HomeSection({ onLogin }) {
       <style>{`
         .ch-wrap { max-width: 1000px; margin: 0 auto; font-family: 'Inter', sans-serif; }
 
-        .ch-hero { background: linear-gradient(160deg, #33363E 0%, #3A3D42 100%); padding: 3.25rem 2rem 4.5rem; border-radius: 20px; }
+        .ch-hero { background: linear-gradient(160deg, #34333E 0%, #3A3D42 100%); padding: 3.25rem 2rem 4.5rem; border-radius: 20px; }
         .ch-hero-inner { max-width: 560px; margin: 0 auto; text-align: center; }
-        .ch-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #8FB4FF; text-transform: uppercase; margin-bottom: 0.75rem; }
-        .ch-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(1.9rem, 3.4vw, 2.5rem); color: #fff; margin: 0 0 0.85rem; line-height: 1.22; }
-        .ch-sub { font-size: 15px; color: #B7C8EE; margin: 0 auto 1.75rem; max-width: 480px; line-height: 1.6; }
-        .ch-hero-btn { background: #fff; color: #33363E; border: none; border-radius: 10px; padding: 13px 26px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
-        .ch-hero-note { font-size: 12px; color: #8FB4FF; margin-top: 0.75rem; }
+        .ch-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #A99FEF; text-transform: uppercase; margin-bottom: 0.75rem; }
+        .ch-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: clamp(1.9rem, 3.4vw, 2.5rem); color: #fff; margin: 0 0 0.85rem; line-height: 1.22; }
+        .ch-sub { font-size: 15px; color: #BFB9EC; margin: 0 auto 1.75rem; max-width: 480px; line-height: 1.6; }
+        .ch-hero-btn { background: #fff; color: #34333E; border: none; border-radius: 10px; padding: 13px 26px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .ch-hero-note { font-size: 12px; color: #A99FEF; margin-top: 0.75rem; }
 
         .ch-stats { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(14,42,99,0.08); display: flex; margin: -2.75rem auto 3rem; max-width: 500px; overflow: hidden; }
         .ch-stat { flex: 1; text-align: center; padding: 1.1rem 0.5rem; }
-        .ch-stat + .ch-stat { border-left: 1px solid #EEF2F9; }
-        .ch-stat-num { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.5rem; color: #33363E; }
-        .ch-stat-label { font-size: 11.5px; color: #6B7688; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+        .ch-stat + .ch-stat { border-left: 1px solid #EFEEF9; }
+        .ch-stat-num { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.5rem; color: #34333E; }
+        .ch-stat-label { font-size: 11.5px; color: #6E6B88; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
         .ch-section { margin-bottom: 3rem; padding: 0 0.5rem; }
         .ch-section-head { text-align: center; max-width: 520px; margin: 0 auto 1.5rem; }
-        .ch-section-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: #C41E3A; text-transform: uppercase; margin-bottom: 0.5rem; }
-        .ch-section-head h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; font-weight: 800; color: #1A1D24; margin: 0 0 0.5rem; }
-        .ch-section-head p { font-size: 13.5px; color: #6B7688; margin: 0; line-height: 1.5; }
+        .ch-section-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: #5B4BDB; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .ch-section-head h2 { font-family: 'Manrope', sans-serif; font-size: 1.35rem; font-weight: 800; color: #1B1A24; margin: 0 0 0.5rem; }
+        .ch-section-head p { font-size: 13.5px; color: #6E6B88; margin: 0; line-height: 1.5; }
 
         .ch-jobs { display: flex; flex-direction: column; gap: 10px; }
-        .ch-job { background: #fff; border: 1px solid #E6ECF7; border-radius: 12px; padding: 1rem 1.15rem; display: flex; align-items: center; gap: 14px; cursor: pointer; }
-        .ch-job:hover { border-color: #C3D5F0; }
-        .ch-job-badge { width: 42px; height: 42px; border-radius: 10px; background: #FBDCE1; color: #3A3D42; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+        .ch-job { background: #fff; border: 1px solid #E8E6F7; border-radius: 12px; padding: 1rem 1.15rem; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+        .ch-job:hover { border-color: #C9C4EF; }
+        .ch-job-badge { width: 42px; height: 42px; border-radius: 10px; background: #ECEAFD; color: #3A3D42; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
         .ch-job-info { flex: 1; min-width: 0; }
-        .ch-job-title { font-size: 14.5px; font-weight: 700; color: #14213D; margin: 0 0 2px; }
-        .ch-job-meta { font-size: 12.5px; color: #7A879C; margin: 0; }
-        .ch-job-cta { font-size: 12px; font-weight: 700; color: #C41E3A; white-space: nowrap; }
-        .ch-empty { text-align: center; padding: 2rem; color: #8A96AC; font-size: 13.5px; }
+        .ch-job-title { font-size: 14.5px; font-weight: 700; color: #19143D; margin: 0 0 2px; }
+        .ch-job-meta { font-size: 12.5px; color: #7E7A9C; margin: 0; }
+        .ch-job-cta { font-size: 12px; font-weight: 700; color: #5B4BDB; white-space: nowrap; }
+        .ch-empty { text-align: center; padding: 2rem; color: #8E8AAC; font-size: 13.5px; }
         .ch-jobs-footer { text-align: center; margin-top: 1rem; }
-        .ch-jobs-footer button { background: #fff; border: 1px solid #C3D5F0; color: #C41E3A; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .ch-jobs-footer button { background: #fff; border: 1px solid #C9C4EF; color: #5B4BDB; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
 
         .ch-features { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
-        .ch-feature { background: #fff; border: 1px solid #E6ECF7; border-radius: 16px; padding: 1.5rem; cursor: pointer; display: block; }
-        .ch-feature:hover { border-color: #C3D5F0; }
+        .ch-feature { background: #fff; border: 1px solid #E8E6F7; border-radius: 16px; padding: 1.5rem; cursor: pointer; display: block; }
+        .ch-feature:hover { border-color: #C9C4EF; }
         .ch-feature-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.9rem; }
         .ch-feature-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
         .ch-feature-badge { font-size: 10.5px; font-weight: 700; color: #0F6E56; background: #E1F5EE; border-radius: 999px; padding: 3px 9px; letter-spacing: 0.03em; }
-        .ch-feature h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.02rem; font-weight: 700; color: #1A1D24; margin: 0 0 0.4rem; }
-        .ch-feature p { font-size: 13px; color: #6B7688; margin: 0 0 0.9rem; line-height: 1.55; }
-        .ch-feature-link { font-size: 12.5px; font-weight: 700; color: #C41E3A; }
+        .ch-feature h3 { font-family: 'Manrope', sans-serif; font-size: 1.02rem; font-weight: 700; color: #1B1A24; margin: 0 0 0.4rem; }
+        .ch-feature p { font-size: 13px; color: #6E6B88; margin: 0 0 0.9rem; line-height: 1.55; }
+        .ch-feature-link { font-size: 12.5px; font-weight: 700; color: #5B4BDB; }
 
         .ch-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
         .ch-why-item { text-align: center; padding: 0.5rem; }
-        .ch-why-icon { width: 44px; height: 44px; border-radius: 12px; background: #F3F7FD; color: #C41E3A; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
-        .ch-why-item h4 { font-size: 13.5px; font-weight: 700; color: #14213D; margin: 0 0 0.3rem; }
-        .ch-why-item p { font-size: 12px; color: #7A879C; margin: 0; line-height: 1.5; }
+        .ch-why-icon { width: 44px; height: 44px; border-radius: 12px; background: #F5F4FC; color: #5B4BDB; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
+        .ch-why-item h4 { font-size: 13.5px; font-weight: 700; color: #19143D; margin: 0 0 0.3rem; }
+        .ch-why-item p { font-size: 12px; color: #7E7A9C; margin: 0; line-height: 1.5; }
 
-        .ch-final { background: #33363E; border-radius: 20px; padding: 2.5rem; text-align: center; }
-        .ch-final h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0 0 0.6rem; }
-        .ch-final p { font-size: 13.5px; color: #B7C8EE; margin: 0 0 1.35rem; }
-        .ch-final button { background: #fff; color: #33363E; border: none; border-radius: 10px; padding: 12px 26px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .ch-final { background: #34333E; border-radius: 20px; padding: 2.5rem; text-align: center; }
+        .ch-final h2 { font-family: 'Manrope', sans-serif; font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0 0 0.6rem; }
+        .ch-final p { font-size: 13.5px; color: #BFB9EC; margin: 0 0 1.35rem; }
+        .ch-final button { background: #fff; color: #34333E; border: none; border-radius: 10px; padding: 12px 26px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-        .ch-footer { text-align: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #E1E8F5; }
-        .ch-footer p { font-size: 12.5px; color: #8A96AC; margin: 0; }
+        .ch-footer { text-align: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #E3E1F5; }
+        .ch-footer p { font-size: 12.5px; color: #8E8AAC; margin: 0; }
         .ch-footer-links { margin-top: 0.5rem; }
         .ch-footer-links a { color: inherit; }
 
@@ -1058,7 +1058,7 @@ function CoretechMinis() {
   const navBtn = {
     width: 42, height: 42, minWidth: 42, minHeight: 42, flexShrink: 0,
     borderRadius: "50%", border: "1px solid rgba(10,25,48,0.15)",
-    background: "#fff", color: "#0A1930", cursor: "pointer",
+    background: "#fff", color: "#100C2E", cursor: "pointer",
     display: "flex", alignItems: "center", justifyContent: "center",
   };
   const dockBtn = {
@@ -1123,12 +1123,12 @@ function CoretechMinis() {
                   aspectRatio: "9 / 16",
                   borderRadius: 20,
                   overflow: "hidden",
-                  background: "linear-gradient(155deg, #1A1D24 0%, #3A3D42 100%)",
+                  background: "linear-gradient(155deg, #1B1A24 0%, #3A3D42 100%)",
                   boxShadow: isActive ? "0 12px 32px rgba(10,25,48,0.3)" : "0 6px 16px rgba(10,25,48,0.18)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  outline: isNowPlaying ? "2px solid #C41E3A" : "none",
+                  outline: isNowPlaying ? "2px solid #5B4BDB" : "none",
                   outlineOffset: -2,
                 }}
               >
@@ -1148,7 +1148,7 @@ function CoretechMinis() {
                 <span
                   style={{
                     position: "absolute", top: 14, left: 14, fontSize: 11, fontWeight: 700,
-                    color: "#64FFDA", background: "rgba(0,0,0,0.35)", padding: "4px 10px",
+                    color: "#B9B0FF", background: "rgba(0,0,0,0.35)", padding: "4px 10px",
                     borderRadius: 6, letterSpacing: "0.02em",
                   }}
                 >
@@ -1215,7 +1215,7 @@ function CoretechMinis() {
               onClick={() => go(i)}
               style={{
                 width: activeIndex === i ? 16 : 6, height: 6, borderRadius: 3,
-                background: activeIndex === i ? "#C41E3A" : "#DCE6F5",
+                background: activeIndex === i ? "#5B4BDB" : "#DFDCF5",
                 transition: "all 0.25s ease", cursor: "pointer",
               }}
             />
@@ -1241,7 +1241,7 @@ function CoretechMinis() {
             zIndex: 9000,
             borderRadius: 14,
             overflow: "hidden",
-            background: "#0A1930",
+            background: "#100C2E",
             boxShadow: "0 14px 40px rgba(0,0,0,0.45)",
             transition: "width .25s ease",
           }}
@@ -1429,21 +1429,21 @@ function CareerAdvancementSection() {
             .nl-wrap { max-width: 700px; margin: 0 auto; }
             .nl-filters { display: flex; justify-content: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
             .nl-filter {
-              padding: 8px 16px; border-radius: 999px; border: 1px solid #E1E8F5; background: #fff;
-              color: #56637D; font-size: 13px; font-weight: 600; cursor: pointer;
+              padding: 8px 16px; border-radius: 999px; border: 1px solid #E3E1F5; background: #fff;
+              color: #5B567D; font-size: 13px; font-weight: 600; cursor: pointer;
             }
-            .nl-filter.active { background: #33363E; color: #fff; border-color: #33363E; }
-            .nl-count { font-size: 12.5px; color: #8A96AC; text-align: center; margin-bottom: 1.25rem; }
+            .nl-filter.active { background: #34333E; color: #fff; border-color: #34333E; }
+            .nl-count { font-size: 12.5px; color: #8E8AAC; text-align: center; margin-bottom: 1.25rem; }
             .nl-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-            .nl-card { background: #fff; border: 1px solid #E6ECF7; border-radius: 14px; padding: 1.5rem 1.75rem; transition: border-color 0.15s ease, transform 0.15s ease; }
-            .nl-card:hover { border-color: #C3D5F0; transform: translateY(-2px); }
+            .nl-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 14px; padding: 1.5rem 1.75rem; transition: border-color 0.15s ease, transform 0.15s ease; }
+            .nl-card:hover { border-color: #C9C4EF; transform: translateY(-2px); }
             .nl-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; margin-bottom: 0.65rem; }
             .nl-badge.candidate { background: #E1F5EE; color: #0F6E56; }
-            .nl-badge.recruiter { background: #E4ECFE; color: #3A3D42; }
+            .nl-badge.recruiter { background: #EAE7FB; color: #3A3D42; }
             .nl-badge.both { background: #FAEEDA; color: #854F0B; }
-            .nl-card h3 { font-size: 15.5px; font-weight: 700; color: #14213D; margin: 0 0 0.6rem; line-height: 1.35; }
-            .nl-card p { font-size: 13px; color: #6B7688; margin: 0; line-height: 1.75; }
-            .nl-empty { text-align: center; padding: 2.5rem; color: #8A96AC; font-size: 13.5px; }
+            .nl-card h3 { font-size: 15.5px; font-weight: 700; color: #19143D; margin: 0 0 0.6rem; line-height: 1.35; }
+            .nl-card p { font-size: 13px; color: #6E6B88; margin: 0; line-height: 1.75; }
+            .nl-empty { text-align: center; padding: 2.5rem; color: #8E8AAC; font-size: 13.5px; }
           `}</style>
         </div>
       )}
@@ -1680,26 +1680,26 @@ function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, 
 
   return (
     <div style={{ marginTop: "0.5rem", marginBottom: "1rem" }}>
-      <p style={{ fontSize: 12, fontWeight: 700, color: "var(--blue-600, #C41E3A)", textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 0.75rem" }}>
+      <p style={{ fontSize: 12, fontWeight: 700, color: "var(--blue-600, #5B4BDB)", textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 0.75rem" }}>
         Your consent
       </p>
 
       <div
         onClick={() => setInfoOpen((v) => !v)}
         style={{
-          display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#56637D",
-          background: "#F3F7FD", border: "1px solid #E1E8F5", borderRadius: 8, padding: "8px 12px",
+          display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#5B567D",
+          background: "#F5F4FC", border: "1px solid #E3E1F5", borderRadius: 8, padding: "8px 12px",
           cursor: "pointer", marginBottom: "0.75rem",
         }}
       >
         <span style={{ transform: infoOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s ease", display: "inline-flex" }}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#56637D" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B567D" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
         </span>
         What we collect and why
       </div>
 
       {infoOpen && (
-        <ul style={{ fontSize: 12, color: "#6B7688", lineHeight: 1.7, margin: "-0.4rem 0 0.9rem", paddingLeft: 18 }}>
+        <ul style={{ fontSize: 12, color: "#6E6B88", lineHeight: 1.7, margin: "-0.4rem 0 0.9rem", paddingLeft: 18 }}>
           <li><strong>Name, email, phone</strong> — to create and secure your account, and let recruiters or candidates contact you.</li>
           <li><strong>Password</strong> — stored securely, used only to log you in.</li>
           <li><strong>Resume, skills, and profile details</strong> you add later — used to match you to relevant jobs.</li>
@@ -1742,7 +1742,7 @@ function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, 
         </label>
       </div>
 
-      <p style={{ fontSize: 11, color: "#9AA5B8", lineHeight: 1.6, margin: "0.75rem 0 0", paddingTop: "0.75rem", borderTop: "1px solid #EEF2F9" }}>
+      <p style={{ fontSize: 11, color: "#9D9AB8", lineHeight: 1.6, margin: "0.75rem 0 0", paddingTop: "0.75rem", borderTop: "1px solid #EFEEF9" }}>
         Your consent choices are recorded with a timestamp when you sign up. You can withdraw
         consent, ask what data we hold, or request deletion of your account any time — see{" "}
         <Link to="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service, Section 9</Link>{" "}
@@ -2282,7 +2282,7 @@ function JobCard({ job, token, onRequireLogin }) {
       <div
         style={{
           background: "#fff",
-          border: "1px solid #E2E5EC",
+          border: "1px solid #E3E2EC",
           borderRadius: 16,
           padding: "1.1rem 1.35rem",
           cursor: "pointer",
@@ -2291,11 +2291,11 @@ function JobCard({ job, token, onRequireLogin }) {
         onClick={() => setExpanded(true)}
         onMouseEnter={(e) => {
           e.currentTarget.style.boxShadow = "0 6px 20px rgba(10,25,47,0.08)";
-          e.currentTarget.style.borderColor = "#C3D5F0";
+          e.currentTarget.style.borderColor = "#C9C4EF";
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.boxShadow = "none";
-          e.currentTarget.style.borderColor = "#E2E5EC";
+          e.currentTarget.style.borderColor = "#E3E2EC";
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -2305,8 +2305,8 @@ function JobCard({ job, token, onRequireLogin }) {
               height: 46,
               borderRadius: 12,
               flexShrink: 0,
-              background: "#EEF2FF",
-              color: "#C41E3A",
+              background: "#F2F0FD",
+              color: "#5B4BDB",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -2317,8 +2317,8 @@ function JobCard({ job, token, onRequireLogin }) {
             {companyInitial}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 15.5, color: "#0A1930" }}>{job.title}</p>
-            <p style={{ margin: "3px 0 0", fontSize: 13, color: "#6B7280" }}>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 15.5, color: "#100C2E" }}>{job.title}</p>
+            <p style={{ margin: "3px 0 0", fontSize: 13, color: "#6D6B80" }}>
               {job.company_name} · {job.location} · {job.employment_type}
             </p>
           </div>
@@ -2327,7 +2327,7 @@ function JobCard({ job, token, onRequireLogin }) {
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#B7BEC9"
+            stroke="#B9B7C9"
             strokeWidth="2"
             strokeLinecap="round"
             style={{ flexShrink: 0 }}
@@ -2340,14 +2340,14 @@ function JobCard({ job, token, onRequireLogin }) {
   }
 
   return (
-    <div style={{ background: "#fff", border: "1px solid #E2E5EC", borderRadius: 16, overflow: "hidden" }}>
-      <div style={{ padding: "1.5rem 1.75rem 1.25rem", borderBottom: "1px solid #E2E5EC" }}>
+    <div style={{ background: "#fff", border: "1px solid #E3E2EC", borderRadius: 16, overflow: "hidden" }}>
+      <div style={{ padding: "1.5rem 1.75rem 1.25rem", borderBottom: "1px solid #E3E2EC" }}>
         <button
           onClick={() => setExpanded(false)}
           style={{
             background: "none",
             border: "none",
-            color: "#C41E3A",
+            color: "#5B4BDB",
             fontSize: 13.5,
             fontWeight: 600,
             cursor: "pointer",
@@ -2364,8 +2364,8 @@ function JobCard({ job, token, onRequireLogin }) {
               height: 56,
               borderRadius: 12,
               flexShrink: 0,
-              background: "#EEF2FF",
-              color: "#C41E3A",
+              background: "#F2F0FD",
+              color: "#5B4BDB",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -2376,11 +2376,11 @@ function JobCard({ job, token, onRequireLogin }) {
             {companyInitial}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 19, fontWeight: 700, color: "#0A1930", margin: "0 0 4px" }}>{job.title}</p>
-            <p style={{ fontSize: 13.5, color: "#6B7280", margin: 0 }}>
+            <p style={{ fontSize: 19, fontWeight: 700, color: "#100C2E", margin: "0 0 4px" }}>{job.title}</p>
+            <p style={{ fontSize: 13.5, color: "#6D6B80", margin: 0 }}>
               <strong style={{ color: "#1A1A1A", fontWeight: 600 }}>{job.company_name}</strong> · {job.location}
             </p>
-            <p style={{ fontSize: 12, color: "#9AA5B8", margin: "6px 0 0" }}>
+            <p style={{ fontSize: 12, color: "#9D9AB8", margin: "6px 0 0" }}>
               {job.employment_type}
               {posted ? ` · ${posted}` : ""}
             </p>
@@ -2389,7 +2389,7 @@ function JobCard({ job, token, onRequireLogin }) {
             onClick={handleApply}
             disabled={status === "applying" || isApplied}
             style={{
-              background: isApplied ? "#EAF7EE" : "#C41E3A",
+              background: isApplied ? "#EAF7EE" : "#5B4BDB",
               color: isApplied ? "#16A34A" : "#fff",
               border: "none",
               borderRadius: 10,
@@ -2406,7 +2406,7 @@ function JobCard({ job, token, onRequireLogin }) {
       </div>
 
       {(job.experience_required || job.salary || job.location) && (
-        <div style={{ display: "flex", padding: "1rem 1.75rem", background: "#FBFCFE", borderBottom: "1px solid #E2E5EC" }}>
+        <div style={{ display: "flex", padding: "1rem 1.75rem", background: "#FBFBFE", borderBottom: "1px solid #E3E2EC" }}>
           {job.experience_required && (
             <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, paddingRight: 12 }}>
               <div
@@ -2414,8 +2414,8 @@ function JobCard({ job, token, onRequireLogin }) {
                   width: 34,
                   height: 34,
                   borderRadius: 9,
-                  background: "#EEF2FF",
-                  color: "#C41E3A",
+                  background: "#F2F0FD",
+                  color: "#5B4BDB",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -2427,22 +2427,22 @@ function JobCard({ job, token, onRequireLogin }) {
                 </svg>
               </div>
               <div>
-                <p style={{ fontSize: 10.5, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>
+                <p style={{ fontSize: 10.5, color: "#6D6B80", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>
                   Experience
                 </p>
-                <p style={{ fontSize: 13, fontWeight: 700, color: "#0A1930", margin: 0 }}>{job.experience_required}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: "#100C2E", margin: 0 }}>{job.experience_required}</p>
               </div>
             </div>
           )}
           {job.salary && (
-            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: 16, borderLeft: "1px solid #E2E5EC" }}>
+            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: 16, borderLeft: "1px solid #E3E2EC" }}>
               <div
                 style={{
                   width: 34,
                   height: 34,
                   borderRadius: 9,
-                  background: "#EEF2FF",
-                  color: "#C41E3A",
+                  background: "#F2F0FD",
+                  color: "#5B4BDB",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -2454,22 +2454,22 @@ function JobCard({ job, token, onRequireLogin }) {
                 </svg>
               </div>
               <div>
-                <p style={{ fontSize: 10.5, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>
+                <p style={{ fontSize: 10.5, color: "#6D6B80", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>
                   Salary
                 </p>
-                <p style={{ fontSize: 13, fontWeight: 700, color: "#0A1930", margin: 0 }}>{job.salary}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: "#100C2E", margin: 0 }}>{job.salary}</p>
               </div>
             </div>
           )}
           {job.location && (
-            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: 16, borderLeft: "1px solid #E2E5EC" }}>
+            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: 16, borderLeft: "1px solid #E3E2EC" }}>
               <div
                 style={{
                   width: 34,
                   height: 34,
                   borderRadius: 9,
-                  background: "#EEF2FF",
-                  color: "#C41E3A",
+                  background: "#F2F0FD",
+                  color: "#5B4BDB",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -2482,10 +2482,10 @@ function JobCard({ job, token, onRequireLogin }) {
                 </svg>
               </div>
               <div>
-                <p style={{ fontSize: 10.5, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>
+                <p style={{ fontSize: 10.5, color: "#6D6B80", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>
                   Location
                 </p>
-                <p style={{ fontSize: 13, fontWeight: 700, color: "#0A1930", margin: 0 }}>{job.location}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: "#100C2E", margin: 0 }}>{job.location}</p>
               </div>
             </div>
           )}
@@ -2495,11 +2495,11 @@ function JobCard({ job, token, onRequireLogin }) {
       <div style={{ padding: "1.5rem 1.75rem" }}>
         {highlights.length > 0 && (
           <div style={{ marginBottom: "1.5rem" }}>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#0A1930", margin: "0 0 10px" }}>Job highlights</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#100C2E", margin: "0 0 10px" }}>Job highlights</p>
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
               {highlights.map((h, i) => (
                 <li key={i} style={{ fontSize: 13.5, color: "#1A1A1A", display: "flex", gap: 8, lineHeight: 1.5 }}>
-                  <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#C41E3A", flexShrink: 0, marginTop: 7 }} />
+                  <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#5B4BDB", flexShrink: 0, marginTop: 7 }} />
                   {h}
                 </li>
               ))}
@@ -2509,24 +2509,24 @@ function JobCard({ job, token, onRequireLogin }) {
 
         {job.description && (
           <div style={{ marginBottom: "1.5rem" }}>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#0A1930", margin: "0 0 10px" }}>Job description</p>
-            <p style={{ fontSize: 13.5, color: "#4A5468", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap" }}>{job.description}</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#100C2E", margin: "0 0 10px" }}>Job description</p>
+            <p style={{ fontSize: 13.5, color: "#4D4A68", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap" }}>{job.description}</p>
           </div>
         )}
 
         {skills.length > 0 && (
           <div style={{ marginBottom: "1.5rem" }}>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#0A1930", margin: "0 0 10px" }}>Key skills</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#100C2E", margin: "0 0 10px" }}>Key skills</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {skills.map((s) => (
                 <span
                   key={s}
                   style={{
-                    background: "#EEF2FF",
-                    border: "1px solid #E1E9FE",
+                    background: "#F2F0FD",
+                    border: "1px solid #E7E5FA",
                     fontSize: 12,
                     fontWeight: 600,
-                    color: "#1A3EBE",
+                    color: "#3F31B5",
                     padding: "6px 13px",
                     borderRadius: 999,
                   }}
@@ -2540,12 +2540,12 @@ function JobCard({ job, token, onRequireLogin }) {
 
         {job.domain && (
           <div>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#0A1930", margin: "0 0 10px" }}>Industry</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#100C2E", margin: "0 0 10px" }}>Industry</p>
             <span
               style={{
                 display: "inline-block",
-                background: "#F5F7FB",
-                border: "1px solid #E2E5EC",
+                background: "#F6F5FB",
+                border: "1px solid #E3E2EC",
                 color: "#1A1A1A",
                 fontSize: 12,
                 fontWeight: 600,
@@ -2565,12 +2565,12 @@ function JobCard({ job, token, onRequireLogin }) {
         </div>
       )}
 
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "1.25rem 1.75rem", borderTop: "1px solid #E2E5EC" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "1.25rem 1.75rem", borderTop: "1px solid #E3E2EC" }}>
         <button
           onClick={handleApply}
           disabled={status === "applying" || isApplied}
           style={{
-            background: isApplied ? "#EAF7EE" : "#C41E3A",
+            background: isApplied ? "#EAF7EE" : "#5B4BDB",
             color: isApplied ? "#16A34A" : "#fff",
             border: "none",
             borderRadius: 10,
@@ -2715,10 +2715,10 @@ function PostJobForm({ token, onPosted }) {
   }
 
   const fieldStyle = {
-    width: "100%", padding: "10px 12px", border: "1px solid var(--line, #E2E5EC)",
-    borderRadius: 10, fontSize: 14, background: "#FBFCFE",
+    width: "100%", padding: "10px 12px", border: "1px solid var(--line, #E3E2EC)",
+    borderRadius: 10, fontSize: 14, background: "#FBFBFE",
   };
-  const labelStyle = { display: "block", fontSize: 13, fontWeight: 600, color: "var(--navy, #0A1930)", marginBottom: 6 };
+  const labelStyle = { display: "block", fontSize: 13, fontWeight: 600, color: "var(--navy, #100C2E)", marginBottom: 6 };
   const errStyle = { fontSize: 12, color: "#C0392B", marginTop: 4 };
 
   return (
@@ -2730,20 +2730,20 @@ function PostJobForm({ token, onPosted }) {
               {i < steps.length - 1 && (
                 <div style={{
                   position: "absolute", top: 15, left: "calc(50% + 22px)", right: "calc(-50% + 22px)",
-                  height: 2, background: i < step ? "var(--blue-600, #C41E3A)" : "#E2E5EC",
+                  height: 2, background: i < step ? "var(--blue-600, #5B4BDB)" : "#E3E2EC",
                 }} />
               )}
               <div style={{
                 width: 30, height: 30, borderRadius: "50%", margin: "0 auto 8px",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 13, fontWeight: 600, position: "relative", zIndex: 1,
-                background: i < step ? "var(--blue-600, #C41E3A)" : "#fff",
-                border: `2px solid ${i <= step ? "var(--blue-600, #C41E3A)" : "#E2E5EC"}`,
-                color: i < step ? "#fff" : i === step ? "var(--blue-600, #C41E3A)" : "#6B7280",
+                background: i < step ? "var(--blue-600, #5B4BDB)" : "#fff",
+                border: `2px solid ${i <= step ? "var(--blue-600, #5B4BDB)" : "#E3E2EC"}`,
+                color: i < step ? "#fff" : i === step ? "var(--blue-600, #5B4BDB)" : "#6D6B80",
               }}>
                 {i < step ? "✓" : i + 1}
               </div>
-              <label style={{ fontSize: isMobile ? 10.5 : 12, fontWeight: i === step ? 600 : 500, color: i === step ? "var(--navy, #0A1930)" : "#6B7280" }}>
+              <label style={{ fontSize: isMobile ? 10.5 : 12, fontWeight: i === step ? 600 : 500, color: i === step ? "var(--navy, #100C2E)" : "#6D6B80" }}>
                 {s}
               </label>
             </div>
@@ -2794,7 +2794,7 @@ function PostJobForm({ token, onPosted }) {
               <textarea style={{ ...fieldStyle, minHeight: 140, resize: "vertical" }} value={description} onChange={(e) => setDescription(e.target.value)} onBlur={() => markTouched("description")} placeholder="Describe the role, responsibilities, and what a typical day looks like..." />
               {touched.description && !description.trim() && <p style={errStyle}>Add a short job description.</p>}
             </div>
-            <div style={{ background: "#EEF2FF", borderRadius: 10, padding: "10px 12px", fontSize: 12.5, color: "#1A3EBE" }}>
+            <div style={{ background: "#F2F0FD", borderRadius: 10, padding: "10px 12px", fontSize: 12.5, color: "#3F31B5" }}>
               Candidates read this first — lead with what the role actually involves, not just requirements.
             </div>
           </div>
@@ -2814,11 +2814,11 @@ function PostJobForm({ token, onPosted }) {
             </div>
             <div className="field">
               <label style={labelStyle}>Skills required</label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 8, border: "1px solid #E2E5EC", borderRadius: 10, background: "#FBFCFE" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 8, border: "1px solid #E3E2EC", borderRadius: 10, background: "#FBFBFE" }}>
                 {skillList.map((s, i) => (
-                  <span key={i} style={{ background: "#EEF2FF", color: "#1A3EBE", fontSize: 12.5, fontWeight: 600, padding: "5px 10px", borderRadius: 999, display: "flex", alignItems: "center", gap: 6 }}>
+                  <span key={i} style={{ background: "#F2F0FD", color: "#3F31B5", fontSize: 12.5, fontWeight: 600, padding: "5px 10px", borderRadius: 999, display: "flex", alignItems: "center", gap: 6 }}>
                     {s}
-                    <button type="button" onClick={() => removeSkill(i)} style={{ background: "none", border: "none", cursor: "pointer", color: "#1A3EBE" }}>×</button>
+                    <button type="button" onClick={() => removeSkill(i)} style={{ background: "none", border: "none", cursor: "pointer", color: "#3F31B5" }}>×</button>
                   </span>
                 ))}
                 <input
@@ -2837,7 +2837,7 @@ function PostJobForm({ token, onPosted }) {
 
         {step === 3 && (
           <div>
-            <h3 style={{ fontSize: 15, marginBottom: "1rem", color: "var(--navy, #0A1930)" }}>Review before posting</h3>
+            <h3 style={{ fontSize: 15, marginBottom: "1rem", color: "var(--navy, #100C2E)" }}>Review before posting</h3>
             {[
               ["Title", title || "—"],
               ["Company", companyName || "—"],
@@ -2848,8 +2848,8 @@ function PostJobForm({ token, onPosted }) {
               ["Salary", salary || "Not specified"],
               ["Skills", skillList.join(", ") || "—"],
             ].map(([k, v]) => (
-              <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #E2E5EC", fontSize: 13.5 }}>
-                <span style={{ color: "#6B7280" }}>{k}</span>
+              <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #E3E2EC", fontSize: 13.5 }}>
+                <span style={{ color: "#6D6B80" }}>{k}</span>
                 <span style={{ fontWeight: 600, textAlign: "right", maxWidth: "60%" }}>{v}</span>
               </div>
             ))}
@@ -2881,7 +2881,7 @@ function PostJobForm({ token, onPosted }) {
 
         {error && <p className="msg-error" style={{ marginTop: "1rem" }}>{error}</p>}
 
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "1.5rem", paddingTop: "1.25rem", borderTop: "1px solid #E2E5EC" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "1.5rem", paddingTop: "1.25rem", borderTop: "1px solid #E3E2EC" }}>
           <button type="button" onClick={goBack} disabled={step === 0} className="btn-secondary" style={{ opacity: step === 0 ? 0.4 : 1 }}>
             Back
           </button>
@@ -2894,28 +2894,28 @@ function PostJobForm({ token, onPosted }) {
       <div style={{ position: isMobile ? "static" : "sticky", top: "1.5rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "0.85rem" }}>
           <span style={{ background: "#EAF7EE", color: "#16A34A", fontSize: 11.5, fontWeight: 700, padding: "3px 9px", borderRadius: 999 }}>LIVE PREVIEW</span>
-          <span style={{ fontSize: 13, color: "#6B7280" }}>What candidates see when they open this job</span>
+          <span style={{ fontSize: 13, color: "#6D6B80" }}>What candidates see when they open this job</span>
         </div>
 
-        <div style={{ background: "#fff", border: "1px solid #E2E5EC", borderRadius: 16, overflow: "hidden" }}>
-          <div style={{ padding: "1.5rem 1.75rem 1.25rem", borderBottom: "1px solid #E2E5EC" }}>
+        <div style={{ background: "#fff", border: "1px solid #E3E2EC", borderRadius: 16, overflow: "hidden" }}>
+          <div style={{ padding: "1.5rem 1.75rem 1.25rem", borderBottom: "1px solid #E3E2EC" }}>
             <div style={{ display: "flex", gap: 14, alignItems: "flex-start", flexWrap: isMobile ? "wrap" : "nowrap" }}>
-              <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: "#EEF2FF", color: "#C41E3A", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 20 }}>
+              <div style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, background: "#F2F0FD", color: "#5B4BDB", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 20 }}>
                 {(companyName || "C").charAt(0).toUpperCase()}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 19, fontWeight: 700, color: "var(--navy, #0A1930)", margin: "0 0 4px" }}>{title || "Job title"}</p>
-                <p style={{ fontSize: 13.5, color: "#6B7280", margin: 0 }}>
+                <p style={{ fontSize: 19, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 4px" }}>{title || "Job title"}</p>
+                <p style={{ fontSize: 13.5, color: "#6D6B80", margin: 0 }}>
                   <strong style={{ color: "#1A1A1A", fontWeight: 600 }}>{companyName || "Company"}</strong> · {location || "Location"}
                 </p>
-                <p style={{ fontSize: 12, color: "#9AA5B8", margin: "6px 0 0" }}>
+                <p style={{ fontSize: 12, color: "#9D9AB8", margin: "6px 0 0" }}>
                   {employmentType} · Posted today
                 </p>
               </div>
               <button
                 type="button"
                 style={{
-                  background: "#C41E3A", color: "#fff", border: "none", borderRadius: 10,
+                  background: "#5B4BDB", color: "#fff", border: "none", borderRadius: 10,
                   padding: "10px 26px", fontSize: 13.5, fontWeight: 700, flexShrink: 0,
                   width: isMobile ? "100%" : "auto",
                 }}
@@ -2926,37 +2926,37 @@ function PostJobForm({ token, onPosted }) {
           </div>
 
           {(experienceRequired || salary || location) && (
-            <div style={{ display: "flex", flexWrap: isMobile ? "wrap" : "nowrap", padding: "1rem 1.75rem", background: "#FBFCFE", borderBottom: "1px solid #E2E5EC", gap: isMobile ? "12px" : 0 }}>
+            <div style={{ display: "flex", flexWrap: isMobile ? "wrap" : "nowrap", padding: "1rem 1.75rem", background: "#FBFBFE", borderBottom: "1px solid #E3E2EC", gap: isMobile ? "12px" : 0 }}>
               {experienceRequired && (
                 <div style={{ flex: isMobile ? "1 1 45%" : 1, display: "flex", alignItems: "center", gap: 10, paddingRight: 12 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 9, background: "#EEF2FF", color: "#C41E3A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 9, background: "#F2F0FD", color: "#5B4BDB", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2 3 7v6c0 5 4 9 9 9s9-4 9-9V7l-9-5Z" /></svg>
                   </div>
                   <div>
-                    <p style={{ fontSize: 10.5, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>Experience</p>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: "var(--navy, #0A1930)", margin: 0 }}>{experienceRequired}</p>
+                    <p style={{ fontSize: 10.5, color: "#6D6B80", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>Experience</p>
+                    <p style={{ fontSize: 13, fontWeight: 700, color: "var(--navy, #100C2E)", margin: 0 }}>{experienceRequired}</p>
                   </div>
                 </div>
               )}
               {salary && (
-                <div style={{ flex: isMobile ? "1 1 45%" : 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: isMobile ? 0 : 16, borderLeft: isMobile ? "none" : "1px solid #E2E5EC" }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 9, background: "#EEF2FF", color: "#C41E3A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div style={{ flex: isMobile ? "1 1 45%" : 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: isMobile ? 0 : 16, borderLeft: isMobile ? "none" : "1px solid #E3E2EC" }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 9, background: "#F2F0FD", color: "#5B4BDB", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
                   </div>
                   <div>
-                    <p style={{ fontSize: 10.5, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>Salary</p>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: "var(--navy, #0A1930)", margin: 0 }}>{salary}</p>
+                    <p style={{ fontSize: 10.5, color: "#6D6B80", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>Salary</p>
+                    <p style={{ fontSize: 13, fontWeight: 700, color: "var(--navy, #100C2E)", margin: 0 }}>{salary}</p>
                   </div>
                 </div>
               )}
               {location && (
-                <div style={{ flex: isMobile ? "1 1 45%" : 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: isMobile ? 0 : 16, borderLeft: isMobile ? "none" : "1px solid #E2E5EC" }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 9, background: "#EEF2FF", color: "#C41E3A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div style={{ flex: isMobile ? "1 1 45%" : 1, display: "flex", alignItems: "center", gap: 10, paddingLeft: isMobile ? 0 : 16, borderLeft: isMobile ? "none" : "1px solid #E3E2EC" }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 9, background: "#F2F0FD", color: "#5B4BDB", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="10" r="3" /><path d="M12 21c-4-4-7-7.5-7-11a7 7 0 0 1 14 0c0 3.5-3 7-7 11Z" /></svg>
                   </div>
                   <div>
-                    <p style={{ fontSize: 10.5, color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>Location</p>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: "var(--navy, #0A1930)", margin: 0 }}>{location}</p>
+                    <p style={{ fontSize: 10.5, color: "#6D6B80", textTransform: "uppercase", letterSpacing: "0.03em", margin: "0 0 2px" }}>Location</p>
+                    <p style={{ fontSize: 13, fontWeight: 700, color: "var(--navy, #100C2E)", margin: 0 }}>{location}</p>
                   </div>
                 </div>
               )}
@@ -2965,18 +2965,18 @@ function PostJobForm({ token, onPosted }) {
 
           <div style={{ padding: "1.5rem 1.75rem" }}>
             <div style={{ marginBottom: "1.5rem" }}>
-              <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #0A1930)", margin: "0 0 10px" }}>Job description</p>
-              <p style={{ fontSize: 13.5, color: description ? "#4A5468" : "#B7BEC9", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap" }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 10px" }}>Job description</p>
+              <p style={{ fontSize: 13.5, color: description ? "#4D4A68" : "#B9B7C9", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap" }}>
                 {description || "Description will appear here as you write it..."}
               </p>
             </div>
 
             {skillList.length > 0 && (
               <div style={{ marginBottom: "1.5rem" }}>
-                <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #0A1930)", margin: "0 0 10px" }}>Key skills</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 10px" }}>Key skills</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {skillList.map((s, i) => (
-                    <span key={i} style={{ background: "#EEF2FF", border: "1px solid #E1E9FE", fontSize: 12, fontWeight: 600, color: "#1A3EBE", padding: "6px 13px", borderRadius: 999 }}>{s}</span>
+                    <span key={i} style={{ background: "#F2F0FD", border: "1px solid #E7E5FA", fontSize: 12, fontWeight: 600, color: "#3F31B5", padding: "6px 13px", borderRadius: 999 }}>{s}</span>
                   ))}
                 </div>
               </div>
@@ -2984,16 +2984,16 @@ function PostJobForm({ token, onPosted }) {
 
             {domain && (
               <div>
-                <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #0A1930)", margin: "0 0 10px" }}>Industry</p>
-                <span style={{ display: "inline-block", background: "#F5F7FB", border: "1px solid #E2E5EC", color: "#1A1A1A", fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999 }}>{domain}</span>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 10px" }}>Industry</p>
+                <span style={{ display: "inline-block", background: "#F6F5FB", border: "1px solid #E3E2EC", color: "#1A1A1A", fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999 }}>{domain}</span>
               </div>
             )}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "1.25rem 1.75rem", borderTop: "1px solid #E2E5EC" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "1.25rem 1.75rem", borderTop: "1px solid #E3E2EC" }}>
             <button
               type="button"
-              style={{ background: "#C41E3A", color: "#fff", border: "none", borderRadius: 10, padding: "11px 30px", fontSize: 14, fontWeight: 700, width: isMobile ? "100%" : "auto" }}
+              style={{ background: "#5B4BDB", color: "#fff", border: "none", borderRadius: 10, padding: "11px 30px", fontSize: 14, fontWeight: 700, width: isMobile ? "100%" : "auto" }}
             >
               Apply now
             </button>
@@ -3505,7 +3505,7 @@ function JobApplicantsPanel({ job, token, onBack }) {
               return norm === stage;
             });
             return (
-              <div key={stage} style={{ background: "var(--bg, #f3f7fd)", borderRadius: "12px", padding: "10px" }}>
+              <div key={stage} style={{ background: "var(--bg, #F5F4FC)", borderRadius: "12px", padding: "10px" }}>
                 <p className="hint" style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
                   {stageLabel(stage)} <span>{inStage.length}</span>
                 </p>
@@ -3574,7 +3574,7 @@ function MatchedCandidatesPanel({ job, token, onBack }) {
             <div
               style={{
                 width: 48, height: 48, borderRadius: "50%",
-                background: m.match_score >= 70 ? "var(--bg-success, #E1F5EE)" : m.match_score >= 40 ? "var(--bg-warning, #FAEEDA)" : "var(--bg, #f3f7fd)",
+                background: m.match_score >= 70 ? "var(--bg-success, #E1F5EE)" : m.match_score >= 40 ? "var(--bg-warning, #FAEEDA)" : "var(--bg, #F5F4FC)",
                 color: m.match_score >= 70 ? "#0F6E56" : m.match_score >= 40 ? "#854F0B" : "var(--text-secondary, #666)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontWeight: 700, fontSize: 14,
@@ -3815,7 +3815,7 @@ function RecruiterDashboard({ token }) {
                       maxWidth: 34,
                       height: Math.round((stages[i] / max) * 32) + 4,
                       borderRadius: "4px 4px 0 0",
-                      background: "var(--blue-600, #C41E3A)",
+                      background: "var(--blue-600, #5B4BDB)",
                       opacity: 0.4 + (i / PIPELINE_STAGES.length) * 0.6,
                     }}
                   />
@@ -4108,7 +4108,7 @@ function DeleteAccountFlow({ token, endpoint }) {
             <p className="hint">Your account and all associated data have been removed. You'll now be signed out.</p>
             <button
               onClick={handleReturnHome}
-              style={{ background: "#185FA5", color: "#fff", border: "none", marginTop: 8 }}
+              style={{ background: "#322499", color: "#fff", border: "none", marginTop: 8 }}
             >
               Return to home
             </button>
@@ -4473,8 +4473,8 @@ function CandidateJobBrowser({ token }) {
 
   return (
     <div>
-      <div style={{ background: "#33363E", borderRadius: 16, padding: "24px 24px 40px", marginBottom: "-24px" }}>
-        <p style={{ margin: "0 0 4px", fontSize: 13, color: "#AFC2F0" }}>Welcome back</p>
+      <div style={{ background: "#34333E", borderRadius: 16, padding: "24px 24px 40px", marginBottom: "-24px" }}>
+        <p style={{ margin: "0 0 4px", fontSize: 13, color: "#BAB3EC" }}>Welcome back</p>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, color: "#fff" }}>Find your next role</h1>
         <div style={{ marginTop: 16, background: "#fff", borderRadius: 12, padding: 6, display: "flex", gap: 6, alignItems: "center" }}>
           <input
@@ -4540,7 +4540,7 @@ function MatchedJobsStrip({ token }) {
           <div key={job.job_id} className="card" style={{ minWidth: 220, flexShrink: 0 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
               <p style={{ margin: 0, fontWeight: 600, fontSize: 13.5 }}>{job.title}</p>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "var(--blue-600, #C41E3A)", whiteSpace: "nowrap" }}>{job.match_score}% match</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "var(--blue-600, #5B4BDB)", whiteSpace: "nowrap" }}>{job.match_score}% match</span>
             </div>
             <p className="hint" style={{ margin: "4px 0 0" }}>{job.company_name} · {job.location}</p>
           </div>
@@ -5089,9 +5089,9 @@ function CandidateSearch({ token }) {
       </div>
 
       <style>{`
-        .cs-wrap { --cs-bg:#FFFFFF; --cs-surface:#F3F7FD; --cs-ink:#0B1B33; --cs-ink-soft:#56637D; --cs-ink-faint:#8A96AC;
-          --cs-line:#DCE6F5; --cs-line-strong:#C3D5F0; --cs-navy:#33363E; --cs-navy-800:#3A3D42;
-          --cs-blue:#2454E0; --cs-blue-hover:#8A1526; --cs-blue-100:#FBDCE1; --cs-blue-050:#F3F7FD;
+        .cs-wrap { --cs-bg:#FFFFFF; --cs-surface:#F5F4FC; --cs-ink:#110D31; --cs-ink-soft:#5B567D; --cs-ink-faint:#8E8AAC;
+          --cs-line:#DFDCF5; --cs-line-strong:#C9C4EF; --cs-navy:#34333E; --cs-navy-800:#3A3D42;
+          --cs-blue:#5B4BDB; --cs-blue-hover:#3F31B5; --cs-blue-100:#ECEAFD; --cs-blue-050:#F5F4FC;
           --cs-radius-sm:8px; --cs-radius-md:12px; --cs-radius-lg:16px;
           --cs-shadow-card:0 1px 2px rgba(14,42,99,0.06), 0 8px 24px rgba(14,42,99,0.05);
           --cs-shadow-card-hover:0 4px 10px rgba(14,42,99,0.08), 0 16px 32px rgba(14,42,99,0.09);
@@ -5100,7 +5100,7 @@ function CandidateSearch({ token }) {
         .cs-hero{ background:linear-gradient(180deg,var(--cs-navy) 0%, var(--cs-navy-800) 100%);
           padding:28px 24px 84px; margin:-2.5rem -2.5rem 0; border-radius: 0 0 var(--cs-radius-lg) var(--cs-radius-lg); }
         .cs-hero h1{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:600; color:#fff; margin:0 0 4px; }
-        .cs-hero p{ margin:0; color:#AFC2F0; font-size:13.5px; }
+        .cs-hero p{ margin:0; color:#BAB3EC; font-size:13.5px; }
         .cs-searchbar{ margin-top:18px; background:#fff; border-radius:var(--cs-radius-lg); box-shadow:0 12px 32px rgba(4,17,45,0.28);
           padding:8px; display:flex; gap:8px; align-items:center; }
         .cs-searchbar input[type="text"]{ flex:1; border:none; outline:none; font-size:15px; padding:12px 14px; background:transparent; }
@@ -5394,11 +5394,11 @@ function RecruiterShell({ token, onLogout }) {
 
   if (isMobile) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#F5F7FB" }}>
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#F6F5FB" }}>
         <div
           style={{
             display: "flex", alignItems: "center", gap: 10, padding: "0.9rem 1rem",
-            background: "#0A1930", position: "sticky", top: 0, zIndex: 50,
+            background: "#100C2E", position: "sticky", top: 0, zIndex: 50,
           }}
         >
           <img src={logo} alt="Coretech Talents" style={{ width: 28, height: 28 }} />
@@ -5426,7 +5426,7 @@ function RecruiterShell({ token, onLogout }) {
         <div
           style={{
             position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 60,
-            background: "#fff", borderTop: "1px solid #E2E5EC",
+            background: "#fff", borderTop: "1px solid #E3E2EC",
             display: "flex", paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
@@ -5439,7 +5439,7 @@ function RecruiterShell({ token, onLogout }) {
                 style={{
                   flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
                   padding: "8px 2px 7px", background: "none", border: "none", cursor: "pointer",
-                  color: active ? "#C41E3A" : "#9AA5B8",
+                  color: active ? "#5B4BDB" : "#9D9AB8",
                 }}
               >
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -5505,11 +5505,11 @@ function CandidateShell({ token, onLogout }) {
 
   if (isMobile) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#F5F7FB" }}>
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#F6F5FB" }}>
         <div
           style={{
             display: "flex", alignItems: "center", gap: 10, padding: "0.9rem 1rem",
-            background: "#0A1930", position: "sticky", top: 0, zIndex: 50,
+            background: "#100C2E", position: "sticky", top: 0, zIndex: 50,
           }}
         >
           <img src={logo} alt="Coretech Talents" style={{ width: 28, height: 28 }} />
@@ -5536,7 +5536,7 @@ function CandidateShell({ token, onLogout }) {
         <div
           style={{
             position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 60,
-            background: "#fff", borderTop: "1px solid #E2E5EC",
+            background: "#fff", borderTop: "1px solid #E3E2EC",
             display: "flex", paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
@@ -5549,7 +5549,7 @@ function CandidateShell({ token, onLogout }) {
                 style={{
                   flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
                   padding: "8px 2px 7px", background: "none", border: "none", cursor: "pointer",
-                  color: active ? "#C41E3A" : "#9AA5B8",
+                  color: active ? "#5B4BDB" : "#9D9AB8",
                 }}
               >
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -5625,7 +5625,7 @@ function AdminAnalytics({ adminKey }) {
   }
 
   const lines = [
-    { key: "candidates", color: "#C41E3A", label: "Candidates" },
+    { key: "candidates", color: "#5B4BDB", label: "Candidates" },
     { key: "recruiters", color: "#1E8E5A", label: "Recruiters" },
     { key: "applications", color: "#D85A30", label: "Applications" },
   ];
@@ -5812,7 +5812,7 @@ function IntroAnimation({ onFinish }) {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(135deg, #0a1a3c 0%, #0f2557 100%)",
+        background: "linear-gradient(135deg, #130E38 0%, #1B1452 100%)",
         zIndex: 9999,
       }}
     >
@@ -5838,7 +5838,7 @@ function IntroAnimation({ onFinish }) {
       </h1>
       <p
         style={{
-          color: "#7fe0c9",
+          color: "#C3BCFF",
           fontSize: "0.95rem",
           marginTop: "0.5rem",
           opacity: 0,
@@ -6075,7 +6075,7 @@ function ContactQueries({ adminKey }) {
 
       {queries.map((q) => (
         <div key={q.id} className="applicant-row">
-          <p className="name">{q.name} {q.is_resolved && <span style={{ color: "#7fe0c9", fontSize: "0.8rem" }}>(Resolved)</span>}</p>
+          <p className="name">{q.name} {q.is_resolved && <span style={{ color: "#C3BCFF", fontSize: "0.8rem" }}>(Resolved)</span>}</p>
           <p className="meta">{q.email} · {q.mobile_number}</p>
           <p style={{ margin: "0.5rem 0" }}>{q.query}</p>
           {!q.is_resolved && (
@@ -6505,10 +6505,10 @@ function findFaqAnswer(userText) {
 function NatashaAvatar({ size = 28 }) {
   return (
       <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ width: size, height: size, minWidth: size, minHeight: size, display: "block" }}>
-      <circle cx="24" cy="24" r="24" fill="#C41E3A" />
+      <circle cx="24" cy="24" r="24" fill="#5B4BDB" />
       <circle cx="21" cy="17" r="7" fill="#fff" />
       <path d="M8 41c0-9 6-15 13-15s13 6 13 15" fill="#fff" />
-      <rect x="26" y="24" width="12" height="15" rx="1.5" fill="#1A1D24" />
+      <rect x="26" y="24" width="12" height="15" rx="1.5" fill="#1B1A24" />
       <line x1="29" y1="29" x2="35" y2="29" stroke="#fff" strokeWidth="1.2" />
       <line x1="29" y1="32.5" x2="35" y2="32.5" stroke="#fff" strokeWidth="1.2" />
       <line x1="29" y1="36" x2="33" y2="36" stroke="#fff" strokeWidth="1.2" />
@@ -6552,7 +6552,7 @@ function ChatbotWidget() {
             overflow: "hidden",
           }}
         >
-          <div style={{ background: "#1A1D24", color: "#fff", padding: "0.6rem 1rem", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ background: "#1B1A24", color: "#fff", padding: "0.6rem 1rem", display: "flex", alignItems: "center", gap: 10 }}>
             <NatashaAvatar size={30} />
             <div style={{ flex: 1 }}>
               <p style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>Natasha</p>
@@ -6567,7 +6567,7 @@ function ChatbotWidget() {
                 key={i}
                 style={{
                   alignSelf: m.from === "user" ? "flex-end" : "flex-start",
-                  background: m.from === "user" ? "var(--blue-600, #C41E3A)" : "var(--bg, #f3f7fd)",
+                  background: m.from === "user" ? "var(--blue-600, #5B4BDB)" : "var(--bg, #F5F4FC)",
                   color: m.from === "user" ? "#fff" : "var(--text-primary, #1a1a1a)",
                   padding: "0.5rem 0.75rem",
                   borderRadius: 10,
@@ -6582,7 +6582,7 @@ function ChatbotWidget() {
             {messages.length === 1 && (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {NATASHA_RESUME_QUICK_REPLIES.map((q) => (
-                  <button key={q} type="button" onClick={() => sendText(q)} style={{ border: "1px solid var(--line, #ccc)", background: "#fff", color: "#1A1D24", borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>
+                  <button key={q} type="button" onClick={() => sendText(q)} style={{ border: "1px solid var(--line, #ccc)", background: "#fff", color: "#1B1A24", borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>
                     {q}
                   </button>
                 ))}
@@ -6609,7 +6609,7 @@ function ChatbotWidget() {
           width: 52,
           height: 52,
           borderRadius: "50%",
-          background: "var(--blue-600, #C41E3A)",
+          background: "var(--blue-600, #5B4BDB)",
           color: "#fff",
           border: "none",
           fontSize: 22,

@@ -52,10 +52,10 @@ export default function HomePage({ onPostJob, onBrowseJobs, onLogin }) {
               <span>THIS WEEK</span>
             </div>
             <div className="ct-pipeline-track">
-              <PipelineRow name="Applied" width="100%" color="#8CA6C4" count={142} />
-              <PipelineRow name="Shortlisted" width="58%" color="#5C86AE" count={61} />
-              <PipelineRow name="Interview" width="34%" color="#1D5FD6" count={28} />
-              <PipelineRow name="Offer" width="18%" color="#4C8DF0" count={12} />
+              <PipelineRow name="Applied" width="100%" color="#938CC4" count={142} />
+              <PipelineRow name="Shortlisted" width="58%" color="#665CAE" count={61} />
+              <PipelineRow name="Interview" width="34%" color="#5B4BDB" count={28} />
+              <PipelineRow name="Offer" width="18%" color="#6D5FDD" count={12} />
               <PipelineRow name="Hired" width="11%" color="#2E9E6B" count={7} />
             </div>
             <div className="ct-pipeline-foot">
@@ -91,10 +91,10 @@ export default function HomePage({ onPostJob, onBrowseJobs, onLogin }) {
             <div className="ct-path-card ct-candidate">
               <div className="ct-icon-badge">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="8" r="4" stroke="#1D5FD6" strokeWidth="2" />
+                  <circle cx="12" cy="8" r="4" stroke="#5B4BDB" strokeWidth="2" />
                   <path
                     d="M4 20c0-4 3.5-6 8-6s8 2 8 6"
-                    stroke="#1D5FD6"
+                    stroke="#5B4BDB"
                     strokeWidth="2"
                     strokeLinecap="round"
                   />
@@ -118,8 +118,8 @@ export default function HomePage({ onPostJob, onBrowseJobs, onLogin }) {
             <div className="ct-path-card ct-recruiter">
               <div className="ct-icon-badge ct-icon-badge-blue">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <rect x="4" y="5" width="16" height="14" rx="2" stroke="#1D5FD6" strokeWidth="2" />
-                  <path d="M4 10h16" stroke="#1D5FD6" strokeWidth="2" />
+                  <rect x="4" y="5" width="16" height="14" rx="2" stroke="#5B4BDB" strokeWidth="2" />
+                  <path d="M4 10h16" stroke="#5B4BDB" strokeWidth="2" />
                 </svg>
               </div>
               <h3>For recruiters</h3>
@@ -300,32 +300,32 @@ function FeatureCard({ title, text, path, circle, rect, star, clock }) {
       <div className="ct-f-icon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
           {path && (
-            <path d={path} stroke="#1D5FD6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={path} stroke="#5B4BDB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           )}
           {circle && (
             <>
-              <circle cx="11" cy="11" r="7" stroke="#1D5FD6" strokeWidth="2" />
-              <path d="M21 21l-4.3-4.3" stroke="#1D5FD6" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="11" cy="11" r="7" stroke="#5B4BDB" strokeWidth="2" />
+              <path d="M21 21l-4.3-4.3" stroke="#5B4BDB" strokeWidth="2" strokeLinecap="round" />
             </>
           )}
           {rect && (
             <>
-              <rect x="4" y="4" width="16" height="16" rx="3" stroke="#1D5FD6" strokeWidth="2" />
-              <path d="M8 9h8M8 13h5" stroke="#1D5FD6" strokeWidth="2" strokeLinecap="round" />
+              <rect x="4" y="4" width="16" height="16" rx="3" stroke="#5B4BDB" strokeWidth="2" />
+              <path d="M8 9h8M8 13h5" stroke="#5B4BDB" strokeWidth="2" strokeLinecap="round" />
             </>
           )}
           {star && (
             <path
               d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"
-              stroke="#1D5FD6"
+              stroke="#5B4BDB"
               strokeWidth="1.7"
               strokeLinejoin="round"
             />
           )}
           {clock && (
             <>
-              <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" stroke="#1D5FD6" strokeWidth="2" />
-              <path d="M12 7v5l3 3" stroke="#1D5FD6" strokeWidth="2" strokeLinecap="round" />
+              <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" stroke="#5B4BDB" strokeWidth="2" />
+              <path d="M12 7v5l3 3" stroke="#5B4BDB" strokeWidth="2" strokeLinecap="round" />
             </>
           )}
         </svg>

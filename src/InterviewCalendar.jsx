@@ -14,7 +14,7 @@ function istKey(value) {
 function dotColor(list) {
   if (list.some((i) => NEEDS_ANSWER.includes(i.status))) return "#E8A200";
   if (list.some((i) => i.status === "confirmed" || i.status === "completed")) return "#1E8E3E";
-  return "#9AA5B8";
+  return "#9D9AB8";
 }
 
 export default function InterviewCalendar({ items, renderCard }) {
@@ -81,7 +81,7 @@ export default function InterviewCalendar({ items, renderCard }) {
           <button aria-label="Next month" onClick={() => shift(1)}>›</button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, textAlign: "center", fontSize: 12, color: "#6B7280", marginBottom: 4 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, textAlign: "center", fontSize: 12, color: "#6D6B80", marginBottom: 4 }}>
           {DAY_NAMES.map((n) => <span key={n}>{n}</span>)}
         </div>
 
@@ -101,8 +101,8 @@ export default function InterviewCalendar({ items, renderCard }) {
                   padding: "8px 0",
                   borderRadius: 8,
                   cursor: "pointer",
-                  border: isToday && !isSelected ? "1px solid #0A1930" : "1px solid transparent",
-                  background: isSelected ? "#0A1930" : "transparent",
+                  border: isToday && !isSelected ? "1px solid #100C2E" : "1px solid transparent",
+                  background: isSelected ? "#100C2E" : "transparent",
                   color: isSelected ? "#fff" : "inherit",
                   fontWeight: isSelected || isToday ? 600 : 400,
                 }}
@@ -127,7 +127,7 @@ export default function InterviewCalendar({ items, renderCard }) {
           })}
         </div>
 
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 12, fontSize: 12, color: "#6B7280" }}>
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 12, fontSize: 12, color: "#6D6B80" }}>
           <span><i style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#1E8E3E", marginRight: 5 }} />Confirmed</span>
           <span><i style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#E8A200", marginRight: 5 }} />Needs an answer</span>
         </div>
