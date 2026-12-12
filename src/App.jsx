@@ -4137,6 +4137,10 @@ function calculateProfileCompletion(profile) {
     profile.education_level,
     profile.field_of_study,
     profile.resume_file,
+    profile.mother_tongue,
+    profile.languages_known,
+    profile.preferred_locations,
+    profile.institution_name,
   ];
   const filled = fields.filter((f) => f !== null && f !== undefined && f !== "").length;
   return Math.round((filled / fields.length) * 100);
@@ -4149,7 +4153,7 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function DeleteAccountFlow({ token, endpoint, description }) {
+function DeleteAccountFlow({ token, endpoint, description, requirePassword = false }) {
   const [step, setStep] = useState("closed"); // "closed" | "confirm" | "success"
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -4158,12 +4162,18 @@ function DeleteAccountFlow({ token, endpoint, description }) {
   const handleConfirmDelete = () => {
     setDeleting(true);
     setError("");
-    fetch(`${API_BASE}${endpoint}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to delete account");
+    fetch(`${API_BASE}${endpoint}`, requirePassword
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ password: confirmText }),
+        }
+      : { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      .then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(typeof data.detail === "string" ? data.detail : "Failed to delete account");
+        }
         setStep("success");
       })
       .catch((err) => setError(err.message))
@@ -4202,10 +4212,13 @@ function DeleteAccountFlow({ token, endpoint, description }) {
             <p className="cp-muted">
               {description || "Your profile, resume and applications will be removed for good."} This can't be undone.
             </p>
-            <label className="cp-label" htmlFor="cp-del-confirm">Type <strong>DELETE</strong> to confirm</label>
+            <label className="cp-label" htmlFor="cp-del-confirm">
+              {requirePassword ? "Enter your password to confirm" : <>Type <strong>DELETE</strong> to confirm</>}
+            </label>
             <input
               id="cp-del-confirm"
               className="cp-input"
+              type={requirePassword ? "password" : "text"}
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               autoComplete="off"
@@ -4217,7 +4230,7 @@ function DeleteAccountFlow({ token, endpoint, description }) {
                 type="button"
                 className="cp-btn cp-btn-danger"
                 onClick={handleConfirmDelete}
-                disabled={deleting || confirmText.trim().toUpperCase() !== "DELETE"}
+                disabled={deleting || (requirePassword ? confirmText === "" : confirmText.trim().toUpperCase() !== "DELETE")}
               >
                 {deleting ? "Deleting..." : "Delete account"}
               </button>
@@ -4240,6 +4253,11 @@ function DeleteAccountFlow({ token, endpoint, description }) {
     </section>
   );
 }
+
+const INDIAN_LANGUAGES = [
+  "Tamil", "Telugu", "Kannada", "Malayalam", "Hindi", "English", "Marathi", "Bengali",
+  "Gujarati", "Odia", "Punjabi", "Urdu", "Assamese", "Konkani", "Tulu", "Sanskrit",
+];
 
 function buildProfileSummary(p) {
   if (!p) return "";
@@ -4273,6 +4291,20 @@ function buildProfileSummary(p) {
     const top = skills.slice(0, 5);
     const list = top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top[top.length - 1]}` : top[0];
     parts.push(`Key skills include ${list}.`);
+  }
+
+  if (has(p.mother_tongue) || has(p.languages_known)) {
+    const others = (p.languages_known || "").split(",").map((s) => s.trim()).filter(Boolean)
+      .filter((l) => l.toLowerCase() !== (p.mother_tongue || "").trim().toLowerCase());
+    const langs = [has(p.mother_tongue) ? `${p.mother_tongue.trim()} (mother tongue)` : null, ...others].filter(Boolean);
+    const list = langs.length > 1 ? `${langs.slice(0, -1).join(", ")} and ${langs[langs.length - 1]}` : langs[0];
+    parts.push(`${first} speaks ${list}.`);
+  }
+
+  if (has(p.preferred_locations)) {
+    parts.push(`Prefers to work in ${p.preferred_locations.trim()}${p.willing_to_relocate ? " and is open to relocating" : ""}.`);
+  } else if (p.willing_to_relocate) {
+    parts.push(`${first} is open to relocating.`);
   }
 
   const avail = [];
@@ -4320,6 +4352,15 @@ function CandidateProfile({ token }) {
     field_of_study: "",
     skills: "",
     resume_headline: "",
+    mother_tongue: "",
+    languages_known: "",
+    preferred_locations: "",
+    willing_to_relocate: false,
+    job_type_preference: "",
+    institution_name: "",
+    graduation_year: "",
+    certifications: "",
+    linkedin_url: "",
     job_alerts_opt_in: false,
   };
   const [form, setForm] = useState(EMPTY_FORM);
@@ -4344,6 +4385,15 @@ function CandidateProfile({ token }) {
       field_of_study: data.field_of_study || "",
       skills: data.skills || "",
       resume_headline: data.resume_headline || "",
+      mother_tongue: data.mother_tongue || "",
+      languages_known: data.languages_known || "",
+      preferred_locations: data.preferred_locations || "",
+      willing_to_relocate: !!data.willing_to_relocate,
+      job_type_preference: data.job_type_preference || "",
+      institution_name: data.institution_name || "",
+      graduation_year: data.graduation_year || "",
+      certifications: data.certifications || "",
+      linkedin_url: data.linkedin_url || "",
       job_alerts_opt_in: data.job_alerts_opt_in || false,
     });
   }
@@ -4367,6 +4417,21 @@ function CandidateProfile({ token }) {
   useEffect(() => {
     loadProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  const [ownPhoto, setOwnPhoto] = useState(null);
+  useEffect(() => {
+    let objectUrl = null;
+    fetch(`${API_BASE}/candidates/me/profile-picture`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (blob && blob.type.startsWith("image/")) {
+          objectUrl = URL.createObjectURL(blob);
+          setOwnPhoto(objectUrl);
+        }
+      })
+      .catch(() => {});
+    return () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [token]);
 
   useEffect(() => {
@@ -4398,6 +4463,7 @@ function CandidateProfile({ token }) {
       if (!res.ok) throw new Error(data.detail || "Failed to upload profile picture");
 
       setUploadMessage("Profile photo updated.");
+      setOwnPhoto(URL.createObjectURL(file));
     } catch (err) {
       setUploadError(err.message);
     } finally {
@@ -4427,12 +4493,12 @@ function CandidateProfile({ token }) {
 
       setProfile(data);
       fillForm(data);
-      const dropped = ["skills", "resume_headline"].filter(
+      const dropped = ["skills", "resume_headline", "mother_tongue", "languages_known"].filter(
         (k) => (form[k] || "").trim() !== "" && (data[k] || "").trim() !== (form[k] || "").trim()
       );
       setSaveMessage(
         dropped.length
-          ? `Profile saved, but the server didn't store your ${dropped.map((k) => (k === "skills" ? "skills" : "headline")).join(" and ")}. This needs a backend update.`
+          ? "Profile saved, but some new fields weren't stored. Deploy the latest backend update and save again."
           : "Profile saved."
       );
       setEditing(false);
@@ -4466,6 +4532,8 @@ function CandidateProfile({ token }) {
     [!profile.education_level, "education"],
     [isBlankValue(profile.expected_ctc), "expected salary"],
     [!profile.notice_period, "notice period"],
+    [!profile.mother_tongue, "mother tongue"],
+    [!profile.preferred_locations, "preferred locations"],
   ].filter(([m]) => m).map(([, t]) => t);
 
   const details = [
@@ -4475,6 +4543,14 @@ function CandidateProfile({ token }) {
     ["Current company", profile.current_company],
     ["Current salary", ctc ? ctc.replace(/ expected$/, "") : null],
     ["Education", profile.education_level ? `${profile.education_level}${profile.field_of_study ? ` · ${profile.field_of_study}` : ""}` : null],
+    ["College / institute", [profile.institution_name, profile.graduation_year].filter(Boolean).join(" · ")],
+    ["Mother tongue", profile.mother_tongue],
+    ["Other languages", profile.languages_known],
+    ["Preferred locations", profile.preferred_locations],
+    ["Job type", profile.job_type_preference],
+    ["Willing to relocate", profile.willing_to_relocate == null ? null : profile.willing_to_relocate ? "Yes" : "No"],
+    ["LinkedIn", profile.linkedin_url],
+    ["Certifications", profile.certifications],
   ].filter(([, v]) => !isBlankValue(v));
 
   if (editing) {
@@ -4560,6 +4636,16 @@ function CandidateProfile({ token }) {
                 <input id="cp-field" value={form.field_of_study} onChange={(e) => handleFormChange("field_of_study", e.target.value)} placeholder="e.g. Mechanical" />
               </div>
             </div>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="cp-inst">College / institute</label>
+                <input id="cp-inst" value={form.institution_name} onChange={(e) => handleFormChange("institution_name", e.target.value)} placeholder="e.g. Government Polytechnic, Krishnagiri" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-year">Year of passing</label>
+                <input id="cp-year" inputMode="numeric" value={form.graduation_year} onChange={(e) => handleFormChange("graduation_year", e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="e.g. 2021" />
+              </div>
+            </div>
             <div className="field">
               <label htmlFor="cp-skills">Skills (separate with commas)</label>
               <input id="cp-skills" value={form.skills} onChange={(e) => handleFormChange("skills", e.target.value)} placeholder="e.g. CNC, Fanuc, GD&T, 5S" />
@@ -4568,13 +4654,62 @@ function CandidateProfile({ token }) {
               <label htmlFor="cp-head">One-line headline</label>
               <input id="cp-head" maxLength={140} value={form.resume_headline} onChange={(e) => handleFormChange("resume_headline", e.target.value)} placeholder="e.g. CNC programmer with 5 years in automotive parts" />
             </div>
+            <div className="field">
+              <label htmlFor="cp-cert">Certifications and trainings</label>
+              <textarea id="cp-cert" rows={3} maxLength={2000} value={form.certifications} onChange={(e) => handleFormChange("certifications", e.target.value)} placeholder="One per line, e.g. Six Sigma Green Belt, Fanuc CNC programming (NSDC)" />
+            </div>
+          </section>
+
+          <section className="cp-section">
+            <h3 className="cp-group-title">Languages</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="cp-mt">Mother tongue</label>
+                <input id="cp-mt" list="cp-lang-list" value={form.mother_tongue} onChange={(e) => handleFormChange("mother_tongue", e.target.value)} placeholder="e.g. Tamil" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-langs">Other languages you speak</label>
+                <input id="cp-langs" value={form.languages_known} onChange={(e) => handleFormChange("languages_known", e.target.value)} placeholder="e.g. English, Hindi, Kannada" />
+              </div>
+            </div>
+            <datalist id="cp-lang-list">
+              {INDIAN_LANGUAGES.map((l) => <option key={l} value={l} />)}
+            </datalist>
+          </section>
+
+          <section className="cp-section">
+            <h3 className="cp-group-title">Job preferences</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="cp-pref">Preferred job locations</label>
+                <input id="cp-pref" value={form.preferred_locations} onChange={(e) => handleFormChange("preferred_locations", e.target.value)} placeholder="e.g. Hosur, Bengaluru, Chennai" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-jt">Job type</label>
+                <select id="cp-jt" value={form.job_type_preference} onChange={(e) => handleFormChange("job_type_preference", e.target.value)}>
+                  <option value="">Any</option>
+                  <option value="Full-time">Full-time</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Part-time">Part-time</option>
+                </select>
+              </div>
+            </div>
+            <label className="cp-check" htmlFor="cp-reloc">
+              <input type="checkbox" id="cp-reloc" checked={form.willing_to_relocate} onChange={(e) => handleFormChange("willing_to_relocate", e.target.checked)} />
+              <span>I'm willing to relocate for the right job</span>
+            </label>
+            <div className="field" style={{ marginTop: 14 }}>
+              <label htmlFor="cp-li">LinkedIn profile (optional)</label>
+              <input id="cp-li" inputMode="url" value={form.linkedin_url} onChange={(e) => handleFormChange("linkedin_url", e.target.value)} placeholder="e.g. linkedin.com/in/your-name" />
+            </div>
           </section>
 
           <section className="cp-section">
             <h3 className="cp-group-title">Profile photo</h3>
             <div className="cp-photo-row">
               <div className="cp-avatar cp-avatar-sm">
-                {photoPreview ? <img src={photoPreview} alt="" /> : <span>{initials}</span>}
+                {photoPreview || ownPhoto ? <img src={photoPreview || ownPhoto} alt="" /> : <span>{initials}</span>}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <label className="cp-label" htmlFor="cp-photo">JPG or PNG, up to 5 MB</label>
@@ -4623,7 +4758,7 @@ function CandidateProfile({ token }) {
       {/* 1. Candidate card */}
       <section className="cp-card">
         <div className="cp-card-top">
-          <div className="cp-avatar"><span>{initials}</span></div>
+          <div className="cp-avatar">{ownPhoto ? <img src={ownPhoto} alt="" /> : <span>{initials}</span>}</div>
           <div className="cp-card-id">
             <h2>{profile.full_name}</h2>
             {roleLine && <p className="cp-role">{roleLine}</p>}
@@ -4682,14 +4817,14 @@ function CandidateProfile({ token }) {
             {details.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dd style={{ whiteSpace: "pre-line" }}>{v}</dd>
               </div>
             ))}
           </dl>
         </section>
       )}
 
-      <DeleteAccountFlow token={token} endpoint="/candidates/me" />
+      <DeleteAccountFlow token={token} endpoint="/candidates/me/delete-account" requirePassword />
     </div>
   );
 }
@@ -4766,6 +4901,20 @@ const CANDIDATE_PROFILE_CSS = `
 .cp-photo-row .cp-label{ margin-top:0; }
 .cp-check{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; cursor:pointer; }
 .cp-check input{ width:18px; height:18px; }
+.cd-page{ max-width:900px; }
+.cd-avatar{ width:88px; height:88px; font-size:28px; }
+.cd-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.cd-facts{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:16px; }
+.cd-facts div{ background:#F5F5FA; border-radius:10px; padding:10px 12px; }
+.cd-facts span{ display:block; font-size:12px; font-weight:600; color:#55536E; }
+.cd-facts strong{ display:block; font-size:15px; margin-top:2px; }
+.cd-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+.cd-list{ margin:0; display:grid; gap:10px; }
+.cd-list dt{ font-size:12px; font-weight:600; color:#55536E; }
+.cd-list dd{ margin:2px 0 0; font-size:14.5px; font-weight:600; word-break:break-word; }
+.cd-contact{ display:flex; flex-wrap:wrap; gap:8px; }
+.cd-contact .cp-btn{ display:inline-flex; align-items:center; text-decoration:none; }
+@media (max-width:640px){ .cd-facts{ grid-template-columns:1fr 1fr; } .cd-actions{ width:100%; } .cd-actions .cp-btn{ width:100%; } .cd-contact .cp-btn{ width:100%; justify-content:center; } }
 .rp-logo{ border-radius:14px; background:#17153B; color:#fff; }
 .rp-count{ font-size:12px; color:#55536E; text-align:right; margin-top:4px; }
 .rp-empty{ display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:14px; border:1.5px dashed #C9C4EF; border-radius:10px; background:#FAFAFE; }
@@ -4950,7 +5099,11 @@ function CandidateProfileDetail({ candidateId, token, onBack }) {
   useEffect(() => {
     setLoading(true);
     fetch(`${API_BASE}/candidates/${candidateId}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not load this candidate");
+        return data;
+      })
       .then((data) => setProfile(data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -4963,7 +5116,7 @@ function CandidateProfileDetail({ candidateId, token, onBack }) {
     })
       .then((res) => (res.ok ? res.blob() : null))
       .then((blob) => {
-        if (blob) {
+        if (blob && blob.type.startsWith("image/")) {
           objectUrl = URL.createObjectURL(blob);
           setPictureUrl(objectUrl);
         }
@@ -5002,99 +5155,145 @@ function CandidateProfileDetail({ candidateId, token, onBack }) {
     }
   }
 
-  return (
-    <div>
-      <button className="btn-link" onClick={onBack}>← Back to search results</button>
+  const back = <button className="btn-link" onClick={onBack}>← Back to search results</button>;
 
-      {loading && <p className="empty-state">Loading candidate profile...</p>}
+  if (loading) return <div className="cp-page">{back}<p className="hint">Loading candidate profile...</p></div>;
+  if (!profile) return <div className="cp-page">{back}{error && <p className="msg-error">{error}</p>}</div>;
+
+  const p = profile;
+  const has = (v) => !isBlankValue(v);
+  const split = (v) => (v || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const skills = split(p.skills);
+  const otherLangs = split(p.languages_known).filter((l) => l.toLowerCase() !== (p.mother_tongue || "").trim().toLowerCase());
+  const roleLine = [p.designation, p.current_company].filter(has).join(" · ");
+  const summary = buildProfileSummary(p);
+  const hasResume = has(p.resume_file);
+  const linkedin = has(p.linkedin_url) ? websiteHref(p.linkedin_url) : null;
+
+  const facts = [
+    { label: "Experience", value: has(p.years_of_experience) ? `${p.years_of_experience} yrs` : null },
+    { label: "Current salary", value: (formatCtc(p.current_ctc) || "").replace(/ expected$/, "") || null },
+    { label: "Expected salary", value: (formatCtc(p.expected_ctc) || "").replace(/ expected$/, "") || null },
+    { label: "Notice period", value: formatNotice(p.notice_period) },
+  ];
+
+  const sections = [
+    {
+      title: "Education",
+      rows: [
+        ["Qualification", p.education_level ? `${p.education_level}${p.field_of_study ? ` · ${p.field_of_study}` : ""}` : null],
+        ["College / institute", p.institution_name],
+        ["Year of passing", p.graduation_year],
+      ],
+    },
+    {
+      title: "Languages",
+      rows: [
+        ["Mother tongue", p.mother_tongue],
+        ["Also speaks", otherLangs.join(", ")],
+      ],
+    },
+    {
+      title: "Job preferences",
+      rows: [
+        ["Preferred locations", p.preferred_locations],
+        ["Job type", p.job_type_preference],
+        ["Willing to relocate", p.willing_to_relocate == null ? null : p.willing_to_relocate ? "Yes" : "No"],
+        ["Current location", p.location],
+      ],
+    },
+  ].map((sec) => ({ ...sec, rows: sec.rows.filter(([, v]) => has(v)) }));
+
+  return (
+    <div className="cp-page cd-page">
+      {back}
       {error && <p className="msg-error">{error}</p>}
 
-      {profile && (
-        <div className="card" style={{ maxWidth: 700, margin: "0 auto" }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "0.75rem" }}>
-            <div
-              style={{
-                width: 140,
-                height: 140,
-                borderRadius: "50%",
-                overflow: "hidden",
-                background: "rgba(0,0,0,0.08)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              {pictureUrl ? (
-                <img src={pictureUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              ) : (
-                <span className="hint">No photo</span>
-              )}
-            </div>
-
-                        <h2 style={{ color: "var(--blue-700)" }}>{profile.full_name}</h2>
-            {profile.designation && <p className="card-meta">{profile.designation}</p>}
-
-            {profile.resume_headline && (
-              <p className="card-desc" style={{ maxWidth: 500 }}>{profile.resume_headline}</p>
-            )}
+      <section className="cp-card">
+        <div className="cp-card-top">
+          <div className="cp-avatar cd-avatar">
+            {pictureUrl ? <img src={pictureUrl} alt="" /> : <span>{getInitials(p.full_name)}</span>}
           </div>
-
-          <div style={{
-            marginTop: "1.5rem",
-            display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
-            gap: "0.9rem",
-            background: "var(--bg)",
-            border: "1px solid var(--line)",
-            borderRadius: "var(--radius-sm)",
-            padding: "1.1rem 1.25rem",
-          }}>
-            <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Email:</strong> {profile.email}</p>
-            {profile.mobile_number && <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Mobile:</strong> {profile.mobile_number}</p>}
-            {profile.location && <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Location:</strong> {profile.location}</p>}
-            {profile.years_of_experience && <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Experience:</strong> {profile.years_of_experience} yrs</p>}
-            {profile.current_ctc && <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Current CTC:</strong> {profile.current_ctc}</p>}
-            {profile.expected_ctc && <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Expected CTC:</strong> {profile.expected_ctc}</p>}
-            {profile.notice_period && <p className="card-meta"><strong style={{ color: "var(--blue-700)" }}>Notice period:</strong> {profile.notice_period}</p>}
-            {profile.education_level && (
-              <p className="card-meta">
-                <strong style={{ color: "var(--blue-700)" }}>Education:</strong> {profile.education_level}
-                {profile.field_of_study && ` - ${profile.field_of_study}`}
-              </p>
-            )}
+          <div className="cp-card-id">
+            <h2>{p.full_name}</h2>
+            {roleLine && <p className="cp-role">{roleLine}</p>}
+            {p.location && <p className="cp-loc">{p.location}</p>}
           </div>
-
-          <div style={{ marginTop: "1.25rem", textAlign: "center" }}>
-            <button className="btn-primary" onClick={handleDownloadResume} disabled={downloading}>
-              {downloading ? "Downloading..." : "Download Resume"}
-            </button>
-          </div>
-
-          {profile.skills && (
-            <div className="tags" style={{ marginTop: "1rem" }}>
-              {profile.skills.split(",").map((s) => s.trim()).filter(Boolean).map((s) => (
-                <span className="tag" key={s}>{s}</span>
-              ))}
-            </div>
-          )}
-
-          <div style={{ marginTop: "1.5rem" }}>
-            {profile.has_resume ? (
-              <button className="btn-primary" onClick={handleDownloadResume} disabled={downloading}>
-                {downloading ? "Downloading..." : "Download Resume"}
+          <div className="cd-actions">
+            {hasResume ? (
+              <button type="button" className="cp-btn cp-btn-primary" onClick={handleDownloadResume} disabled={downloading}>
+                {downloading ? "Downloading..." : "Download resume"}
               </button>
             ) : (
-              <p className="hint">No resume on file</p>
+              <span className="cp-badge warn">No resume uploaded</span>
             )}
           </div>
         </div>
+
+        {p.resume_headline && <p className="cp-headline" style={{ marginTop: 14 }}>“{p.resume_headline}”</p>}
+
+        <div className="cd-facts">
+          {facts.map((f) => (
+            <div key={f.label}>
+              <span>{f.label}</span>
+              <strong>{f.value || "Not added"}</strong>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="cp-section">
+        <div className="cp-section-head">
+          <h2>Summary</h2>
+          <span className="cp-badge">Auto-generated</span>
+        </div>
+        <p className="cp-summary">{summary}</p>
+      </section>
+
+      {skills.length > 0 && (
+        <section className="cp-section">
+          <div className="cp-section-head"><h2>Skills</h2></div>
+          <div className="cp-skills" style={{ marginTop: 0 }}>
+            {skills.map((s) => <span key={s}>{s}</span>)}
+          </div>
+        </section>
       )}
+
+      <div className="cd-grid">
+        {sections.filter((sec) => sec.rows.length > 0).map((sec) => (
+          <section className="cp-section" key={sec.title}>
+            <div className="cp-section-head"><h2>{sec.title}</h2></div>
+            <dl className="cd-list">
+              {sec.rows.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+
+      {has(p.certifications) && (
+        <section className="cp-section">
+          <div className="cp-section-head"><h2>Certifications and trainings</h2></div>
+          <p className="cp-summary" style={{ whiteSpace: "pre-line" }}>{p.certifications}</p>
+        </section>
+      )}
+
+      <section className="cp-section">
+        <div className="cp-section-head"><h2>Contact</h2></div>
+        <div className="cd-contact">
+          {p.email && <a className="cp-btn" href={`mailto:${p.email}`}>Email {p.email}</a>}
+          {p.mobile_number && <a className="cp-btn" href={`tel:+91${p.mobile_number}`}>Call {p.mobile_number}</a>}
+          {linkedin && <a className="cp-btn" href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn profile</a>}
+        </div>
+      </section>
     </div>
   );
 }
 
-// ============ CandidateSearch — recruiter's candidate search page ============
 function candidateInitials(name) {
   if (!name) return "?";
   return name.split(" ").filter(Boolean).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
