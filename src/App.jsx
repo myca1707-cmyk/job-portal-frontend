@@ -21,115 +21,185 @@ import './responsive.css'
 const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
 
 // ================= ABOUT SECTION (tabbed: About Us / Founder / Vision / Mission / Achievements) =================
-function AboutSection() {
-  const [activeTab, setActiveTab] = useState("about");
+const ABOUT_SECTIONS = [
+  ["about-what", "What we do"],
+  ["about-vision", "Vision & mission"],
+  ["about-how", "How we work"],
+  ["about-founder", "Founder"],
+  ["about-milestones", "Milestones"],
+];
 
-  const tabs = [
-    { id: "about", label: "About Us" },
-    { id: "founder", label: "Founder" },
-    { id: "vision", label: "Vision" },
-    { id: "mission", label: "Mission" },
-    { id: "achievements", label: "Achievements" },
+function AboutSection() {
+  const [active, setActive] = useState(ABOUT_SECTIONS[0][0]);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return undefined;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-90px 0px -55% 0px" }
+    );
+    ABOUT_SECTIONS.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  function jump(id) {
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const services = [
+    {
+      title: "Manufacturing & industrial hiring",
+      body: "Machinists, CNC and VMC operators, setters, maintenance, quality and production roles for plants and workshops.",
+      icon: "M3 21h18M5 21V9l5 3V9l5 3V5l4 2v14",
+    },
+    {
+      title: "Corporate & support roles",
+      body: "HR, operations, accounts, IT and other functions that keep a growing business running.",
+      icon: "M4 7h16v13H4zM9 7V4h6v3M4 12h16",
+    },
+    {
+      title: "Campus hiring",
+      body: "Connecting employers with engineering, polytechnic, ITI and arts & science colleges for fresher drives.",
+      icon: "M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5",
+    },
   ];
 
-  const content = {
-    about: {
-      title: "About Us",
-      body: "CoreTech Talents is a recruitment and staffing company focused on connecting skilled talent with manufacturing and corporate organizations across India. Built on hands-on industry knowledge and a deep understanding of technical hiring needs, we specialize in sourcing candidates for machining, production, and industrial roles, as well as corporate support functions. As a lean, founder-led operation, we work closely with every client to understand their specific hiring challenges — moving fast without compromising on candidate quality.",
-    },
-    vision: {
-      title: "Vision",
-      body: "To become a trusted staffing partner of choice for manufacturing and industrial businesses across India, known for building talent pipelines that are fast, reliable, and built on genuine relationships with candidates and training communities rather than one-off transactions.",
-    },
-    mission: {
-      title: "Mission",
-      body: "To bridge the gap between skilled talent and growing manufacturing and corporate businesses by delivering fast, precise, and dependable recruitment — combining industry-specific expertise with a personal, relationship-driven approach to hiring that benefits both clients and candidates.",
-    },
-    achievements: {
-      title: "Achievements",
-      body: "Developement of this career portal.",
-    },
-    founder: {
-      title: "Meet the Founder ",
-      paragraphs: [
-        "The founder learned exactly what makes hiring work — and what holds businesses and candidates back. That depth of experience isn't just a resume line; it's the foundation this entire platform is built on.",
-        "A constant drive to evolve and do better is what led him to build CoreTech Talents' own recruitment portal — a platform designed to ease the job search for candidates and simplify hiring for recruiters. Where traditional recruitment often felt slow and disconnected, he saw an opportunity to make it faster, fairer, and more human.",
-        "Hard work, consistency, and a refusal to settle for 'good enough' define how he operates. Every improvement to this platform comes from the same relentless mindset that built his career: show up, solve real problems, and keep pushing forward.",
-        "This platform is more than a business — it's a personal commitment to job market improvisation, so that everyone gets equal opportunity. By closing the gap between skilled talent and the companies that need them, he hopes this initiative plays its part in building a stronger, more connected, and more opportunity-rich job market for the country.",
-      ],
-    },
-  };
+  const steps = [
+    ["Understand the need", "We start with the role, the shift, the machines and the skills you actually need — not just a job title."],
+    ["Find the right people", "We search our candidate pool and network, and screen for the skills and experience the role requires."],
+    ["Shortlist and interview", "You see a focused shortlist and schedule interviews directly on the portal."],
+    ["Join and follow up", "We stay in touch with both sides until the candidate has joined and settled in."],
+  ];
 
-  const active = content[activeTab];
+  const milestones = [
+    ["Launched the CoreTech Talents career portal", "Candidates and recruiters can now meet, apply and hire in one place."],
+    ["Free resume builder", "Any job seeker can build and download a professional resume at no cost."],
+    ["Campus exploration", "Recruiters can search colleges across Tamil Nadu by location, domain and course."],
+    ["Interview scheduling", "Recruiters can schedule interviews with shortlisted candidates from the portal."],
+  ];
+
+  const founderParagraphs = [
+    "The founder learned exactly what makes hiring work — and what holds businesses and candidates back. That depth of experience isn't just a line on a resume; it's the foundation this entire platform is built on.",
+    "A constant drive to evolve and do better led him to build CoreTech Talents' own recruitment portal — a platform designed to ease the job search for candidates and simplify hiring for recruiters. Where traditional recruitment often felt slow and disconnected, he saw an opportunity to make it faster, fairer and more human.",
+    "Hard work, consistency and a refusal to settle for 'good enough' define how he operates. Every improvement to this platform comes from the same mindset: show up, solve real problems and keep pushing forward.",
+    "This platform is more than a business — it's a personal commitment to improving the job market so that everyone gets an equal opportunity. By closing the gap between skilled talent and the companies that need them, he hopes this initiative plays its part in building a stronger, more connected job market for the country.",
+  ];
 
   return (
-    <div className="container" id="about-section" style={{ paddingTop: "2.5rem", paddingBottom: "1rem" }}>
-      <div className="card" style={{ textAlign: "center", marginBottom: "2rem" }}>
-        <h2 className="page-title">About</h2>
-        <p className="card-desc">Who we are, what drives us, and where we're headed.</p>
-      </div>
+    <div className="ab-page" id="about-section">
+      <header className="ab-banner">
+        <p className="ab-eyebrow">About us</p>
+        <h1>Connecting skilled people with the companies that need them.</h1>
+        <p className="ab-lead">
+          CoreTech Talents is a recruitment and staffing company based in Hosur, Tamil Nadu. We connect skilled talent with
+          manufacturing and corporate organisations across India. Built on hands-on industry knowledge, we specialise in
+          machining, production and industrial roles, as well as corporate support functions. As a lean, founder-led team, we
+          work closely with every client — moving fast without compromising on candidate quality.
+        </p>
+      </header>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: "0.75rem",
-          marginBottom: "1.5rem",
-          flexWrap: "wrap",
-        }}
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            style={{
-              padding: "0.6rem 1.4rem",
-              borderRadius: "999px",
-              border: activeTab === tab.id ? "2px solid #17153B" : "1px solid #E4E3EF",
-              background: activeTab === tab.id ? "#17153B" : "#fff",
-              color: activeTab === tab.id ? "#fff" : "#333",
-              fontWeight: 600,
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-            }}
-          >
-            {tab.label}
+      <nav className="ab-nav" aria-label="About page sections">
+        {ABOUT_SECTIONS.map(([id, label]) => (
+          <button key={id} type="button" className={active === id ? "on" : ""} aria-current={active === id ? "true" : undefined} onClick={() => jump(id)}>
+            {label}
           </button>
         ))}
-      </div>
+      </nav>
 
-      {activeTab === "founder" ? (
-        <div className="card" style={{ maxWidth: "800px", margin: "0 auto", textAlign: "center" }}>
-          <div
-            style={{
-              width: 160,
-              height: 160,
-              borderRadius: "50%",
-              overflow: "hidden",
-              margin: "0 auto 1.5rem",
-              background: "rgba(0,0,0,0.08)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <span className="hint">Founder Photo</span>
-          </div>
-
-          <h3 style={{ marginBottom: "1rem" }}>{content.founder.title}</h3>
-          {content.founder.paragraphs.map((para, i) => (
-            <p key={i} className="card-meta" style={{ marginBottom: "1rem", textAlign: "left" }}>
-              {para}
-            </p>
+      <section id="about-what" className="ab-section">
+        <h2>What we do</h2>
+        <div className="ab-cards">
+          {services.map((sv) => (
+            <article key={sv.title} className="ab-card">
+              <div className="ab-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={sv.icon} /></svg>
+              </div>
+              <h3>{sv.title}</h3>
+              <p>{sv.body}</p>
+            </article>
           ))}
         </div>
-      ) : (
-        <div className="card" style={{ maxWidth: "800px", margin: "0 auto" }}>
-          <h3 style={{ marginBottom: "0.75rem" }}>{active.title}</h3>
-          <p className="card-meta">{active.body}</p>
+      </section>
+
+      <section id="about-vision" className="ab-section">
+        <h2>Vision & mission</h2>
+        <div className="ab-vm">
+          <article className="ab-vm-card ab-vm-dark">
+            <p className="ab-eyebrow">Our vision</p>
+            <p className="ab-vm-text">
+              To become the staffing partner of choice for manufacturing and industrial businesses across India — known for
+              talent pipelines that are fast, reliable and built on genuine relationships with candidates and training
+              communities, not one-off transactions.
+            </p>
+          </article>
+          <article className="ab-vm-card">
+            <p className="ab-eyebrow">Our mission</p>
+            <p className="ab-vm-text">
+              To bridge the gap between skilled talent and growing businesses by delivering fast, precise and dependable
+              recruitment — combining industry expertise with a personal, relationship-driven approach that benefits both
+              clients and candidates.
+            </p>
+          </article>
         </div>
-      )}
+      </section>
+
+      <section id="about-how" className="ab-section">
+        <h2>How we work</h2>
+        <ol className="ab-steps">
+          {steps.map(([t, d], i) => (
+            <li key={t}>
+              <span className="ab-step-num" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="about-founder" className="ab-section">
+        <h2>Meet the founder</h2>
+        <div className="ab-founder">
+          <div className="ab-founder-photo" data-picture-slot="founder">
+            <img src={logo} alt="" className="ab-founder-mark" />
+          </div>
+          <div className="ab-founder-text">
+            <blockquote>“Show up, solve real problems and keep pushing forward.”</blockquote>
+            {founderParagraphs.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section id="about-milestones" className="ab-section">
+        <h2>Milestones</h2>
+        <ul className="ab-timeline">
+          {milestones.map(([t, d]) => (
+            <li key={t}>
+              <span className="ab-dot" aria-hidden="true" />
+              <div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="ab-cta">
+        <div>
+          <h2>Let's work together</h2>
+          <p>Hiring, or looking for your next role? Write to us and we'll get back to you.</p>
+        </div>
+        <a className="ab-cta-btn" href="mailto:info@coretechtalents.com">info@coretechtalents.com</a>
+      </section>
     </div>
   );
 }
