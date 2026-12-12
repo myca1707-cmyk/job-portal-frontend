@@ -1293,9 +1293,183 @@ function useRevealOnScroll(deps = []) {
   }, deps);
 }
 
+function ArticleCarousel({ items, badgeLabel }) {
+  const reduced = usePrefersReducedMotion();
+  const AUTO_MS = 6500;
+  const [index, setIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [reading, setReading] = useState(null);
+  const [, setTick] = useState(0);
+  const dragRef = useState({ current: { active: false, startX: 0, dx: 0, moved: false } })[0];
+  const [cardW, setCardW] = useState(420);
+  const stageRef = useState({ current: null })[0];
+
+  useEffect(() => { setIndex(0); }, [items]);
+
+  useEffect(() => {
+    function measure() {
+      const el = stageRef.current && stageRef.current.querySelector(".ca-art");
+      if (el) setCardW(el.getBoundingClientRect().width || 420);
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [stageRef, items]);
+
+  const n = items.length;
+  const autoOn = !reduced && !hovered && reading === null && !dragRef.current.active && n > 1;
+  useEffect(() => {
+    if (!autoOn) return undefined;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % n), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [autoOn, index, n]);
+
+  useEffect(() => {
+    if (reading === null) return undefined;
+    function onKey(e) { if (e.key === "Escape") setReading(null); }
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [reading]);
+
+  if (n === 0) return <p className="ca-empty">No articles here yet.</p>;
+
+  function go(next) { setIndex(((next % n) + n) % n); }
+
+  function onPointerDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragRef.current = { active: true, startX: e.clientX, dx: 0, moved: false };
+    setTick((t) => t + 1);
+  }
+  function onPointerMove(e) {
+    const d = dragRef.current;
+    if (!d.active) return;
+    d.dx = e.clientX - d.startX;
+    if (Math.abs(d.dx) > 6) d.moved = true;
+    setTick((t) => t + 1);
+  }
+  function endDrag() {
+    const d = dragRef.current;
+    if (!d.active) return;
+    const steps = Math.abs(d.dx) > cardW * 0.15 ? -Math.sign(d.dx) * Math.max(1, Math.round(Math.abs(d.dx) / (cardW * 0.8))) : 0;
+    d.active = false;
+    d.dx = 0;
+    if (steps) go(index + steps);
+    setTick((t) => t + 1);
+  }
+  function onCardClick(i) {
+    if (dragRef.current.moved) { dragRef.current.moved = false; return; }
+    if (i !== index) go(i); else setReading(i);
+  }
+  function onKeyDown(e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+    if (e.key === "Enter") { e.preventDefault(); setReading(index); }
+  }
+
+  const d = dragRef.current;
+  const shift = d.active ? d.dx / (cardW * 0.8) : 0;
+  const open = reading !== null ? items[reading] : null;
+
+  return (
+    <div className="ca-artwrap" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+      <div
+        ref={(el) => { stageRef.current = el; }}
+        className={"ca-artstage" + (d.active ? " dragging" : "")}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Articles. Use the left and right arrow keys to browse and Enter to read."
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        {items.map((item, i) => {
+          let offset = i - index;
+          if (offset > n / 2) offset -= n;
+          if (offset < -n / 2) offset += n;
+          const pos = offset + shift;
+          const abs = Math.abs(pos);
+          const hidden = abs > 2.4;
+          return (
+            <article
+              key={item.title}
+              className={"ca-art" + (offset === 0 ? " active" : "")}
+              style={{
+                transform: `translateX(calc(-50% + ${pos * 84}%)) translateZ(${-abs * 120}px) rotateY(${Math.max(-30, Math.min(30, -pos * 18))}deg) scale(${1 - Math.min(abs, 2) * 0.07})`,
+                opacity: hidden ? 0 : 1 - Math.min(abs, 2) * 0.32,
+                zIndex: 100 - Math.round(abs * 10),
+                pointerEvents: hidden ? "none" : "auto",
+              }}
+              onClick={() => onCardClick(i)}
+              aria-hidden={offset !== 0}
+            >
+              <div className="ca-art-top">
+                <span className={"ca-badge " + item.audience}>{badgeLabel(item.audience)}</span>
+                <span className="ca-art-num">{String(i + 1).padStart(2, "0")}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+              <span className="ca-art-read">
+                Read article
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="ca-controls">
+        <button type="button" className="ca-arrow" onClick={() => go(index - 1)} aria-label="Previous article">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <div className="ca-dots" role="tablist" aria-label="Choose an article">
+          {items.map((it, i) => (
+            <button
+              key={it.title}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Article ${i + 1}: ${it.title}`}
+              className={"ca-dot" + (i === index ? " on" : "")}
+              onClick={() => go(i)}
+            >
+              {i === index && <span className={"ca-dot-fill" + (autoOn ? " run" : "")} style={{ animationDuration: `${AUTO_MS}ms` }} key={index + String(autoOn)} />}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="ca-arrow" onClick={() => go(index + 1)} aria-label="Next article">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+      </div>
+      <p className="ca-counter">{String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · Tap the middle card to read</p>
+
+      {open && createPortal(
+        <div className="ca-reader-overlay" onClick={() => setReading(null)}>
+          <div className="ca-reader" role="dialog" aria-modal="true" aria-labelledby="ca-reader-title" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="ca-reader-close" onClick={() => setReading(null)} aria-label="Close article">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+            <span className={"ca-badge " + open.audience}>{badgeLabel(open.audience)}</span>
+            <h3 id="ca-reader-title">{open.title}</h3>
+            <p>{open.desc}</p>
+            <div className="ca-reader-nav">
+              <button type="button" className="ca-btn ca-btn-ghost-dark" onClick={() => { const nx = (reading - 1 + n) % n; setReading(nx); setIndex(nx); }}>← Previous</button>
+              <button type="button" className="ca-btn ca-btn-primary" onClick={() => { const nx = (reading + 1) % n; setReading(nx); setIndex(nx); }}>Next article →</button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
+
 function CareerAdvancementSection({ onJoin }) {
   const [audienceFilter, setAudienceFilter] = useState("all");
-  const [openArticle, setOpenArticle] = useState(null);
   const [activeNav, setActiveNav] = useState("ca-minis");
 
   const newsletters = [
@@ -1353,10 +1527,11 @@ function CareerAdvancementSection({ onJoin }) {
     return "Everyone";
   }
 
-  const filteredNewsletters =
-    audienceFilter === "all"
-      ? newsletters
-      : newsletters.filter((n) => n.audience === audienceFilter || n.audience === "both");
+  const filteredNewsletters = useMemo(
+    () => (audienceFilter === "all" ? newsletters : newsletters.filter((n) => n.audience === audienceFilter || n.audience === "both")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [audienceFilter]
+  );
 
   useRevealOnScroll([audienceFilter]);
 
@@ -1421,13 +1596,14 @@ function CareerAdvancementSection({ onJoin }) {
         <CoretechMinis />
       </section>
 
-      <section id="ca-articles" className="ca-section">
+      <section id="ca-articles" className="ca-section ca-section-dark ca-section-dark-2">
         <div className="ca-section-head ca-reveal">
           <p className="ca-eyebrow">Articles</p>
           <h2>Practical reads for job seekers and recruiters</h2>
+          <p>Swipe through short, useful guides. Tap the card in the middle to read it in full.</p>
         </div>
 
-        <div className="ca-filters ca-reveal" role="tablist" aria-label="Filter articles">
+        <div className="ca-filters ca-filters-dark" role="tablist" aria-label="Filter articles">
           {audienceFilters.map((f) => (
             <button
               key={f.id}
@@ -1435,7 +1611,7 @@ function CareerAdvancementSection({ onJoin }) {
               role="tab"
               aria-selected={audienceFilter === f.id}
               className={"ca-filter" + (audienceFilter === f.id ? " on" : "")}
-              onClick={() => { setAudienceFilter(f.id); setOpenArticle(null); }}
+              onClick={() => setAudienceFilter(f.id)}
             >
               {f.label}
             </button>
@@ -1443,35 +1619,11 @@ function CareerAdvancementSection({ onJoin }) {
           <span className="ca-filter-count">{filteredNewsletters.length} article{filteredNewsletters.length === 1 ? "" : "s"}</span>
         </div>
 
-        <div className="ca-articles" key={audienceFilter}>
-          {filteredNewsletters.map((item, i) => {
-            const open = openArticle === item.title;
-            return (
-              <article
-                key={item.title}
-                className={"ca-article ca-reveal" + (i === 0 ? " ca-article-featured" : "") + (open ? " open" : "")}
-                style={{ transitionDelay: `${Math.min(i, 5) * 60}ms` }}
-              >
-                <span className={"ca-badge " + item.audience}>{badgeLabel(item.audience)}</span>
-                <h3>{item.title}</h3>
-                <p className="ca-article-body">{item.desc}</p>
-                <button
-                  type="button"
-                  className="ca-readmore"
-                  aria-expanded={open}
-                  onClick={() => setOpenArticle(open ? null : item.title)}
-                >
-                  {open ? "Show less" : "Read more"}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                </button>
-              </article>
-            );
-          })}
-        </div>
+        <ArticleCarousel items={filteredNewsletters} badgeLabel={badgeLabel} key={audienceFilter} />
       </section>
 
-      <section id="ca-counselling" className="ca-section">
-        <div className="ca-counsel">
+      <section id="ca-counselling" className="ca-section ca-section-dark">
+        <div className="ca-counsel ca-counsel-dark">
           <div className="ca-counsel-copy ca-reveal">
             <p className="ca-eyebrow">Career counselling</p>
             <h2>Talk to our team, one to one</h2>
