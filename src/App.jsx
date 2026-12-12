@@ -31,6 +31,7 @@ const ABOUT_SECTIONS = [
 
 function AboutSection() {
   const [active, setActive] = useState(ABOUT_SECTIONS[0][0]);
+  useRevealOnScroll([]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return undefined;
@@ -93,19 +94,23 @@ function AboutSection() {
   ];
 
   return (
-    <div className="ab-page" id="about-section">
-      <header className="ab-banner">
-        <p className="ab-eyebrow">About us</p>
-        <h1>Connecting skilled people with the companies that need them.</h1>
-        <p className="ab-lead">
+    <div className="ca-page ab-page ab-dark" id="about-section">
+      <header className="ca-banner">
+        <div className="ca-orb ca-orb-1" aria-hidden="true" />
+        <div className="ca-orb ca-orb-2" aria-hidden="true" />
+        <div className="ca-banner-inner">
+        <p className="ca-eyebrow">About us</p>
+        <h1>Connecting skilled people with the companies <span>that need them.</span></h1>
+        <p className="ca-lead">
           CoreTech Talents is a recruitment and staffing company based in Hosur, Tamil Nadu. We connect skilled talent with
           manufacturing and corporate organisations across India. Built on hands-on industry knowledge, we specialise in
           machining, production and industrial roles, as well as corporate support functions. As a lean, founder-led team, we
           work closely with every client — moving fast without compromising on candidate quality.
         </p>
+        </div>
       </header>
 
-      <nav className="ab-nav" aria-label="About page sections">
+      <nav className="ca-nav" aria-label="About page sections">
         {ABOUT_SECTIONS.map(([id, label]) => (
           <button key={id} type="button" className={active === id ? "on" : ""} aria-current={active === id ? "true" : undefined} onClick={() => jump(id)}>
             {label}
@@ -117,7 +122,7 @@ function AboutSection() {
         <h2>What we do</h2>
         <div className="ab-cards">
           {services.map((sv) => (
-            <article key={sv.title} className="ab-card">
+            <article key={sv.title} className="ab-card ca-reveal">
               <div className="ab-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={sv.icon} /></svg>
               </div>
@@ -131,7 +136,7 @@ function AboutSection() {
       <section id="about-vision" className="ab-section">
         <h2>Vision & mission</h2>
         <div className="ab-vm">
-          <article className="ab-vm-card ab-vm-dark">
+          <article className="ab-vm-card ab-vm-dark ca-reveal">
             <p className="ab-eyebrow">Our vision</p>
             <p className="ab-vm-text">
               To become the staffing partner of choice for manufacturing and industrial businesses across India — known for
@@ -139,7 +144,7 @@ function AboutSection() {
               communities, not one-off transactions.
             </p>
           </article>
-          <article className="ab-vm-card">
+          <article className="ab-vm-card ca-reveal">
             <p className="ab-eyebrow">Our mission</p>
             <p className="ab-vm-text">
               To bridge the gap between skilled talent and growing businesses by delivering fast, precise and dependable
@@ -167,7 +172,7 @@ function AboutSection() {
 
       <section id="about-founder" className="ab-section">
         <h2>Meet the founder</h2>
-        <div className="ab-founder">
+        <div className="ab-founder ca-reveal">
           <div className="ab-founder-photo" data-picture-slot="founder">
             <img src={logo} alt="" className="ab-founder-mark" />
           </div>
@@ -193,7 +198,7 @@ function AboutSection() {
         </ul>
       </section>
 
-      <section className="ab-cta">
+      <section className="ab-cta ca-reveal">
         <div>
           <h2>Let's work together</h2>
           <p>Hiring, or looking for your next role? Write to us and we'll get back to you.</p>
@@ -715,11 +720,12 @@ function LandingIntro({ onCandidate, onRecruiter }) {
 }
 
 // ================= HOME SECTION (candidate-focused, live data) =================
-function HomeSection({ onLogin, compact = false }) {
+function HomeSection({ onLogin, compact = false, onContact }) {
   const [jobs, setJobs] = useState([]);
   const [jobCount, setJobCount] = useState(null);
   const [companyCount, setCompanyCount] = useState(null);
   const [loading, setLoading] = useState(true);
+  useRevealOnScroll([loading]);
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -757,7 +763,7 @@ function HomeSection({ onLogin, compact = false }) {
   }
 
   return (
-    <div className={"ch-wrap" + (compact ? " ch-compact" : "")}>
+    <div className={"ch-wrap" + (compact ? " ch-compact home-dark" : "")}>
       {/* ---- hero ---- */}
       {!compact && (
       <div className="ch-hero">
@@ -776,7 +782,7 @@ function HomeSection({ onLogin, compact = false }) {
 
       {/* ---- live stats ---- */}
 
-      <div className="ch-stats">
+      <div className="ch-stats ca-reveal">
         <div className="ch-stat">
           <div className="ch-stat-num">{loading ? "—" : jobCount ?? "—"}</div>
           <div className="ch-stat-label">Job openings</div>
@@ -789,7 +795,7 @@ function HomeSection({ onLogin, compact = false }) {
 
       {/* ---- live job openings ---- */}
       <div className="ch-section">
-        <div className="ch-section-head">
+        <div className="ch-section-head ca-reveal">
           <div className="ch-section-eyebrow">Open roles right now</div>
           <h2>Live openings on the portal</h2>
           <p>Sign in to view full details and apply — it takes less than a minute.</p>
@@ -818,14 +824,14 @@ function HomeSection({ onLogin, compact = false }) {
 
       {/* ---- feature grid ---- */}
       <div className="ch-section">
-        <div className="ch-section-head">
+        <div className="ch-section-head ca-reveal">
           <div className="ch-section-eyebrow">What you get</div>
           <h2>Everything you need, free</h2>
           <p>No hidden fees for candidates — ever.</p>
         </div>
 
         <div className="ch-features">
-          <div className="ch-feature" onClick={onLogin}>
+          <div className="ch-feature ca-reveal" onClick={onLogin}>
             <div className="ch-feature-top">
               <div className="ch-feature-icon" style={{ background: "#ECEAFD", color: "#2E2A66" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -839,7 +845,7 @@ function HomeSection({ onLogin, compact = false }) {
             <span className="ch-feature-link">Create your profile →</span>
           </div>
 
-          <Link to="/services/resume-building" target="_blank" className="ch-feature" style={{ textDecoration: "none", color: "inherit" }}>
+          <Link to="/services/resume-building" target="_blank" className="ch-feature ca-reveal" style={{ textDecoration: "none", color: "inherit" }}>
             <div className="ch-feature-top">
               <div className="ch-feature-icon" style={{ background: "#FDECD8", color: "#8A4B0C" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -853,7 +859,7 @@ function HomeSection({ onLogin, compact = false }) {
             <span className="ch-feature-link">Build your resume →</span>
           </Link>
 
-          <div className="ch-feature" onClick={onLogin}>
+          <div className="ch-feature ca-reveal" onClick={onLogin}>
             <div className="ch-feature-top">
               <div className="ch-feature-icon" style={{ background: "#E1F5EE", color: "#0F6E56" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -867,7 +873,7 @@ function HomeSection({ onLogin, compact = false }) {
             <span className="ch-feature-link">Watch the tips →</span>
           </div>
 
-          <div className="ch-feature" onClick={onLogin}>
+          <div className="ch-feature ca-reveal" onClick={onLogin}>
             <div className="ch-feature-top">
               <div className="ch-feature-icon" style={{ background: "#FBEAF0", color: "#993556" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -886,21 +892,21 @@ function HomeSection({ onLogin, compact = false }) {
       {/* ---- why us ---- */}
       <div className="ch-section">
         <div className="ch-why">
-          <div className="ch-why-item">
+          <div className="ch-why-item ca-reveal">
             <div className="ch-why-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M20 6 9 17l-5-5" /></svg>
             </div>
             <h4>Verified companies only</h4>
             <p>Every recruiter account is manually approved before they can post a role.</p>
           </div>
-          <div className="ch-why-item">
+          <div className="ch-why-item ca-reveal">
             <div className="ch-why-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>
             </div>
             <h4>Fast matching</h4>
             <p>Your profile is matched against openings automatically — no endless scrolling.</p>
           </div>
-          <div className="ch-why-item">
+          <div className="ch-why-item ca-reveal">
             <div className="ch-why-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2 3 7v6c0 5 4 9 9 9s9-4 9-9V7l-9-5Z" /></svg>
             </div>
@@ -911,10 +917,13 @@ function HomeSection({ onLogin, compact = false }) {
       </div>
 
       {/* ---- final CTA ---- */}
-      <div className="ch-final">
+      <div className="ch-final ca-reveal">
         <h2>Your next opportunity is one profile away.</h2>
         <p>Join in under a minute — no fees, no catch.</p>
-        <button onClick={onLogin}>Create your free profile</button>
+        <div className="ch-final-actions">
+          <button onClick={onLogin}>Create your free profile</button>
+          {onContact && <button className="ch-final-ghost" onClick={onContact}>Contact us</button>}
+        </div>
       </div>
 
       {/* ---- footer ---- */}
@@ -7956,11 +7965,32 @@ useEffect(() => {
           }}
         />
       )}
+      {(view === "jobs" || view === "home") && !portalOpen && (
+        <HomeSection
+          compact
+          onLogin={() => {
+            setPortalInitialRole("candidate");
+            setPortalInitialMode("signup");
+            setPortalOpen(true);
+            setView("jobs");
+            window.scrollTo({ top: 0 });
+          }}
+          onContact={() => setContactOpen(true)}
+        />
+      )}
+      {!portalOpen && view === "about" && (
+        <>
+          <div className="back-bar"><div className="container">
+            <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
+          </div></div>
+          <AboutSection />
+        </>
+      )}
       {!portalOpen && view === "services" && (
         <>
-          <div className="container" style={{ paddingTop: 16 }}>
+          <div className="back-bar"><div className="container">
             <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
-          </div>
+          </div></div>
           <ServicesPage
             onCampusExploration={openRecruiterPortalForCampus}
             onHire={() => { setPortalInitialRole("recruiter"); setPortalInitialMode("login"); setPortalOpen(true); window.scrollTo({ top: 0 }); }}
@@ -7968,9 +7998,9 @@ useEffect(() => {
         </>
       )}
       {!portalOpen && view === "career" && (
-        <div className="container" style={{ paddingTop: 16 }}>
+        <div className="back-bar"><div className="container">
           <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
-        </div>
+        </div></div>
       )}
       {!portalOpen && view === "career" && (
         <CareerAdvancementSection
@@ -7994,24 +8024,7 @@ useEffect(() => {
           />
         )}
 
-        {(view === "jobs" || view === "home") && !portalOpen && (
-          <HomeSection
-            compact
-            onLogin={() => {
-              setPortalInitialRole("candidate");
-              setPortalInitialMode("signup");
-              setPortalOpen(true);
-              setView("jobs");
-            }}
-          />
-        )}
 
-        {view === "about" && !portalOpen && (
-          <>
-            <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
-            <AboutSection />
-          </>
-        )}
 
         {view === "adminLogin" && !portalOpen && (
           <>
@@ -8030,15 +8043,10 @@ useEffect(() => {
           <AdminDashboard adminKey={adminKey} onBack={handleAdminLogout} />
         )}
 
-        {!portalOpen && (view === "jobs" || view === "home") && (
-          <button className="btn-primary" onClick={() => setContactOpen(true)} style={{ margin: "2rem auto", display: "block" }}>
-            Contact Us
-          </button>
-        )}
       </div>
 
       {contactOpen && <ContactUsModal onClose={() => setContactOpen(false)} />}
-      {!portalOpen && (view === "jobs" || view === "home" || view === "career" || view === "services") && <ChatbotWidget />}
+      {!portalOpen && (view === "jobs" || view === "home" || view === "career" || view === "services" || view === "about") && <ChatbotWidget />}
     </>
   );
 }
