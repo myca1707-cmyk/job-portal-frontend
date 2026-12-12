@@ -669,7 +669,7 @@ function LandingIntro({ onCandidate, onRecruiter }) {
 }
 
 // ================= HOME SECTION (candidate-focused, live data) =================
-function HomeSection({ onLogin }) {
+function HomeSection({ onLogin, compact = false }) {
   const [jobs, setJobs] = useState([]);
   const [jobCount, setJobCount] = useState(null);
   const [companyCount, setCompanyCount] = useState(null);
@@ -711,8 +711,9 @@ function HomeSection({ onLogin }) {
   }
 
   return (
-    <div className="ch-wrap">
+    <div className={"ch-wrap" + (compact ? " ch-compact" : "")}>
       {/* ---- hero ---- */}
+      {!compact && (
       <div className="ch-hero">
         <div className="ch-hero-inner">
           <div className="ch-eyebrow">For job seekers</div>
@@ -725,8 +726,10 @@ function HomeSection({ onLogin }) {
           <p className="ch-hero-note">No cost, ever, for candidates.</p>
         </div>
       </div>
+      )}
 
       {/* ---- live stats ---- */}
+
       <div className="ch-stats">
         <div className="ch-stat">
           <div className="ch-stat-num">{loading ? "—" : jobCount ?? "—"}</div>
@@ -895,6 +898,7 @@ function HomeSection({ onLogin }) {
         .ch-hero-note { font-size: 12px; color: #A99FEF; margin-top: 0.75rem; }
 
         .ch-stats { background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(14,42,99,0.08); display: flex; margin: -2.75rem auto 3rem; max-width: 500px; overflow: hidden; }
+        .ch-compact .ch-stats { margin: 2rem auto 2.5rem; }
         .ch-stat { flex: 1; text-align: center; padding: 1.1rem 0.5rem; }
         .ch-stat + .ch-stat { border-left: 1px solid #EFEEF9; }
         .ch-stat-num { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.5rem; color: #17153B; }
@@ -7754,10 +7758,8 @@ useEffect(() => {
         onAdminAccess={() => { setView("adminLogin"); setPortalOpen(false); }}
         onAbout={() => { setView("about"); setPortalOpen(false); }}
         onServices={() => { setView("services"); setPortalOpen(false); }}
-       onHome={() => { setView("home"); setPortalOpen(false); }}
-        onNewsletter={() => {
-          document.getElementById("career-advancement-section")?.scrollIntoView({ behavior: "smooth" });
-        }}
+        onHome={() => { setView("jobs"); setPortalOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+        onNewsletter={() => { setView("career"); setPortalOpen(false); window.scrollTo({ top: 0 }); }}
       />
       <CookieConsent />
 
@@ -7775,7 +7777,12 @@ useEffect(() => {
           }}
         />
       )}
-      {!portalOpen && view === "jobs" && <CareerAdvancementSection />}
+      {!portalOpen && view === "career" && (
+        <div className="container" style={{ paddingTop: 16 }}>
+          <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
+        </div>
+      )}
+      {!portalOpen && view === "career" && <CareerAdvancementSection />}
 
       <div className="container">
         {portalOpen && (
@@ -7788,8 +7795,9 @@ useEffect(() => {
           />
         )}
 
-        {view === "home" && !portalOpen && (
+        {(view === "jobs" || view === "home") && !portalOpen && (
           <HomeSection
+            compact
             onLogin={() => {
               setPortalInitialRole("candidate");
               setPortalInitialMode("signup");
@@ -7830,7 +7838,7 @@ useEffect(() => {
           <AdminDashboard adminKey={adminKey} onBack={handleAdminLogout} />
         )}
 
-        {!portalOpen && view === "home" && (
+        {!portalOpen && (view === "jobs" || view === "home") && (
           <button className="btn-primary" onClick={() => setContactOpen(true)} style={{ margin: "2rem auto", display: "block" }}>
             Contact Us
           </button>
@@ -7838,7 +7846,7 @@ useEffect(() => {
       </div>
 
       {contactOpen && <ContactUsModal onClose={() => setContactOpen(false)} />}
-      {!portalOpen && (view === "jobs" || view === "home") && <ChatbotWidget />}
+      {!portalOpen && (view === "jobs" || view === "home" || view === "career") && <ChatbotWidget />}
     </>
   );
 }
