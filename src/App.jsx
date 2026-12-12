@@ -3692,7 +3692,8 @@ function EditJobModal({ job, token, onClose, onSaved }) {
   );
 }
 
-function RecruiterDashboard({ token }) {
+/* ===== RECRUITER_DASHBOARD_START ===== */
+function RecruiterDashboard({ token, onSessionExpired }) {
   const [myJobs, setMyJobs] = useState([]);
   const [jobStats, setJobStats] = useState({});
   const [loading, setLoading] = useState(true);
@@ -3701,18 +3702,19 @@ function RecruiterDashboard({ token }) {
   const [matchesJob, setMatchesJob] = useState(null);
   const [editingJob, setEditingJob] = useState(null);
   const [statusUpdating, setStatusUpdating] = useState(null);
+  const [jobFilter, setJobFilter] = useState("active");
 
-    if (matchesJob) {
-    return <MatchedCandidatesPanel job={matchesJob} token={token} onBack={() => setMatchesJob(null)} />;
-  }
-
-    useEffect(() => {
+  useEffect(() => {
     setLoading(true);
     fetch(`${API_BASE}/jobs/mine/list`, { headers: { Authorization: `Bearer ${token}` } })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          if (res.status === 401) throw new Error("Your session has expired. Please log in again.");
+          if (res.status === 401) {
+            const err = new Error("Your session has expired. Taking you to the login page...");
+            err.expired = true;
+            throw err;
+          }
           throw new Error(data.detail || "Failed to load your jobs");
         }
         return data;
@@ -3740,8 +3742,12 @@ function RecruiterDashboard({ token }) {
           setJobStats(stats);
         });
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        setError(err.message);
+        if (err.expired && onSessionExpired) setTimeout(onSessionExpired, 1500);
+      })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const handleToggleStatus = (job) => {
@@ -3764,17 +3770,33 @@ function RecruiterDashboard({ token }) {
     setMyJobs((prev) => prev.map((j) => (j.id === updatedJob.id ? updatedJob : j)));
   };
 
+  if (matchesJob) {
+    return <MatchedCandidatesPanel job={matchesJob} token={token} onBack={() => setMatchesJob(null)} />;
+  }
   if (selectedJob) {
     return <JobApplicantsPanel job={selectedJob} token={token} onBack={() => setSelectedJob(null)} />;
   }
 
-  return (
-    <div>
-      <h2 className="page-title">My Dashboard</h2>
+  const activeJobs = myJobs.filter((j) => j.is_active !== false);
+  const inactiveJobs = myJobs.filter((j) => j.is_active === false);
+  const listed = jobFilter === "active" ? activeJobs : inactiveJobs;
+  const stageTotal = (i) => myJobs.reduce((sum, j) => sum + ((jobStats[j.id] || [])[i] || 0), 0);
+  const totalApplicants = myJobs.reduce(
+    (sum, j) => sum + (jobStats[j.id] || []).reduce((a, b) => a + b, 0),
+    0
+  );
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-      {loading && <p className="empty-state">Loading your jobs...</p>}
+  const stats = [
+    { label: "Active jobs", value: activeJobs.length, note: `${inactiveJobs.length} inactive` },
+    { label: "Total applicants", value: totalApplicants, note: `across ${plural(myJobs.length, "job post")}` },
+    { label: "Shortlisted", value: stageTotal(1), note: "waiting for interview" },
+    { label: "In interview", value: stageTotal(2), note: "schedule from Interviews" },
+  ];
+
+  return (
+    <div className="rd-wrap">
       {error && <p className="msg-error">{error}</p>}
-      {!loading && myJobs.length === 0 && <p className="empty-state">You haven't posted any jobs yet.</p>}
 
       {editingJob && (
         <EditJobModal
@@ -3785,63 +3807,112 @@ function RecruiterDashboard({ token }) {
         />
       )}
 
-      {myJobs.map((job) => {
-        const stages = jobStats[job.id] || [0, 0, 0, 0, 0];
-        const total = stages.reduce((a, b) => a + b, 0);
-        const max = Math.max(...stages, 1);
-        return (
-          <div key={job.id} className="card job-pick" onClick={() => setSelectedJob(job)} style={{ cursor: "pointer" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "8px" }}>
-              <div>
-                <h3 style={{ margin: 0 }}>{job.title}</h3>
-                <p className="card-meta" style={{ margin: "4px 0 0" }}>
-                  {job.company_name} · {job.location} · {job.employment_type}
-                  {job.is_active === false && " · inactive"}
-                </p>
+      {!error && (
+        <>
+          <div className="rd-stats">
+            {stats.map((s) => (
+              <div className="rd-stat" key={s.label}>
+                <div className="rd-stat-label">{s.label}</div>
+                <div className="rd-stat-value">{loading ? "–" : s.value}</div>
+                <div className="rd-stat-note">{s.note}</div>
               </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>{total}</p>
-                <p className="hint" style={{ margin: 0 }}>applicants</p>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", gap: "6px", marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--line)" }}>
-              {PIPELINE_STAGES.map((stage, i) => (
-                <div key={stage} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
-                  <span className="hint" style={{ fontSize: 11 }}>{stages[i]}</span>
-                  <div
-                    style={{
-                      width: "100%",
-                      maxWidth: 34,
-                      height: Math.round((stages[i] / max) * 32) + 4,
-                      borderRadius: "4px 4px 0 0",
-                      background: "var(--blue-600, #5B4BDB)",
-                      opacity: 0.4 + (i / PIPELINE_STAGES.length) * 0.6,
-                    }}
-                  />
-                  <span className="hint" style={{ fontSize: 10, textAlign: "center" }}>{stageLabel(stage)}</span>
-                </div>
-              ))}
-            </div>
-
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}
-            >
-              <ShareJobButton job={job} />
-              <JobActionsMenu
-                job={job}
-                onEdit={setEditingJob}
-                onToggleStatus={handleToggleStatus}
-                statusUpdating={statusUpdating}
-              />
-            </div>
+            ))}
           </div>
-        );
-      })}
+
+          <div className="rd-panel">
+            <div className="rd-panel-head">
+              <h2>Your job posts</h2>
+              <div className="rd-tabs" role="tablist" aria-label="Filter job posts">
+                <button
+                  role="tab"
+                  aria-selected={jobFilter === "active"}
+                  className={jobFilter === "active" ? "on" : ""}
+                  onClick={() => setJobFilter("active")}
+                >
+                  Active ({activeJobs.length})
+                </button>
+                <button
+                  role="tab"
+                  aria-selected={jobFilter === "inactive"}
+                  className={jobFilter === "inactive" ? "on" : ""}
+                  onClick={() => setJobFilter("inactive")}
+                >
+                  Inactive ({inactiveJobs.length})
+                </button>
+              </div>
+            </div>
+
+            {loading && <p className="rd-empty">Loading your jobs...</p>}
+            {!loading && listed.length === 0 && (
+              <p className="rd-empty">
+                {myJobs.length === 0
+                  ? "You haven't posted any jobs yet. Use “Post a job” to get started."
+                  : jobFilter === "active"
+                  ? "No active jobs right now."
+                  : "No inactive jobs."}
+              </p>
+            )}
+
+            {!loading && listed.length > 0 && (
+              <div className="rd-table-head" aria-hidden="true">
+                <div>Job</div>
+                <div>Location</div>
+                <div>Hiring pipeline</div>
+                <div>Applicants</div>
+                <div />
+              </div>
+            )}
+
+            {!loading &&
+              listed.map((job) => {
+                const stages = jobStats[job.id] || [0, 0, 0, 0, 0];
+                const total = stages.reduce((a, b) => a + b, 0);
+                return (
+                  <div
+                    key={job.id}
+                    className="rd-row"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedJob(job)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") setSelectedJob(job);
+                    }}
+                  >
+                    <div className="rd-job">
+                      <div className="rd-job-title">{job.title}</div>
+                      <div className="rd-job-sub">
+                        {[job.company_name, job.employment_type].filter(Boolean).join(" · ")}
+                      </div>
+                    </div>
+                    <div className="rd-loc">{job.location}</div>
+                    <div className="rd-pipe">
+                      {PIPELINE_STAGES.map((stage, i) => (
+                        <div key={stage} className={"rd-stage" + (stages[i] > 0 ? " on" : "")}>
+                          <b>{stages[i]}</b>
+                          <span>{stage === "shortlisted" ? "Shortlist" : stageLabel(stage)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rd-count">{plural(total, "applicant")}</div>
+                    <div className="rd-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                      <ShareJobButton job={job} />
+                      <JobActionsMenu
+                        job={job}
+                        onEdit={setEditingJob}
+                        onToggleStatus={handleToggleStatus}
+                        statusUpdating={statusUpdating}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
+/* ===== RECRUITER_DASHBOARD_END ===== */
 
 function MyApplications({ token, onBack }) {
   const [applications, setApplications] = useState([]);
@@ -4757,52 +4828,94 @@ function candidateInitials(name) {
   return name.split(" ").filter(Boolean).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 }
 
+/* ===== CANDIDATE_SEARCH_START ===== */
+function isBlankValue(v) {
+  return v === null || v === undefined || String(v).trim() === "";
+}
+
+function formatCtc(v) {
+  if (isBlankValue(v)) return null;
+  const n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
+  if (isNaN(n) || n <= 0) return null;
+  if (n >= 1000) {
+    const lpa = n / 100000;
+    return `₹${Number.isInteger(lpa) ? lpa : lpa.toFixed(1)} LPA expected`;
+  }
+  return `₹${n} LPA expected`;
+}
+
+function formatNotice(v) {
+  if (isBlankValue(v)) return null;
+  const s = String(v).trim();
+  if (/^0+$/.test(s) || /immediate/i.test(s)) return "Immediate joiner";
+  if (/^\d+$/.test(s)) return `${s} days notice`;
+  const cleaned = s.replace(/(\d+)\s*days?/i, "$1 days");
+  return /notice/i.test(cleaned) ? cleaned : `${cleaned} notice`;
+}
+
 function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume, downloadingId }) {
   const skillList = (candidate.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
   const visibleSkills = skillList.slice(0, 4);
   const extra = skillList.length - visibleSkills.length;
 
+  const ctc = formatCtc(candidate.expected_ctc);
+  const notice = formatNotice(candidate.notice_period);
+  const education = candidate.education_level
+    ? `${candidate.education_level}${candidate.field_of_study ? ` · ${candidate.field_of_study}` : ""}`
+    : null;
+  const meta = [ctc, notice, education].filter(Boolean);
+  const hasExp = !isBlankValue(candidate.years_of_experience);
+  const roleLine = [candidate.designation, candidate.current_company].filter((x) => !isBlankValue(x)).join(" · ");
+  const incomplete = !roleLine && !hasExp && meta.length === 0 && skillList.length === 0;
+
   return (
-    <div className="cs-card" onClick={() => onViewProfile(candidate.id)}>
+    <div
+      className="cs-card"
+      role="button"
+      tabIndex={0}
+      onClick={() => onViewProfile(candidate.id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") onViewProfile(candidate.id);
+      }}
+    >
       <div className="cs-card-top">
         <CandidatePictureThumb candidateId={candidate.id} token={token} size={46} />
         <div className="cs-card-id">
           <p className="cs-card-name">{candidate.full_name}</p>
-          <p className="cs-card-title">
-            {candidate.designation || "—"}
-            {candidate.current_company && ` at ${candidate.current_company}`}
-          </p>
+          {roleLine && <p className="cs-card-title">{roleLine}</p>}
           {candidate.location && <p className="cs-card-loc">{candidate.location}</p>}
         </div>
-        {candidate.years_of_experience != null && (
-          <div className="cs-exp-badge">{candidate.years_of_experience}<span>yrs</span></div>
-        )}
+        {hasExp && <div className="cs-exp-badge">{candidate.years_of_experience} yrs</div>}
       </div>
 
       {candidate.resume_headline && <p className="cs-headline">{candidate.resume_headline}</p>}
 
-      <hr className="cs-divider" />
-
-      {skillList.length > 0 && (
-        <div className="cs-skills-row">
-          {visibleSkills.map((s) => (
-            <span className="cs-skill-tag" key={s}>{s}</span>
-          ))}
-          {extra > 0 && <span className="cs-skill-tag extra">+{extra} more</span>}
+      {incomplete ? (
+        <div className="cs-incomplete">
+          <span>Profile incomplete</span>
+          <small>This candidate hasn't added experience, salary or skills yet.</small>
         </div>
+      ) : (
+        <>
+          {meta.length > 0 && (
+            <div className="cs-meta-row">
+              {meta.map((m) => (
+                <span className="cs-meta-item" key={m}>{m}</span>
+              ))}
+            </div>
+          )}
+          {skillList.length > 0 && (
+            <div className="cs-skills-row">
+              {visibleSkills.map((s) => (
+                <span className="cs-skill-tag" key={s}>{s}</span>
+              ))}
+              {extra > 0 && <span className="cs-skill-tag extra">+{extra} more</span>}
+            </div>
+          )}
+        </>
       )}
 
-      <div className="cs-meta-row">
-        {candidate.expected_ctc != null && <span className="cs-meta-item">Expected: {candidate.expected_ctc}</span>}
-        {candidate.notice_period && <span className="cs-meta-item">Notice: {candidate.notice_period}</span>}
-        {candidate.education_level && (
-          <span className="cs-meta-item">
-            {candidate.education_level}{candidate.field_of_study && ` - ${candidate.field_of_study}`}
-          </span>
-        )}
-      </div>
-
-      <div className="cs-card-actions" onClick={(e) => e.stopPropagation()}>
+      <div className="cs-card-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <button className="cs-btn cs-btn-primary" onClick={() => onViewProfile(candidate.id)}>
           View profile
         </button>
@@ -4819,7 +4932,7 @@ function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume
 }
 
 function CandidateSearch({ token }) {
-  const [filters, setFilters] = useState({
+  const EMPTY_FILTERS = {
     q: "",
     min_experience: "",
     max_experience: "",
@@ -4827,7 +4940,8 @@ function CandidateSearch({ token }) {
     max_salary: "",
     education_level: "",
     field_of_study: "",
-  });
+  };
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -4835,11 +4949,8 @@ function CandidateSearch({ token }) {
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("relevance");
+  const [showFilters, setShowFilters] = useState(false);
   const PAGE_SIZE = 10;
-
-  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const isEmailQuery = filters.q.includes("@");
-  const isValidEmail = isEmailQuery ? EMAIL_REGEX.test(filters.q) : true;
 
   function handleChange(field, value) {
     setFilters((prev) => ({ ...prev, [field]: value }));
@@ -4873,36 +4984,18 @@ function CandidateSearch({ token }) {
   }
 
   useEffect(() => {
-    fetchCandidates({
-      q: "",
-      min_experience: "",
-      max_experience: "",
-      min_salary: "",
-      max_salary: "",
-      education_level: "",
-      field_of_study: "",
-    });
+    fetchCandidates(EMPTY_FILTERS);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  async function handleSearch(e) {
-    e.preventDefault();
-    if (isEmailQuery && !isValidEmail) return;
+  function handleSearch(e) {
+    if (e) e.preventDefault();
     fetchCandidates(filters);
   }
 
   function handleClearFilters() {
-    const cleared = {
-      q: "",
-      min_experience: "",
-      max_experience: "",
-      min_salary: "",
-      max_salary: "",
-      education_level: "",
-      field_of_study: "",
-    };
-    setFilters(cleared);
-    fetchCandidates(cleared);
+    setFilters(EMPTY_FILTERS);
+    fetchCandidates(EMPTY_FILTERS);
   }
 
   const hasActiveFilters = Object.values(filters).some((v) => v !== "");
@@ -4933,16 +5026,23 @@ function CandidateSearch({ token }) {
     }
   }
 
+  const isComplete = (c) =>
+    !isBlankValue(c.designation) || !isBlankValue(c.years_of_experience) || !isBlankValue(c.expected_ctc) || !isBlankValue(c.skills);
+
   const sortedResults = useMemo(() => {
     const list = [...results];
     if (sort === "experience") {
-      list.sort((a, b) => (b.years_of_experience || 0) - (a.years_of_experience || 0));
+      list.sort((a, b) => (parseFloat(b.years_of_experience) || 0) - (parseFloat(a.years_of_experience) || 0));
     } else if (sort === "name") {
       list.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
+    } else {
+      list.sort((a, b) => Number(isComplete(b)) - Number(isComplete(a)));
     }
     return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results, sort]);
 
+  const completeCount = results.filter(isComplete).length;
   const totalPages = Math.ceil(sortedResults.length / PAGE_SIZE);
   const paginatedResults = sortedResults.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
@@ -4958,35 +5058,38 @@ function CandidateSearch({ token }) {
 
   return (
     <div className="cs-wrap">
-      <div className="cs-hero">
-        <h1>Find your next hire</h1>
-        <p>{loading ? "Loading candidates..." : `${results.length} candidate${results.length === 1 ? "" : "s"} in the pool`}</p>
-
-        <form className="cs-searchbar" onSubmit={handleSearch}>
-          <span className="cs-icon-wrap">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </span>
-          <input
-            type="text"
-            value={filters.q}
-            onChange={(e) => handleChange("q", e.target.value)}
-            placeholder="Search by name, skills, email, or mobile"
-            style={{ color: "var(--ink)", background: "var(--white)" }}
-          />
-          <button className="cs-search-btn" type="submit" disabled={loading || (isEmailQuery && !isValidEmail)}>
-            {loading ? "Searching..." : "Search"}
-          </button>
-        </form>
-        {isEmailQuery && !isValidEmail && (
-          <p className="cs-inline-error">That doesn't look like a valid email address</p>
-        )}
-      </div>
+      <form className="cs-searchbar" onSubmit={handleSearch} role="search">
+        <span className="cs-icon-wrap" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <input
+          type="text"
+          aria-label="Search candidates"
+          value={filters.q}
+          onChange={(e) => handleChange("q", e.target.value)}
+          placeholder="Search by name, skill or role — e.g. CNC, HR, Quality"
+        />
+        <button
+          type="button"
+          className="cs-filter-toggle"
+          aria-label="Show filters"
+          aria-expanded={showFilters}
+          onClick={() => setShowFilters((v) => !v)}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+        </button>
+        <button className="cs-search-btn" type="submit" disabled={loading}>
+          {loading ? "Searching..." : "Search"}
+        </button>
+      </form>
 
       <div className="cs-layout">
-        <aside className="cs-panel cs-filters">
+        <div className={"cs-panel cs-filters" + (showFilters ? " open" : "")}>
           <h3>
             Filters
             {hasActiveFilters && (
@@ -4995,24 +5098,24 @@ function CandidateSearch({ token }) {
           </h3>
 
           <div className="cs-filter-group">
-            <label className="cs-group-label">Experience (yrs)</label>
+            <label className="cs-group-label">Experience (years)</label>
             <div className="cs-range-row">
-              <input type="number" placeholder="Min" value={filters.min_experience} onChange={(e) => handleChange("min_experience", e.target.value)} />
-              <input type="number" placeholder="Max" value={filters.max_experience} onChange={(e) => handleChange("max_experience", e.target.value)} />
+              <input type="number" aria-label="Minimum experience" placeholder="Min" value={filters.min_experience} onChange={(e) => handleChange("min_experience", e.target.value)} />
+              <input type="number" aria-label="Maximum experience" placeholder="Max" value={filters.max_experience} onChange={(e) => handleChange("max_experience", e.target.value)} />
             </div>
           </div>
 
           <div className="cs-filter-group">
-            <label className="cs-group-label">Expected Salary</label>
+            <label className="cs-group-label">Expected salary</label>
             <div className="cs-range-row">
-              <input type="number" placeholder="Min" value={filters.min_salary} onChange={(e) => handleChange("min_salary", e.target.value)} />
-              <input type="number" placeholder="Max" value={filters.max_salary} onChange={(e) => handleChange("max_salary", e.target.value)} />
+              <input type="number" aria-label="Minimum salary" placeholder="Min" value={filters.min_salary} onChange={(e) => handleChange("min_salary", e.target.value)} />
+              <input type="number" aria-label="Maximum salary" placeholder="Max" value={filters.max_salary} onChange={(e) => handleChange("max_salary", e.target.value)} />
             </div>
           </div>
 
           <div className="cs-filter-group">
-            <label className="cs-group-label">Education Level</label>
-            <select value={filters.education_level} onChange={(e) => handleChange("education_level", e.target.value)}>
+            <label className="cs-group-label" htmlFor="csEdu">Education level</label>
+            <select id="csEdu" value={filters.education_level} onChange={(e) => handleChange("education_level", e.target.value)}>
               <option value="">Any</option>
               <option value="Graduate">Graduate</option>
               <option value="Postgraduate">Postgraduate</option>
@@ -5020,25 +5123,26 @@ function CandidateSearch({ token }) {
           </div>
 
           <div className="cs-filter-group">
-            <label className="cs-group-label">Field of Study</label>
-            <input value={filters.field_of_study} onChange={(e) => handleChange("field_of_study", e.target.value)} placeholder="e.g. Computer Science" />
+            <label className="cs-group-label" htmlFor="csField">Field of study</label>
+            <input id="csField" value={filters.field_of_study} onChange={(e) => handleChange("field_of_study", e.target.value)} placeholder="e.g. Mechanical" />
           </div>
 
-          <button className="cs-btn cs-btn-primary" style={{ width: "100%", marginTop: "0.5rem" }} onClick={handleSearch} disabled={loading}>
+          <button className="cs-btn cs-btn-primary cs-apply" onClick={handleSearch} disabled={loading}>
             Apply filters
           </button>
-        </aside>
+        </div>
 
-        <main>
+        <div className="cs-results">
           <div className="cs-results-bar">
             <div className="cs-results-count">
-              <b>{sortedResults.length}</b> candidate{sortedResults.length === 1 ? "" : "s"}
-              {hasActiveFilters ? " match your filters" : " total"}
+              <b>{loading ? "…" : sortedResults.length}</b> candidate{sortedResults.length === 1 ? "" : "s"}
+              {hasActiveFilters ? " match your filters" : ""}
+              {!loading && results.length > 0 && <span> · {completeCount} with complete profiles</span>}
             </div>
             <div className="cs-sort-wrap">
               <label htmlFor="csSortSelect">Sort by</label>
               <select id="csSortSelect" value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="relevance">Relevance</option>
+                <option value="relevance">Best match</option>
                 <option value="experience">Most experienced</option>
                 <option value="name">Name (A–Z)</option>
               </select>
@@ -5047,7 +5151,7 @@ function CandidateSearch({ token }) {
 
           {error && <p className="msg-error">{error}</p>}
 
-          <div className="cs-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "1rem" }}>
+          <div className="cs-grid">
             {!loading && paginatedResults.length === 0 && !error && (
               <div className="cs-empty-state">
                 <div className="cs-empty-big">
@@ -5075,100 +5179,22 @@ function CandidateSearch({ token }) {
           </div>
 
           {totalPages > 1 && (
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "1rem", marginTop: "1.5rem" }}>
+            <div className="cs-pager">
               <button onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1}>
                 ← Previous
               </button>
-              <span className="hint">Page {currentPage} of {totalPages}</span>
+              <span>Page {currentPage} of {totalPages}</span>
               <button onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>
                 Next →
               </button>
             </div>
           )}
-        </main>
+        </div>
       </div>
-
-      <style>{`
-        .cs-wrap { --cs-bg:#FFFFFF; --cs-surface:#F5F4FC; --cs-ink:#110D31; --cs-ink-soft:#5B567D; --cs-ink-faint:#8E8AAC;
-          --cs-line:#DFDCF5; --cs-line-strong:#C9C4EF; --cs-navy:#34333E; --cs-navy-800:#3A3D42;
-          --cs-blue:#5B4BDB; --cs-blue-hover:#3F31B5; --cs-blue-100:#ECEAFD; --cs-blue-050:#F5F4FC;
-          --cs-radius-sm:8px; --cs-radius-md:12px; --cs-radius-lg:16px;
-          --cs-shadow-card:0 1px 2px rgba(14,42,99,0.06), 0 8px 24px rgba(14,42,99,0.05);
-          --cs-shadow-card-hover:0 4px 10px rgba(14,42,99,0.08), 0 16px 32px rgba(14,42,99,0.09);
-          font-family:'Inter',system-ui,sans-serif; color:var(--cs-ink); }
-        .cs-wrap *{ box-sizing:border-box; }
-        .cs-hero{ background:linear-gradient(180deg,var(--cs-navy) 0%, var(--cs-navy-800) 100%);
-          padding:28px 24px 84px; margin:-2.5rem -2.5rem 0; border-radius: 0 0 var(--cs-radius-lg) var(--cs-radius-lg); }
-        .cs-hero h1{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:600; color:#fff; margin:0 0 4px; }
-        .cs-hero p{ margin:0; color:#BAB3EC; font-size:13.5px; }
-        .cs-searchbar{ margin-top:18px; background:#fff; border-radius:var(--cs-radius-lg); box-shadow:0 12px 32px rgba(4,17,45,0.28);
-          padding:8px; display:flex; gap:8px; align-items:center; }
-        .cs-searchbar input[type="text"]{ flex:1; border:none; outline:none; font-size:15px; padding:12px 14px; background:transparent; }
-        .cs-icon-wrap{ color:var(--cs-ink-faint); padding-left:8px; display:flex; }
-        .cs-search-btn{ background:var(--cs-blue); color:#fff; border:none; border-radius:var(--cs-radius-md); padding:12px 22px;
-          font-weight:600; font-size:14px; cursor:pointer; white-space:nowrap; }
-        .cs-search-btn:hover{ background:var(--cs-blue-hover); }
-        .cs-search-btn:disabled{ opacity:0.6; cursor:default; }
-        .cs-inline-error{ color:#c0392b; font-size:12.5px; margin:8px 0 0; }
-        .cs-layout{ margin-top:-56px; position:relative; display:grid; grid-template-columns:240px 1fr; gap:24px; padding: 0 0.5rem; }
-        .cs-panel{ background:#fff; border:1px solid var(--cs-line); border-radius:var(--cs-radius-lg); box-shadow:var(--cs-shadow-card); }
-        .cs-filters{ padding:20px; align-self:start; position:sticky; top:24px; }
-        .cs-filters h3{ font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; margin:0 0 14px;
-          display:flex; align-items:center; justify-content:space-between; }
-        .cs-clear{ font-size:12px; font-weight:500; color:var(--cs-blue); background:none; border:none; cursor:pointer; padding:0; }
-        .cs-filter-group{ margin-bottom:18px; }
-        .cs-group-label{ display:block; font-size:12px; font-weight:600; color:var(--cs-ink-soft); text-transform:uppercase;
-          letter-spacing:.04em; margin-bottom:8px; }
-        .cs-filter-group select, .cs-filter-group input{ width:100%; padding:9px 10px; border:1px solid var(--cs-line);
-          border-radius:var(--cs-radius-sm); font-size:13px; color:var(--cs-ink); background:#fff; }
-        .cs-range-row{ display:flex; gap:8px; }
-        .cs-results-bar{ display:flex; align-items:center; justify-content:space-between; margin:0 0 16px; flex-wrap:wrap; gap:10px; }
-        .cs-results-count{ font-size:14px; color:var(--cs-ink-soft); }
-        .cs-results-count b{ color:var(--cs-ink); font-weight:600; }
-        .cs-sort-wrap{ display:flex; align-items:center; gap:8px; }
-        .cs-sort-wrap label{ font-size:13px; color:var(--cs-ink-soft); }
-        .cs-sort-wrap select{ padding:8px 10px; border:1px solid var(--cs-line); border-radius:var(--cs-radius-sm); font-size:13px; }
-        .cs-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-        .cs-card{ background:#fff; border:1px solid var(--cs-line); border-radius:var(--cs-radius-lg); padding:18px;
-          box-shadow:var(--cs-shadow-card); transition:box-shadow .15s ease, transform .15s ease, border-color .15s ease; cursor:pointer; }
-        .cs-card:hover{ box-shadow:var(--cs-shadow-card-hover); transform:translateY(-2px); border-color:var(--cs-line-strong); }
-        .cs-card-top{ display:flex; align-items:flex-start; gap:12px; }
-        .cs-card-id{ flex:1; min-width:0; }
-        .cs-card-name{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; margin:0 0 2px;
-          white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .cs-card-title{ font-size:13px; color:var(--cs-ink-soft); margin:0; }
-        .cs-card-loc{ font-size:12.5px; color:var(--cs-ink-faint); margin:3px 0 0; }
-        .cs-exp-badge{ flex-shrink:0; background:var(--cs-blue-100); color:var(--cs-navy); border-radius:var(--cs-radius-sm);
-          padding:4px 8px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; text-align:center; }
-        .cs-exp-badge span{ display:block; font-size:9px; font-weight:600; color:var(--cs-ink-soft); }
-        .cs-headline{ font-size:12.5px; color:var(--cs-ink-soft); margin:10px 0 0; }
-        .cs-divider{ border:none; border-top:1px solid var(--cs-line); margin:14px 0; }
-        .cs-skills-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
-        .cs-skill-tag{ font-size:11.5px; font-weight:500; padding:4px 9px; border-radius:999px; background:var(--cs-surface);
-          color:var(--cs-navy-800); border:1px solid var(--cs-line); }
-        .cs-skill-tag.extra{ color:var(--cs-ink-faint); background:transparent; border-style:dashed; }
-        .cs-meta-row{ display:flex; align-items:center; gap:12px; margin-bottom:16px; font-size:12.5px; color:var(--cs-ink-soft); flex-wrap:wrap; }
-        .cs-card-actions{ display:flex; gap:8px; }
-        .cs-btn{ flex:1; padding:9px 14px; border-radius:var(--cs-radius-sm); font-size:13px; font-weight:600;
-          cursor:pointer; text-align:center; border:1px solid transparent; }
-        .cs-btn-primary{ background:var(--cs-blue); color:#fff; }
-        .cs-btn-primary:hover{ background:var(--cs-blue-hover); }
-        .cs-btn-outline{ background:#fff; color:var(--cs-blue); border-color:var(--cs-blue-100); }
-        .cs-btn-outline:hover{ background:var(--cs-blue-050); }
-        .cs-btn:disabled{ opacity:0.6; cursor:default; }
-        .cs-empty-state{ grid-column:1/-1; text-align:center; padding:64px 20px; color:var(--cs-ink-soft); }
-        .cs-empty-big{ font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; color:var(--cs-ink); margin-bottom:6px; }
-        .cs-empty-state button{ margin-top:14px; background:var(--cs-blue); color:#fff; border:none; border-radius:var(--cs-radius-sm);
-          padding:9px 18px; font-weight:600; font-size:13px; cursor:pointer; }
-        @media (max-width:820px){
-          .cs-layout{ grid-template-columns:1fr; margin-top:0; }
-          .cs-grid{ grid-template-columns:1fr; }
-          .cs-filters{ position:static; }
-        }
-      `}</style>
     </div>
   );
 }
+/* ===== CANDIDATE_SEARCH_END ===== */
 
 function AdminLogin({ onLogin }) {
   const [key, setKey] = useState("");
@@ -5371,6 +5397,154 @@ function RecruiterProfile({ token }) {
   );
 }
 
+/* ===== RECRUITER_SHELL_START ===== */
+const RECRUITER_UI_CSS = `
+.rs-shell{ --rs-bg:#F5F5FA; --rs-surface:#FFFFFF; --rs-ink:#17153B; --rs-muted:#55536E; --rs-line:#E4E3EF;
+  --rs-side:#17153B; --rs-side-active:#2E2A66; --rs-side-muted:#B4B1D6; --rs-accent:#5B4BDB; --rs-accent-hover:#3F31B5;
+  --rs-soft:#ECEAFD; --rs-soft-ink:#3F31B5; --rs-chip:#EFEEF7; --rs-radius:10px;
+  display:flex; min-height:100vh; background:var(--rs-bg); color:var(--rs-ink); text-align:left;
+  font-family:'Inter',system-ui,sans-serif; }
+.rs-shell *{ box-sizing:border-box; }
+.rs-shell h1,.rs-shell h2,.rs-shell h3{ font-family:'Manrope','Inter',sans-serif; }
+.rs-side{ width:232px; flex-shrink:0; background:var(--rs-side); padding:24px 14px; display:flex; flex-direction:column; gap:24px; }
+.rs-brand{ display:flex; align-items:center; gap:10px; padding:0 8px; }
+.rs-brand img{ width:34px; height:34px; border-radius:8px; background:#fff; }
+.rs-brand span{ color:#fff; font-family:'Manrope',sans-serif; font-weight:800; font-size:16px; }
+.rs-nav{ display:flex; flex-direction:column; gap:4px; }
+.rs-nav-btn{ display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:0 14px; border:0; border-radius:var(--rs-radius);
+  background:transparent; color:var(--rs-side-muted); font:inherit; font-size:14px; font-weight:600; text-align:left; cursor:pointer; }
+.rs-nav-btn:hover{ background:rgba(255,255,255,0.06); color:#fff; }
+.rs-nav-btn.on{ background:var(--rs-side-active); color:#fff; font-weight:700; }
+.rs-nav-btn svg{ flex-shrink:0; }
+.rs-logout{ margin-top:auto; }
+.rs-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.rs-top{ min-height:76px; padding:12px 32px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  background:var(--rs-surface); border-bottom:1px solid var(--rs-line); }
+.rs-top h1{ margin:0; font-size:22px; font-weight:800; letter-spacing:-0.02em; color:var(--rs-ink); }
+.rs-top p{ margin:2px 0 0; font-size:13px; color:var(--rs-muted); }
+.rs-post-btn{ min-height:44px; padding:0 20px; border:0; border-radius:var(--rs-radius); background:var(--rs-accent); color:#fff;
+  font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.rs-post-btn:hover{ background:var(--rs-accent-hover); }
+.rs-content{ flex:1; padding:28px 32px; min-width:0; }
+
+.rd-wrap{ display:flex; flex-direction:column; gap:24px; }
+.rd-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.rd-stat{ background:var(--rs-surface); border:1px solid var(--rs-line); border-radius:var(--rs-radius); padding:18px 20px; }
+.rd-stat-label{ font-size:13px; font-weight:600; color:var(--rs-muted); }
+.rd-stat-value{ font-family:'Manrope',sans-serif; font-size:32px; font-weight:800; letter-spacing:-0.03em; margin-top:4px; }
+.rd-stat-note{ font-size:12px; color:var(--rs-muted); }
+.rd-panel{ background:var(--rs-surface); border:1px solid var(--rs-line); border-radius:var(--rs-radius); overflow:hidden; }
+.rd-panel-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 22px; border-bottom:1px solid var(--rs-line); }
+.rd-panel-head h2{ margin:0; font-size:17px; font-weight:800; color:var(--rs-ink); }
+.rd-tabs{ display:flex; gap:4px; padding:4px; background:var(--rs-chip); border-radius:var(--rs-radius); }
+.rd-tabs button{ min-height:36px; padding:0 14px; border:0; border-radius:8px; background:transparent; color:var(--rs-muted);
+  font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.rd-tabs button.on{ background:var(--rs-surface); color:var(--rs-ink); box-shadow:0 1px 2px rgba(23,21,59,0.1); }
+.rd-empty{ padding:28px 22px; margin:0; color:var(--rs-muted); font-size:14px; }
+.rd-table-head,.rd-row{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,3.2fr) 104px 112px; gap:14px; align-items:center; padding:12px 22px; }
+.rd-table-head{ font-size:12px; font-weight:700; color:var(--rs-muted); text-transform:uppercase; letter-spacing:0.04em; background:var(--rs-bg); }
+.rd-row{ border-top:1px solid var(--rs-line); cursor:pointer; }
+.rd-row:hover{ background:#FAFAFE; }
+.rd-row:focus-visible{ outline:2px solid var(--rs-accent); outline-offset:-2px; }
+.rd-job-title{ font-weight:700; font-size:15px; }
+.rd-job-sub,.rd-loc{ font-size:13px; color:var(--rs-muted); }
+.rd-pipe{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.rd-stage{ text-align:center; padding:6px 2px; border-radius:8px; background:var(--rs-chip); color:var(--rs-muted); }
+.rd-stage b{ display:block; font-size:15px; }
+.rd-stage span{ display:block; font-size:11px; font-weight:600; }
+.rd-stage.on{ background:var(--rs-accent); color:#fff; }
+.rd-count{ font-weight:700; font-size:14px; }
+.rd-actions{ display:flex; gap:6px; justify-content:flex-end; align-items:center; flex-wrap:wrap; }
+
+.cs-wrap{ --cs-ink:#17153B; --cs-ink-soft:#55536E; --cs-line:#E4E3EF; --cs-blue:#5B4BDB; --cs-blue-hover:#3F31B5; --cs-soft:#ECEAFD; --cs-chip:#EFEEF7;
+  display:flex; flex-direction:column; gap:20px; color:var(--cs-ink); }
+.cs-searchbar{ display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--cs-line); border-radius:12px; padding:6px 6px 6px 14px; }
+.cs-icon-wrap{ color:var(--cs-ink-soft); display:flex; }
+.cs-searchbar input[type="text"]{ flex:1; min-width:0; border:0; outline:0; background:transparent; font:inherit; font-size:15px; padding:10px 4px; color:var(--cs-ink); }
+.cs-search-btn{ min-height:44px; padding:0 24px; border:0; border-radius:10px; background:var(--cs-blue); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.cs-search-btn:hover{ background:var(--cs-blue-hover); }
+.cs-search-btn:disabled{ opacity:0.6; cursor:default; }
+.cs-filter-toggle{ display:none; width:44px; height:44px; padding:0 !important; border:1px solid var(--cs-line); border-radius:10px; background:#fff; color:var(--cs-ink); align-items:center; justify-content:center; cursor:pointer; }
+.cs-layout{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:22px; align-items:start; }
+.cs-panel{ background:#fff; border:1px solid var(--cs-line); border-radius:12px; }
+.cs-filters{ padding:18px; position:sticky; top:16px; }
+.cs-filters h3{ font-size:16px; font-weight:800; margin:0 0 14px; display:flex; align-items:center; justify-content:space-between; }
+.cs-clear{ font-size:13px; font-weight:600; color:var(--cs-blue); background:none; border:0; cursor:pointer; padding:0; }
+.cs-filter-group{ margin-bottom:16px; }
+.cs-group-label{ display:block; font-size:13px; font-weight:700; color:var(--cs-ink); margin-bottom:6px; }
+.cs-filter-group select,.cs-filter-group input{ width:100%; min-height:40px; padding:0 10px; border:1px solid var(--cs-line); border-radius:8px; font:inherit; font-size:14px; color:var(--cs-ink); background:#F5F5FA; }
+.cs-range-row{ display:flex; gap:8px; }
+.cs-apply{ width:100%; }
+.cs-results-bar{ display:flex; align-items:center; justify-content:space-between; margin:0 0 14px; flex-wrap:wrap; gap:10px; }
+.cs-results-count{ font-size:14px; color:var(--cs-ink-soft); }
+.cs-results-count b{ color:var(--cs-ink); font-weight:800; }
+.cs-sort-wrap{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--cs-ink-soft); }
+.cs-sort-wrap select{ min-height:36px; padding:0 8px; border:1px solid var(--cs-line); border-radius:8px; font:inherit; font-size:13px; background:#fff; color:var(--cs-ink); }
+.cs-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.cs-card{ background:#fff; border:1px solid var(--cs-line); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:12px; cursor:pointer; transition:border-color .15s ease, box-shadow .15s ease; }
+.cs-card:hover{ border-color:#C9C4EF; box-shadow:0 6px 20px rgba(23,21,59,0.07); }
+.cs-card:focus-visible{ outline:2px solid var(--cs-blue); outline-offset:2px; }
+.cs-card-top{ display:flex; align-items:flex-start; gap:12px; }
+.cs-card-id{ flex:1; min-width:0; }
+.cs-card-name{ font-family:'Manrope',sans-serif; font-weight:800; font-size:16px; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-card-title{ font-size:13px; color:var(--cs-ink-soft); margin:2px 0 0; }
+.cs-card-loc{ font-size:12.5px; color:var(--cs-ink-soft); margin:2px 0 0; }
+.cs-exp-badge{ flex-shrink:0; background:var(--cs-chip); color:var(--cs-ink); border-radius:999px; padding:4px 10px; font-weight:700; font-size:12px; white-space:nowrap; }
+.cs-headline{ font-size:13px; color:var(--cs-ink-soft); margin:0; }
+.cs-meta-row,.cs-skills-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.cs-meta-item{ font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:#F5F5FA; border:1px solid var(--cs-line); }
+.cs-skill-tag{ font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--cs-soft); color:#3F31B5; }
+.cs-skill-tag.extra{ background:transparent; color:var(--cs-ink-soft); border:1px dashed var(--cs-line); }
+.cs-incomplete{ display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:8px; background:#FFF8EB; border:1px solid #F5DDAE; }
+.cs-incomplete span{ font-size:13px; font-weight:700; color:#7A4A06; }
+.cs-incomplete small{ font-size:12px; color:#7A4A06; }
+.cs-card-actions{ display:flex; gap:8px; margin-top:auto; }
+.cs-btn{ flex:1; min-height:40px; padding:0 14px; border-radius:8px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; text-align:center; border:1px solid transparent; }
+.cs-btn-primary{ background:var(--cs-blue); color:#fff; }
+.cs-btn-primary:hover{ background:var(--cs-blue-hover); }
+.cs-btn-outline{ background:#fff; color:var(--cs-ink); border-color:var(--cs-line); }
+.cs-btn-outline:hover{ background:#F5F5FA; }
+.cs-btn:disabled{ opacity:0.6; cursor:default; }
+.cs-empty-state{ grid-column:1/-1; text-align:center; padding:56px 20px; color:var(--cs-ink-soft); background:#fff; border:1px dashed var(--cs-line); border-radius:12px; }
+.cs-empty-big{ font-family:'Manrope',sans-serif; font-size:17px; font-weight:800; color:var(--cs-ink); margin-bottom:6px; }
+.cs-empty-state button{ margin-top:14px; background:var(--cs-blue); color:#fff; border:0; border-radius:8px; min-height:40px; padding:0 18px; font-weight:700; font-size:13px; cursor:pointer; }
+.cs-pager{ display:flex; justify-content:center; align-items:center; gap:16px; margin-top:20px; font-size:13px; color:var(--cs-ink-soft); }
+
+@media (max-width:1100px){
+  .rd-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rd-table-head{ display:none; }
+  .rd-row{ grid-template-columns:1fr auto; grid-template-areas:"job count" "loc loc" "pipe pipe" "actions actions"; row-gap:10px; padding:16px 18px; }
+  .rd-job{ grid-area:job; } .rd-count{ grid-area:count; font-size:13px; color:var(--rs-muted); }
+  .rd-loc{ grid-area:loc; margin-top:-6px; } .rd-pipe{ grid-area:pipe; } .rd-actions{ grid-area:actions; justify-content:flex-start; }
+  .cs-grid{ grid-template-columns:1fr; }
+}
+@media (max-width:820px){
+  .cs-layout{ grid-template-columns:1fr; }
+  .cs-filters{ position:static; display:none; }
+  .cs-filters.open{ display:block; }
+  .cs-filter-toggle{ display:flex; }
+  .cs-search-btn{ padding:0 16px; }
+}
+@media (max-width:768px){
+  .rs-mobile .rd-stat{ padding:12px 14px; }
+  .rs-mobile .rd-stat-value{ font-size:26px; }
+  .rs-mobile .rd-stat-note{ display:none; }
+  .rs-mobile .rd-panel-head{ padding:14px; }
+  .rs-mobile .rd-tabs{ width:100%; }
+  .rs-mobile .rd-tabs button{ flex:1; }
+  .rs-mobile .rd-row{ padding:14px; }
+}
+`;
+
+const RECRUITER_VIEW_TITLES = {
+  dashboard: ["Dashboard", "Track every job post and where each applicant stands"],
+  searchCandidates: ["Candidate search", "Find candidates by skill, role and experience"],
+  postJob: ["Post a job", "Describe the role and start receiving applicants"],
+  campusExploration: ["Campus", "Explore colleges and courses for campus hiring"],
+  recruiterInterviews: ["Interviews", "Schedule and run interviews with shortlisted candidates"],
+  profile: ["Company profile", "How candidates see your company"],
+};
+
 function RecruiterShell({ token, onLogout }) {
   const [view, setView] = useState("dashboard");
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -5384,50 +5558,61 @@ function RecruiterShell({ token, onLogout }) {
   }, []);
 
   const tabs = [
-    { key: "profile", label: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
-    { key: "dashboard", label: "Dashboard", icon: "M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 6h7v10h-7V10ZM4 13h7v7H4v-7Z" },
-    { key: "searchCandidates", label: "Search", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-5.6-5.6" },
-    { key: "postJob", label: "Post Job", icon: "M12 5v14M5 12h14" },
-    { key: "campusExploration", label: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
-    { key: "recruiterInterviews", label: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    { key: "dashboard", label: "Dashboard", short: "Home", icon: "M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 6h7v10h-7V10ZM4 13h7v7H4v-7Z" },
+    { key: "searchCandidates", label: "Candidate search", short: "Search", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-5.6-5.6" },
+    { key: "postJob", label: "Post a job", short: "Post", icon: "M12 5v14M5 12h14" },
+    { key: "recruiterInterviews", label: "Interviews", short: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
+    { key: "campusExploration", label: "Campus", short: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
+    { key: "profile", label: "Company profile", short: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
   ];
+
+  const [title, subtitle] = RECRUITER_VIEW_TITLES[view] || ["", ""];
+
+  const content = (
+    <>
+      {view === "profile" && <RecruiterProfile token={token} />}
+      {view === "dashboard" && <RecruiterDashboard token={token} onSessionExpired={onLogout} />}
+      {view === "searchCandidates" && <CandidateSearch token={token} />}
+      {view === "postJob" && <PostJobPage token={token} />}
+      {view === "campusExploration" && <CampusExplorationPage />}
+      {view === "recruiterInterviews" && <RecruiterInterviews token={token} apiBase={API_BASE} />}
+    </>
+  );
 
   if (isMobile) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#F6F5FB" }}>
+      <div className="rs-shell rs-mobile" style={{ flexDirection: "column" }}>
+        <style>{RECRUITER_UI_CSS}</style>
         <div
           style={{
-            display: "flex", alignItems: "center", gap: 10, padding: "0.9rem 1rem",
-            background: "#100C2E", position: "sticky", top: 0, zIndex: 50,
+            display: "flex", alignItems: "center", gap: 10, padding: "0 12px 0 16px", minHeight: 60,
+            background: "#17153B", position: "sticky", top: 0, zIndex: 50,
           }}
         >
-          <img src={logo} alt="Coretech Talents" style={{ width: 28, height: 28 }} />
-          <span style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Coretech Talents</span>
+          <img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 6, background: "#fff" }} />
+          <span style={{ color: "#fff", fontFamily: "'Manrope',sans-serif", fontWeight: 800, fontSize: 16 }}>CoreTech Talents</span>
           <button
             onClick={onLogout}
             style={{
               marginLeft: "auto", background: "none", border: "1px solid rgba(255,255,255,0.3)",
-              color: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, cursor: "pointer",
+              color: "#fff", borderRadius: 8, minHeight: 36, padding: "0 12px", fontSize: 13, cursor: "pointer",
             }}
           >
             Log out
           </button>
         </div>
 
-        <div style={{ flex: 1, padding: "1rem", paddingBottom: "5.5rem", overflowY: "auto" }}>
-          {view === "profile" && <RecruiterProfile token={token} />}
-          {view === "dashboard" && <RecruiterDashboard token={token} />}
-          {view === "searchCandidates" && <CandidateSearch token={token} />}
-          {view === "postJob" && <PostJobPage token={token} />}
-          {view === "campusExploration" && <CampusExplorationPage />}
-          {view === "recruiterInterviews" && <RecruiterInterviews token={token} apiBase={API_BASE} />}
+        <div style={{ flex: 1, padding: "16px", paddingBottom: "6rem" }}>
+          <h1 style={{ margin: "0 0 14px", fontSize: 22, fontWeight: 800 }}>{title}</h1>
+          {content}
         </div>
 
-        <div
+        <nav
+          aria-label="Recruiter menu"
           style={{
             position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 60,
-            background: "#fff", borderTop: "1px solid #E3E2EC",
-            display: "flex", paddingBottom: "env(safe-area-inset-bottom, 0px)",
+            background: "#fff", borderTop: "1px solid #E4E3EF",
+            display: "flex", flexWrap: "nowrap", paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
           {tabs.map((tab) => {
@@ -5436,52 +5621,72 @@ function RecruiterShell({ token, onLogout }) {
               <button
                 key={tab.key}
                 onClick={() => setView(tab.key)}
+                aria-current={active ? "page" : undefined}
                 style={{
-                  flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                  padding: "8px 2px 7px", background: "none", border: "none", cursor: "pointer",
-                  color: active ? "#5B4BDB" : "#9D9AB8",
+                  flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+                  padding: "8px 0 7px", minHeight: 58, background: "none", border: "none", cursor: "pointer",
+                  color: active ? "#5B4BDB" : "#55536E",
                 }}
               >
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={tab.icon} />
                 </svg>
-                <span style={{ fontSize: 10, fontWeight: active ? 700 : 500 }}>{tab.label}</span>
+                <span style={{ fontSize: 11, fontWeight: active ? 800 : 600 }}>{tab.short}</span>
               </button>
             );
           })}
-        </div>
+        </nav>
       </div>
     );
   }
 
   return (
-    <div className="recruiter-shell" style={{ display: "flex", minHeight: "100vh" }}>
-      <div className="recruiter-sidebar" style={{ width: 240, borderRight: "1px solid rgba(255,255,255,0.12)", padding: "2rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-        <div className="brand" style={{ marginBottom: "1rem" }}>
-          <img src={logo} alt="Coretech Talents" className="brand-mark" style={{ width: 32, height: 32 }} />
-          <div className="brand-name" style={{ fontSize: "1rem" }}>Coretech Talents</div>
+    <div className="rs-shell">
+      <style>{RECRUITER_UI_CSS}</style>
+      <div className="rs-side">
+        <div className="rs-brand">
+          <img src={logo} alt="" />
+          <span>CoreTech Talents</span>
         </div>
-
-        {tabs.map((tab) => (
-          <button key={tab.key} className={view === tab.key ? "btn-primary" : ""} onClick={() => setView(tab.key)}>
-            {tab.label}
-          </button>
-        ))}
-
-        <button onClick={onLogout} style={{ marginTop: "auto" }}>Recruiter Log out</button>
+        <nav className="rs-nav" aria-label="Recruiter menu">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              className={"rs-nav-btn" + (view === tab.key ? " on" : "")}
+              aria-current={view === tab.key ? "page" : undefined}
+              onClick={() => setView(tab.key)}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={tab.icon} />
+              </svg>
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+        <button className="rs-nav-btn rs-logout" onClick={onLogout}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />
+          </svg>
+          <span>Log out</span>
+        </button>
       </div>
 
-      <div className="recruiter-main" style={{ flex: 1, padding: "2.5rem" }}>
-        {view === "profile" && <RecruiterProfile token={token} />}
-        {view === "dashboard" && <RecruiterDashboard token={token} />}
-        {view === "searchCandidates" && <CandidateSearch token={token} />}
-        {view === "postJob" && <PostJobPage token={token} />}
-        {view === "campusExploration" && <CampusExplorationPage />}
-        {view === "recruiterInterviews" && <RecruiterInterviews token={token} apiBase={API_BASE} />}
+      <div className="rs-main">
+        <header className="rs-top">
+          <div>
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+          </div>
+          {view !== "postJob" && (
+            <button className="rs-post-btn" onClick={() => setView("postJob")}>+ Post a job</button>
+          )}
+        </header>
+        <div className="rs-content">{content}</div>
       </div>
     </div>
   );
 }
+/* ===== RECRUITER_SHELL_END ===== */
 
 function CandidateShell({ token, onLogout }) {
   const [view, setView] = useState("profile");
