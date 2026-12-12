@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { BrowserRouter, Routes, Route, useParams, useNavigate, Link } from "react-router-dom";
 import "./App.css";
 import logo from "./assets/coretech-logo.png";
@@ -3975,7 +3976,7 @@ function MyApplications({ token, onBack }) {
   );
 }
 
-function MyResume({ token, onBack }) {
+function MyResume({ token, onBack, embedded = false }) {
   const [hasResume, setHasResume] = useState(null);
   const [checking, setChecking] = useState(true);
   const [file, setFile] = useState(null);
@@ -3983,6 +3984,7 @@ function MyResume({ token, onBack }) {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [inputKey, setInputKey] = useState(0);
 
   function checkResumeExists() {
     setChecking(true);
@@ -3996,6 +3998,15 @@ function MyResume({ token, onBack }) {
     checkResumeExists();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  function pickFile(f) {
+    setError("");
+    setMessage("");
+    if (!f) { setFile(null); return; }
+    if (f.type !== "application/pdf") { setError("Please choose a PDF file."); setFile(null); return; }
+    if (f.size > 5 * 1024 * 1024) { setError("That file is bigger than 5 MB."); setFile(null); return; }
+    setFile(f);
+  }
 
   async function handleUpload(e) {
     e.preventDefault();
@@ -4018,8 +4029,9 @@ function MyResume({ token, onBack }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Failed to upload resume");
 
-      setMessage("Resume uploaded successfully");
+      setMessage(hasResume ? "Resume replaced." : "Resume uploaded.");
       setFile(null);
+      setInputKey((k) => k + 1);
       setHasResume(true);
     } catch (err) {
       setError(err.message);
@@ -4054,39 +4066,55 @@ function MyResume({ token, onBack }) {
   }
 
   return (
-    <div>
-      {onBack && <button className="btn-link" onClick={onBack}>← Back to profile</button>}
-      <h2 className="page-title shell-dup-title">My Resume</h2>
+    <div className={embedded ? "" : "cp-page"}>
+      {!embedded && <h2 className="page-title shell-dup-title">My Resume</h2>}
 
-      <div className="card">
+      <section className="cp-section">
+        <div className="cp-section-head">
+          <h2>Resume</h2>
+          {!checking && (
+            <span className={"cp-badge " + (hasResume ? "ok" : "warn")}>
+              {hasResume ? "On file" : "Not uploaded"}
+            </span>
+          )}
+        </div>
+
         {checking ? (
-          <p className="hint">Checking your resume status...</p>
+          <p className="hint">Checking your resume...</p>
         ) : hasResume ? (
-          <>
-            <p className="card-meta">A resume is currently on file for your account.</p>
-            <button className="btn-applied" onClick={handleDownload} disabled={downloading}>
-              {downloading ? "Downloading..." : "Download Current Resume"}
+          <div className="cp-file-row">
+            <div className="cp-file-icon" aria-hidden="true">PDF</div>
+            <div className="cp-file-text">
+              <strong>Your resume</strong>
+              <span>Recruiters can download this when they view your profile.</span>
+            </div>
+            <button type="button" className="cp-btn" onClick={handleDownload} disabled={downloading}>
+              {downloading ? "Downloading..." : "Download"}
             </button>
-          </>
-        ) : (
-          <p className="hint">No resume uploaded yet.</p>
-        )}
-      </div>
-
-      <div className="form-card">
-        <h2>{hasResume ? "Replace Resume" : "Upload Resume"}</h2>
-        <form onSubmit={handleUpload}>
-          <div className="field">
-            <label>PDF file (max 5MB)</label>
-            <input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files[0] || null)} required />
           </div>
+        ) : (
+          <p className="cp-muted">Recruiters look for a resume first. Upload one to get noticed.</p>
+        )}
+
+        <form onSubmit={handleUpload} className="cp-upload">
+          <label className="cp-drop" htmlFor="cp-resume-input">
+            <span className="cp-drop-title">{file ? file.name : hasResume ? "Choose a new PDF to replace it" : "Choose your resume (PDF)"}</span>
+            <span className="cp-drop-hint">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : "PDF only, up to 5 MB"}</span>
+            <input
+              key={inputKey}
+              id="cp-resume-input"
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => pickFile(e.target.files[0] || null)}
+            />
+          </label>
           {error && <p className="msg-error">{error}</p>}
           {message && <p className="msg-success">{message}</p>}
-          <button type="submit" className="btn-primary" disabled={uploading || !file}>
-            {uploading ? "Uploading..." : "Upload"}
+          <button type="submit" className="cp-btn cp-btn-primary" disabled={uploading || !file}>
+            {uploading ? "Uploading..." : hasResume ? "Replace resume" : "Upload resume"}
           </button>
         </form>
-      </div>
+      </section>
     </div>
   );
 }
@@ -4125,6 +4153,7 @@ function DeleteAccountFlow({ token, endpoint }) {
   const [step, setStep] = useState("closed"); // "closed" | "confirm" | "success"
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
 
   const handleConfirmDelete = () => {
     setDeleting(true);
@@ -4143,85 +4172,140 @@ function DeleteAccountFlow({ token, endpoint }) {
 
   const handleReturnHome = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("candidate_token");
+    localStorage.removeItem("recruiter_token");
     window.location.href = "/";
   };
 
+  const overlay = {
+    position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
+    background: "rgba(23,21,59,0.55)", display: "flex", alignItems: "center",
+    justifyContent: "center", zIndex: 1000, padding: 16,
+  };
+
   return (
-    <div style={{ marginTop: "1.5rem", borderTop: "1px solid var(--line)", paddingTop: "1.25rem" }}>
-      <h3 style={{ marginBottom: "0.5rem", color: "#993C1D" }}>Danger zone</h3>
-      <p className="hint" style={{ marginBottom: "0.75rem" }}>
-        Deleting your account permanently removes your profile, resume, and applications.
+    <section className="cp-section cp-danger">
+      <div className="cp-section-head">
+        <h2>Delete account</h2>
+      </div>
+      <p className="cp-muted">
+        This permanently removes your profile, resume and all your applications. Recruiters will no longer see you.
       </p>
-      <button
-        onClick={() => setStep("confirm")}
-        style={{ background: "#FFFFFF", border: "0.5px solid #D85A30", color: "#993C1D" }}
-      >
-        Delete account
+      <button type="button" className="cp-btn cp-btn-danger-outline" onClick={() => { setConfirmText(""); setStep("confirm"); }}>
+        Delete my account
       </button>
 
-      {step === "confirm" && (
-        <div
-          style={{
-            position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-            background: "rgba(4,44,83,0.45)", display: "flex", alignItems: "center",
-            justifyContent: "center", zIndex: 1000,
-          }}
-          onClick={() => setStep("closed")}
-        >
-          <div className="card" style={{ maxWidth: 380, width: "90%" }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0 }}>Delete your account?</h3>
-            <p className="hint">This permanently removes your profile, resume, and applications. This can't be undone.</p>
+      {step === "confirm" && createPortal(
+        <div style={overlay} onClick={() => !deleting && setStep("closed")}>
+          <div className="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-del-title" onClick={(e) => e.stopPropagation()}>
+            <h3 id="cp-del-title">Delete your account?</h3>
+            <p className="cp-muted">
+              Your profile, resume and applications will be removed for good. This can't be undone.
+            </p>
+            <label className="cp-label" htmlFor="cp-del-confirm">Type <strong>DELETE</strong> to confirm</label>
+            <input
+              id="cp-del-confirm"
+              className="cp-input"
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value)}
+              autoComplete="off"
+            />
             {error && <p className="msg-error">{error}</p>}
-            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
-              <button onClick={() => setStep("closed")} disabled={deleting}>Cancel</button>
+            <div className="cp-modal-actions">
+              <button type="button" className="cp-btn" onClick={() => setStep("closed")} disabled={deleting}>Cancel</button>
               <button
+                type="button"
+                className="cp-btn cp-btn-danger"
                 onClick={handleConfirmDelete}
-                disabled={deleting}
-                style={{ background: "#A32D2D", color: "#fff", border: "none" }}
+                disabled={deleting || confirmText.trim().toUpperCase() !== "DELETE"}
               >
                 {deleting ? "Deleting..." : "Delete account"}
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {step === "success" && (
-        <div
-          style={{
-            position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-            background: "rgba(4,44,83,0.45)", display: "flex", alignItems: "center",
-            justifyContent: "center", zIndex: 1000,
-          }}
-        >
-          <div className="card" style={{ maxWidth: 380, width: "90%", textAlign: "center" }}>
-            <h3 style={{ marginTop: 0 }}>Account deleted</h3>
-            <p className="hint">Your account and all associated data have been removed. You'll now be signed out.</p>
-            <button
-              onClick={handleReturnHome}
-              style={{ background: "#322499", color: "#fff", border: "none", marginTop: 8 }}
-            >
-              Return to home
-            </button>
+      {step === "success" && createPortal(
+        <div style={overlay}>
+          <div className="cp-modal" role="dialog" aria-modal="true" style={{ textAlign: "center" }}>
+            <h3>Account deleted</h3>
+            <p className="cp-muted">Your account and all its data have been removed. You'll now be signed out.</p>
+            <button type="button" className="cp-btn cp-btn-primary" onClick={handleReturnHome}>Return to home</button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </div>
+    </section>
   );
 }
 
+function buildProfileSummary(p) {
+  if (!p) return "";
+  const has = (v) => v !== null && v !== undefined && String(v).trim() !== "";
+  const name = has(p.full_name) ? p.full_name.trim() : "This candidate";
+  const first = name.split(" ")[0];
+  const parts = [];
+
+  let opener = name;
+  if (has(p.designation)) {
+    opener += ` is ${/^[aeiou]/i.test(p.designation.trim()) ? "an" : "a"} ${p.designation.trim()}`;
+    if (has(p.current_company)) opener += ` at ${p.current_company.trim()}`;
+  } else if (has(p.current_company)) {
+    opener += ` works at ${p.current_company.trim()}`;
+  } else {
+    opener += " is looking for a new role";
+  }
+  const yrs = parseFloat(p.years_of_experience);
+  if (!isNaN(yrs)) {
+    opener += yrs === 0 ? " and is a fresher" : ` with ${yrs} year${yrs === 1 ? "" : "s"} of experience`;
+  }
+  if (has(p.location)) opener += `, based in ${p.location.trim()}`;
+  parts.push(opener + ".");
+
+  if (has(p.education_level)) {
+    parts.push(`${first} holds a ${p.education_level.trim()} qualification${has(p.field_of_study) ? ` in ${p.field_of_study.trim()}` : ""}.`);
+  }
+
+  const skills = (p.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (skills.length) {
+    const top = skills.slice(0, 5);
+    const list = top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top[top.length - 1]}` : top[0];
+    parts.push(`Key skills include ${list}.`);
+  }
+
+  const avail = [];
+  const notice = formatNotice(p.notice_period);
+  if (notice) {
+    const days = notice.match(/^(\d+) days notice$/);
+    avail.push(
+      notice === "Immediate joiner"
+        ? "can join immediately"
+        : days
+        ? `has a ${days[1]}-day notice period`
+        : `has a notice period of ${notice.replace(/ notice$/, "")}`
+    );
+  }
+  const exp = formatCtc(p.expected_ctc);
+  if (exp) avail.push(`is expecting ${exp.replace(/ expected$/, "")}`);
+  if (avail.length) parts.push(`${first} ${avail.join(" and ")}.`);
+
+  return parts.join(" ");
+}
 
 function CandidateProfile({ token }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [file, setFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
   const [uploadError, setUploadError] = useState("");
 
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({
+  const EMPTY_FORM = {
     full_name: "",
     email: "",
     mobile_number: "",
@@ -4234,34 +4318,47 @@ function CandidateProfile({ token }) {
     notice_period: "",
     education_level: "",
     field_of_study: "",
+    skills: "",
+    resume_headline: "",
     job_alerts_opt_in: false,
-  });
+  };
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
 
+  function fillForm(data) {
+    setForm({
+      full_name: data.full_name || "",
+      email: data.email || "",
+      mobile_number: data.mobile_number || "",
+      location: data.location || "",
+      designation: data.designation || "",
+      current_company: data.current_company || "",
+      years_of_experience: data.years_of_experience ?? "",
+      current_ctc: data.current_ctc ?? "",
+      expected_ctc: data.expected_ctc ?? "",
+      notice_period: data.notice_period || "",
+      education_level: data.education_level || "",
+      field_of_study: data.field_of_study || "",
+      skills: data.skills || "",
+      resume_headline: data.resume_headline || "",
+      job_alerts_opt_in: data.job_alerts_opt_in || false,
+    });
+  }
+
   function loadProfile() {
     setLoading(true);
     fetch(`${API_BASE}/candidates/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => res.json())
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not load your profile");
+        return data;
+      })
       .then((data) => {
         setProfile(data);
-        setForm({
-          full_name: data.full_name || "",
-          email: data.email || "",
-          mobile_number: data.mobile_number || "",
-          location: data.location || "",
-          designation: data.designation || "",
-          current_company: data.current_company || "",
-          years_of_experience: data.years_of_experience || "",
-          current_ctc: data.current_ctc || "",
-          expected_ctc: data.expected_ctc || "",
-          notice_period: data.notice_period || "",
-          education_level: data.education_level || "",
-          field_of_study: data.field_of_study || "",
-          job_alerts_opt_in: data.job_alerts_opt_in || false,
-        });
+        fillForm(data);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -4271,6 +4368,13 @@ function CandidateProfile({ token }) {
     loadProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  useEffect(() => {
+    if (!file) { setPhotoPreview(null); return undefined; }
+    const u = URL.createObjectURL(file);
+    setPhotoPreview(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
 
   async function handleUploadPicture(e) {
     e.preventDefault();
@@ -4293,8 +4397,7 @@ function CandidateProfile({ token }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Failed to upload profile picture");
 
-      setUploadMessage("Profile picture updated");
-      setFile(null);
+      setUploadMessage("Profile photo updated.");
     } catch (err) {
       setUploadError(err.message);
     } finally {
@@ -4320,11 +4423,20 @@ function CandidateProfile({ token }) {
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to update profile");
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Failed to update profile");
 
       setProfile(data);
-      setSaveMessage("Profile updated successfully");
+      fillForm(data);
+      const dropped = ["skills", "resume_headline"].filter(
+        (k) => (form[k] || "").trim() !== "" && (data[k] || "").trim() !== (form[k] || "").trim()
+      );
+      setSaveMessage(
+        dropped.length
+          ? `Profile saved, but the server didn't store your ${dropped.map((k) => (k === "skills" ? "skills" : "headline")).join(" and ")}. This needs a backend update.`
+          : "Profile saved."
+      );
       setEditing(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setSaveError(err.message);
     } finally {
@@ -4338,199 +4450,334 @@ function CandidateProfile({ token }) {
 
   const completion = calculateProfileCompletion(profile);
   const initials = getInitials(profile.full_name);
+  const summary = buildProfileSummary(profile);
+  const skills = (profile.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const roleLine = [profile.designation, profile.current_company].filter(Boolean).join(" · ");
+  const ctc = formatCtc(profile.current_ctc);
+  const quick = [
+    { label: "Experience", value: isBlankValue(profile.years_of_experience) ? "—" : `${profile.years_of_experience} yrs` },
+    { label: "Notice period", value: formatNotice(profile.notice_period) || "—" },
+    { label: "Expected", value: (formatCtc(profile.expected_ctc) || "—").replace(/ expected$/, "") },
+  ];
+  const missing = [
+    [!profile.designation, "your current role"],
+    [!profile.skills, "skills"],
+    [isBlankValue(profile.years_of_experience), "years of experience"],
+    [!profile.education_level, "education"],
+    [isBlankValue(profile.expected_ctc), "expected salary"],
+    [!profile.notice_period, "notice period"],
+  ].filter(([m]) => m).map(([, t]) => t);
 
-  return (
-    <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      <h2 className="page-title shell-dup-title">My Profile</h2>
+  const details = [
+    ["Email", profile.email],
+    ["Mobile", profile.mobile_number],
+    ["Location", profile.location],
+    ["Current company", profile.current_company],
+    ["Current salary", ctc ? ctc.replace(/ expected$/, "") : null],
+    ["Education", profile.education_level ? `${profile.education_level}${profile.field_of_study ? ` · ${profile.field_of_study}` : ""}` : null],
+  ].filter(([, v]) => !isBlankValue(v));
 
-      {!editing && (
-        <>
-          <div className="card" style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: "1.25rem" }}>
-            <div
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: "50%",
-                background: "rgba(37, 84, 232, 0.12)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <span style={{ fontSize: 20, fontWeight: 700, color: "var(--blue-600)" }}>{initials}</span>
-            </div>
-            <div style={{ flex: 1 }}>
-              <p style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{profile.full_name}</p>
-              <p className="card-meta" style={{ margin: "2px 0 0" }}>
-                {profile.designation}
-                {profile.current_company && ` at ${profile.current_company}`}
-              </p>
-            </div>
-            <div style={{ textAlign: "right" }}>
-              <p style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>{completion}%</p>
-              <p className="hint" style={{ margin: 0 }}>complete</p>
+  if (editing) {
+    return (
+      <div className="cp-page">
+        <h2 className="page-title shell-dup-title">My Profile</h2>
+        <form onSubmit={handleSaveProfile} className="cp-edit">
+          <div className="cp-edit-head">
+            <div>
+              <h2>Edit profile</h2>
+              <p className="cp-muted">Fields marked * are required.</p>
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: "1.25rem" }}>
-            <div className="card" style={{ padding: "0.75rem 1rem" }}>
-              <p className="hint" style={{ margin: "0 0 2px" }}>Experience</p>
-              <p style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>
-                {profile.years_of_experience ? `${profile.years_of_experience} yrs` : "—"}
-              </p>
-            </div>
-            <div className="card" style={{ padding: "0.75rem 1rem" }}>
-              <p className="hint" style={{ margin: "0 0 2px" }}>Current CTC</p>
-              <p style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{profile.current_ctc || "—"}</p>
-            </div>
-            <div className="card" style={{ padding: "0.75rem 1rem" }}>
-              <p className="hint" style={{ margin: "0 0 2px" }}>Notice</p>
-              <p style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{profile.notice_period || "—"}</p>
-            </div>
-          </div>
-
-          <div className="card" style={{ padding: 0 }}>
-            <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }}>
-              <span className="card-meta">Email</span>
-              <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.email}</span>
-            </div>
-            {profile.mobile_number && (
-              <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }}>
-                <span className="card-meta">Mobile</span>
-                <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.mobile_number}</span>
+          <section className="cp-section">
+            <h3 className="cp-group-title">Personal details</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="cp-name">Full name *</label>
+                <input id="cp-name" value={form.full_name} onChange={(e) => handleFormChange("full_name", e.target.value)} required />
               </div>
-            )}
-            {profile.current_company && (
-              <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }}>
-                <span className="card-meta">Current company</span>
-                <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.current_company}</span>
+              <div className="field">
+                <label htmlFor="cp-email">Email *</label>
+                <input id="cp-email" type="email" value={form.email} onChange={(e) => handleFormChange("email", e.target.value)} required />
               </div>
-            )}
-            {profile.location && (
-              <div style={{ padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between" }}>
-                <span className="card-meta">Location</span>
-                <span className="card-meta" style={{ color: "var(--text-primary)" }}>{profile.location}</span>
+              <div className="field">
+                <label htmlFor="cp-mobile">Mobile number *</label>
+                <input id="cp-mobile" inputMode="numeric" value={form.mobile_number} onChange={(e) => handleFormChange("mobile_number", e.target.value.replace(/\D/g, "").slice(0, 10))} required pattern="[0-9]{10}" title="10-digit mobile number" />
               </div>
-            )}
-          </div>
+              <div className="field">
+                <label htmlFor="cp-loc">Location</label>
+                <input id="cp-loc" value={form.location} onChange={(e) => handleFormChange("location", e.target.value)} placeholder="e.g. Hosur" />
+              </div>
+            </div>
+          </section>
 
-          {profile.skills && (
-            <div className="tags" style={{ margin: "1rem 0" }}>
-              {profile.skills.split(",").map((s) => s.trim()).filter(Boolean).map((s) => (
-                <span className="tag" key={s}>{s}</span>
-              ))}
+          <section className="cp-section">
+            <h3 className="cp-group-title">Work</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="cp-des">Current role</label>
+                <input id="cp-des" value={form.designation} onChange={(e) => handleFormChange("designation", e.target.value)} placeholder="e.g. CNC Operator" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-co">Current company</label>
+                <input id="cp-co" value={form.current_company} onChange={(e) => handleFormChange("current_company", e.target.value)} placeholder="e.g. Tata Motors" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-yrs">Years of experience</label>
+                <input id="cp-yrs" inputMode="decimal" value={form.years_of_experience} onChange={(e) => handleFormChange("years_of_experience", e.target.value)} placeholder="e.g. 3 (0 for fresher)" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-notice">Notice period (days)</label>
+                <input id="cp-notice" value={form.notice_period} onChange={(e) => handleFormChange("notice_period", e.target.value)} placeholder="e.g. 30, or Immediate" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-cctc">Current salary (₹ LPA)</label>
+                <input id="cp-cctc" inputMode="decimal" value={form.current_ctc} onChange={(e) => handleFormChange("current_ctc", e.target.value)} placeholder="e.g. 4.5" />
+              </div>
+              <div className="field">
+                <label htmlFor="cp-ectc">Expected salary (₹ LPA)</label>
+                <input id="cp-ectc" inputMode="decimal" value={form.expected_ctc} onChange={(e) => handleFormChange("expected_ctc", e.target.value)} placeholder="e.g. 6" />
+              </div>
             </div>
-          )}
+          </section>
 
-          <button className="btn-primary" style={{ width: "100%" }} onClick={() => setEditing(true)}>
-            Edit Profile
-          </button>
-        </>
-      )}
+          <section className="cp-section">
+            <h3 className="cp-group-title">Education and skills</h3>
+            <div className="cp-grid">
+              <div className="field">
+                <label htmlFor="cp-edu">Education level</label>
+                <select id="cp-edu" value={form.education_level} onChange={(e) => handleFormChange("education_level", e.target.value)}>
+                  <option value="">Select</option>
+                  <option value="ITI">ITI</option>
+                  <option value="Diploma">Diploma</option>
+                  <option value="Graduate">Graduate</option>
+                  <option value="Postgraduate">Postgraduate</option>
+                  <option value="PhD">PhD</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="cp-field">Field of study</label>
+                <input id="cp-field" value={form.field_of_study} onChange={(e) => handleFormChange("field_of_study", e.target.value)} placeholder="e.g. Mechanical" />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="cp-skills">Skills (separate with commas)</label>
+              <input id="cp-skills" value={form.skills} onChange={(e) => handleFormChange("skills", e.target.value)} placeholder="e.g. CNC, Fanuc, GD&T, 5S" />
+            </div>
+            <div className="field">
+              <label htmlFor="cp-head">One-line headline</label>
+              <input id="cp-head" maxLength={140} value={form.resume_headline} onChange={(e) => handleFormChange("resume_headline", e.target.value)} placeholder="e.g. CNC programmer with 5 years in automotive parts" />
+            </div>
+          </section>
 
-      {editing && (
-        <div className="form-card">
-          <h2>Edit Profile</h2>
-          <form onSubmit={handleSaveProfile}>
-            <div className="field">
-              <label>Full name</label>
-              <input value={form.full_name} onChange={(e) => handleFormChange("full_name", e.target.value)} required />
+          <section className="cp-section">
+            <h3 className="cp-group-title">Profile photo</h3>
+            <div className="cp-photo-row">
+              <div className="cp-avatar cp-avatar-sm">
+                {photoPreview ? <img src={photoPreview} alt="" /> : <span>{initials}</span>}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <label className="cp-label" htmlFor="cp-photo">JPG or PNG, up to 5 MB</label>
+                <input id="cp-photo" type="file" accept="image/jpeg,image/png" onChange={(e) => { setUploadMessage(""); setFile(e.target.files[0] || null); }} />
+                {uploadError && <p className="msg-error">{uploadError}</p>}
+                {uploadMessage && <p className="msg-success">{uploadMessage}</p>}
+              </div>
+              <button type="button" className="cp-btn" onClick={handleUploadPicture} disabled={uploading || !file}>
+                {uploading ? "Uploading..." : "Upload photo"}
+              </button>
             </div>
-            <div className="field">
-              <label>Email</label>
-              <input type="email" value={form.email} onChange={(e) => handleFormChange("email", e.target.value)} required />
-            </div>
+          </section>
 
-            <div className="field">
-              <label>Mobile number</label>
-              <input value={form.mobile_number} onChange={(e) => handleFormChange("mobile_number", e.target.value)} required pattern="[0-9]{10}" />
-            </div>
-            <div className="field">
-              <label>Location</label>
-              <input value={form.location} onChange={(e) => handleFormChange("location", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Designation</label>
-              <input value={form.designation} onChange={(e) => handleFormChange("designation", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Current company</label>
-              <input value={form.current_company} onChange={(e) => handleFormChange("current_company", e.target.value)} placeholder="e.g. Tata Motors" />
-            </div>
-            <div className="field">
-              <label>Education level</label>
-              <select value={form.education_level} onChange={(e) => handleFormChange("education_level", e.target.value)}>
-                <option value="">Select</option>
-                <option value="Graduate">Graduate</option>
-                <option value="Postgraduate">Postgraduate</option>
-                <option value="Diploma">Diploma</option>
-                <option value="PhD">PhD</option>
-              </select>
-            </div>
-            <div className="field">
-              <label>Field of study</label>
-              <input value={form.field_of_study} onChange={(e) => handleFormChange("field_of_study", e.target.value)} placeholder="e.g. Computer Science" />
-            </div>
-            <div className="field">
-              <label>Years of experience</label>
-              <input value={form.years_of_experience} onChange={(e) => handleFormChange("years_of_experience", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Current CTC</label>
-              <input value={form.current_ctc} onChange={(e) => handleFormChange("current_ctc", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Expected CTC</label>
-              <input value={form.expected_ctc} onChange={(e) => handleFormChange("expected_ctc", e.target.value)} />
-            </div>
-            <div className="field">
-              <label>Notice period</label>
-              <input value={form.notice_period} onChange={(e) => handleFormChange("notice_period", e.target.value)} />
-            </div>
-
-            <div className="field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <section className="cp-section">
+            <label className="cp-check" htmlFor="jobAlertsOptIn">
               <input
                 type="checkbox"
                 id="jobAlertsOptIn"
                 checked={form.job_alerts_opt_in}
                 onChange={(e) => handleFormChange("job_alerts_opt_in", e.target.checked)}
               />
-              <label htmlFor="jobAlertsOptIn" style={{ margin: 0 }}>
-                Email me a weekly digest of new matching jobs
-              </label>
-            </div>
+              <span>Email me a weekly digest of new matching jobs</span>
+            </label>
+          </section>
 
-            {saveError && <p className="msg-error">{saveError}</p>}
-            {saveMessage && <p className="msg-success">{saveMessage}</p>}
+          {saveError && <p className="msg-error">{saveError}</p>}
 
-            <div style={{ display: "flex", gap: "0.75rem" }}>
-              <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Saving..." : "Save"}</button>
-              <button type="button" onClick={() => { setEditing(false); loadProfile(); }} disabled={saving}>Cancel</button>
-            </div>
-          </form>
-
-          <div style={{ marginTop: "1.5rem", borderTop: "1px solid var(--line)", paddingTop: "1.25rem" }}>
-            <h3 style={{ marginBottom: "0.75rem" }}>Update Profile Picture</h3>
-            <form onSubmit={handleUploadPicture}>
-              <div className="field">
-                <label>JPG or PNG (max 5MB)</label>
-                <input type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files[0] || null)} required />
-              </div>
-              {uploadError && <p className="msg-error">{uploadError}</p>}
-              {uploadMessage && <p className="msg-success">{uploadMessage}</p>}
-              <button type="submit" className="btn-primary" disabled={uploading || !file}>
-                {uploading ? "Uploading..." : "Upload"}
-              </button>
-            </form>
+          <div className="cp-edit-bar">
+            <button type="button" className="cp-btn" onClick={() => { setEditing(false); setSaveError(""); fillForm(profile); }} disabled={saving}>
+              Cancel
+            </button>
+            <button type="submit" className="cp-btn cp-btn-primary" disabled={saving}>
+              {saving ? "Saving..." : "Save changes"}
+            </button>
           </div>
+        </form>
+      </div>
+    );
+  }
 
-          <DeleteAccountFlow token={token} endpoint="/candidates/me" />
+  return (
+    <div className="cp-page">
+      <h2 className="page-title shell-dup-title">My Profile</h2>
+      {saveMessage && <p className="msg-success">{saveMessage}</p>}
+
+      {/* 1. Candidate card */}
+      <section className="cp-card">
+        <div className="cp-card-top">
+          <div className="cp-avatar"><span>{initials}</span></div>
+          <div className="cp-card-id">
+            <h2>{profile.full_name}</h2>
+            {roleLine && <p className="cp-role">{roleLine}</p>}
+            {profile.location && <p className="cp-loc">{profile.location}</p>}
+          </div>
+          <button type="button" className="cp-btn cp-btn-primary cp-edit-btn" onClick={() => { setSaveMessage(""); setEditing(true); }}>
+            Edit profile
+          </button>
         </div>
+
+        <div className="cp-quick">
+          {quick.map((q) => (
+            <div key={q.label}>
+              <span>{q.label}</span>
+              <strong>{q.value}</strong>
+            </div>
+          ))}
+        </div>
+
+        <div className="cp-progress">
+          <div className="cp-progress-label">
+            <span>Profile {completion}% complete</span>
+            {missing.length > 0 && <span className="cp-muted">Add {missing.slice(0, 3).join(", ")}</span>}
+          </div>
+          <div className="cp-bar" role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
+            <div style={{ width: `${completion}%` }} />
+          </div>
+        </div>
+
+        {skills.length > 0 && (
+          <div className="cp-skills">
+            {skills.map((s) => <span key={s}>{s}</span>)}
+          </div>
+        )}
+      </section>
+
+      {/* 2. Auto-generated summary */}
+      <section className="cp-section">
+        <div className="cp-section-head">
+          <h2>Profile summary</h2>
+          <span className="cp-badge">Auto-generated</span>
+        </div>
+        {profile.resume_headline && <p className="cp-headline">“{profile.resume_headline}”</p>}
+        <p className="cp-summary">{summary}</p>
+        <p className="cp-muted cp-small">Written from the details in your profile. Edit your profile to change it.</p>
+      </section>
+
+      {/* 3. Resume */}
+      <MyResume token={token} embedded />
+
+      {/* Details */}
+      {details.length > 0 && (
+        <section className="cp-section">
+          <div className="cp-section-head"><h2>Contact and details</h2></div>
+          <dl className="cp-details">
+            {details.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
+
+      <DeleteAccountFlow token={token} endpoint="/candidates/me" />
     </div>
   );
 }
+
+const CANDIDATE_PROFILE_CSS = `
+.cp-page{ max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:16px; text-align:left; color:#17153B; }
+.cp-card,.cp-section{ background:#fff; border:1px solid #E4E3EF; border-radius:12px; padding:20px 22px; }
+.cp-card-top{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.cp-avatar{ width:72px; height:72px; border-radius:50%; background:#ECEAFD; color:#3F31B5; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; font-family:'Manrope',sans-serif; font-size:24px; font-weight:800; }
+.cp-avatar img{ width:100%; height:100%; object-fit:cover; }
+.cp-avatar-sm{ width:56px; height:56px; font-size:18px; }
+.cp-card-id{ flex:1; min-width:180px; }
+.cp-card-id h2{ margin:0; font-size:22px; font-weight:800; letter-spacing:-0.01em; }
+.cp-role{ margin:2px 0 0; font-size:14px; color:#55536E; }
+.cp-loc{ margin:2px 0 0; font-size:13px; color:#55536E; }
+.cp-quick{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px; }
+.cp-quick div{ background:#F5F5FA; border-radius:10px; padding:10px 12px; }
+.cp-quick span{ display:block; font-size:12px; font-weight:600; color:#55536E; }
+.cp-quick strong{ display:block; font-size:15px; margin-top:2px; }
+.cp-progress{ margin-top:16px; }
+.cp-progress-label{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:700; margin-bottom:6px; }
+.cp-progress-label .cp-muted{ font-weight:500; }
+.cp-bar{ height:8px; border-radius:999px; background:#EFEEF7; overflow:hidden; }
+.cp-bar div{ height:100%; background:#5B4BDB; border-radius:999px; }
+.cp-skills{ display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+.cp-skills span{ font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:999px; background:#ECEAFD; color:#3F31B5; }
+.cp-section-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.cp-section-head h2{ margin:0; font-size:17px; font-weight:800; }
+.cp-badge{ font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:#EFEEF7; color:#3F31B5; }
+.cp-badge.ok{ background:#E7F6EE; color:#1E6B45; }
+.cp-badge.warn{ background:#FFF4DE; color:#7A4A06; }
+.cp-headline{ margin:0 0 8px; font-weight:700; font-size:15px; }
+.cp-summary{ margin:0; font-size:15px; line-height:1.65; }
+.cp-muted{ color:#55536E; font-size:14px; margin:0; line-height:1.5; }
+.cp-small{ font-size:12.5px; margin-top:10px; }
+.cp-file-row{ display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #E4E3EF; border-radius:10px; margin-bottom:14px; flex-wrap:wrap; }
+.cp-file-icon{ width:40px; height:48px; border-radius:6px; background:#ECEAFD; color:#3F31B5; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cp-file-text{ flex:1; min-width:160px; display:flex; flex-direction:column; }
+.cp-file-text span{ font-size:13px; color:#55536E; }
+.cp-upload{ display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.cp-drop{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:22px 16px; border:1.5px dashed #C9C4EF; border-radius:10px; background:#FAFAFE; cursor:pointer; text-align:center; }
+.cp-drop:hover{ border-color:#5B4BDB; }
+.cp-drop input{ position:absolute; inset:0; opacity:0; cursor:pointer; width:100% !important; }
+.cp-drop-title{ font-weight:700; font-size:14px; color:#17153B; word-break:break-all; }
+.cp-drop-hint{ font-size:12.5px; color:#55536E; }
+.cp-btn{ min-height:44px; padding:0 18px; border-radius:10px; border:1px solid #E4E3EF; background:#fff; color:#17153B; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.cp-btn:hover:not(:disabled){ border-color:#5B4BDB; color:#3F31B5; }
+.cp-btn-primary{ background:#5B4BDB; border-color:#5B4BDB; color:#fff; }
+.cp-btn-primary:hover:not(:disabled){ background:#3F31B5; border-color:#3F31B5; color:#fff; }
+.cp-btn-danger{ background:#B42318; border-color:#B42318; color:#fff; }
+.cp-btn-danger:hover:not(:disabled){ background:#912018; border-color:#912018; color:#fff; }
+.cp-btn-danger-outline{ color:#B42318; border-color:#F3C7C3; margin-top:12px; }
+.cp-btn-danger-outline:hover:not(:disabled){ background:#FEF3F2; border-color:#B42318; color:#B42318; }
+.cp-upload .cp-btn{ align-self:flex-start; }
+.cp-danger{ border-color:#F3C7C3; }
+.cp-details{ margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; }
+.cp-details dt{ font-size:12px; font-weight:600; color:#55536E; }
+.cp-details dd{ margin:2px 0 0; font-size:14.5px; font-weight:600; word-break:break-word; }
+.cp-modal{ background:#fff; border-radius:14px; padding:22px; width:100%; max-width:420px; text-align:left; box-sizing:border-box; }
+.cp-modal h3{ margin:0 0 8px; font-size:19px; }
+.cp-modal-actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+.cp-modal *{ box-sizing:border-box; }
+.cp-modal-actions{ display:grid !important; grid-template-columns:1fr 1fr; }
+.cp-modal-actions .cp-btn{ min-width:0; width:100%; padding:0 10px; }
+.cp-modal{ color:#17153B; font-family:'Inter',system-ui,sans-serif; }
+.cp-label{ display:block; font-size:13px; font-weight:600; margin:14px 0 6px; }
+.cp-input{ width:100%; min-height:44px; padding:0 12px; border:1px solid #E4E3EF; border-radius:8px; font:inherit; font-size:16px; }
+.cp-edit{ display:flex; flex-direction:column; gap:16px; }
+.cp-edit-head h2{ margin:0; font-size:22px; font-weight:800; }
+.cp-group-title{ margin:0 0 14px; font-size:15px; font-weight:800; }
+.cp-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+.cp-edit .field input,.cp-edit .field select{ min-height:44px; font-size:15px; }
+.cp-photo-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.cp-photo-row .cp-label{ margin-top:0; }
+.cp-check{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; cursor:pointer; }
+.cp-check input{ width:18px; height:18px; }
+.cp-edit-bar{ position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:10px; padding:12px 0; background:linear-gradient(to top, #F5F5FA 70%, rgba(245,245,250,0)); }
+@media (max-width:640px){
+  .cp-card,.cp-section{ padding:16px; }
+  .cp-edit-btn{ width:100%; }
+  .cp-quick{ grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .cp-quick div{ padding:8px; }
+  .cp-quick strong{ font-size:13.5px; }
+  .cp-grid,.cp-details{ grid-template-columns:1fr; }
+  .cp-edit-bar{ bottom:72px; }
+  .cp-edit-bar .cp-btn{ flex:1; }
+}
+`;
 
 function CandidateJobBrowser({ token }) {
   const [jobs, setJobs] = useState([]);
@@ -4642,7 +4889,7 @@ function MatchedJobsStrip({ token }) {
 }
 
 // ============ small helper: profile picture thumbnail for a card ============
-function CandidatePictureThumb({ candidateId, token, size = 56 }) {
+function CandidatePictureThumb({ candidateId, token, size = 56, name = "" }) {
   const [url, setUrl] = useState(null);
 
   useEffect(() => {
@@ -4681,7 +4928,7 @@ function CandidatePictureThumb({ candidateId, token, size = 56 }) {
       {url ? (
         <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
-        <span className="hint" style={{ fontSize: "0.65rem" }}>No photo</span>
+        <span style={{ fontSize: Math.round(size * 0.34), fontWeight: 800, color: "#3F31B5" }}>{name ? getInitials(name) : "?"}</span>
       )}
     </div>
   );
@@ -4899,7 +5146,7 @@ function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume
       }}
     >
       <div className="cs-card-top">
-        <CandidatePictureThumb candidateId={candidate.id} token={token} size={46} />
+        <CandidatePictureThumb candidateId={candidate.id} token={token} size={46} name={candidate.full_name} />
         <div className="cs-card-id">
           <p className="cs-card-name">{candidate.full_name}</p>
           {roleLine && <p className="cs-card-title">{roleLine}</p>}
@@ -5608,7 +5855,7 @@ function RecruiterShell({ token, onLogout }) {
   if (isMobile) {
     return (
       <div className="rs-shell rs-mobile" style={{ flexDirection: "column" }}>
-        <style>{RECRUITER_UI_CSS}</style>
+        <style>{RECRUITER_UI_CSS + CANDIDATE_PROFILE_CSS}</style>
         <div
           style={{
             display: "flex", alignItems: "center", gap: 10, padding: "0 12px 0 16px", minHeight: 60,
@@ -5668,7 +5915,7 @@ function RecruiterShell({ token, onLogout }) {
 
   return (
     <div className="rs-shell">
-      <style>{RECRUITER_UI_CSS}</style>
+      <style>{RECRUITER_UI_CSS + CANDIDATE_PROFILE_CSS}</style>
       <div className="rs-side">
         <div className="rs-brand">
           <img src={logo} alt="" />
@@ -5757,7 +6004,7 @@ function CandidateShell({ token, onLogout }) {
   if (isMobile) {
     return (
       <div className="rs-shell rs-mobile" style={{ flexDirection: "column" }}>
-        <style>{RECRUITER_UI_CSS}</style>
+        <style>{RECRUITER_UI_CSS + CANDIDATE_PROFILE_CSS}</style>
         <div
           style={{
             display: "flex", alignItems: "center", gap: 10, padding: "0 12px 0 16px", minHeight: 60,
@@ -5817,7 +6064,7 @@ function CandidateShell({ token, onLogout }) {
 
   return (
     <div className="rs-shell">
-      <style>{RECRUITER_UI_CSS}</style>
+      <style>{RECRUITER_UI_CSS + CANDIDATE_PROFILE_CSS}</style>
       <div className="rs-side">
         <div className="rs-brand">
           <img src={logo} alt="" />

@@ -164,7 +164,7 @@ table {
   }
 
   /* Pop-ups / modals fit the phone */
-  .modal, .modal-content, [class*="modal"] > div, [role="dialog"] {
+  .modal, .modal-content {
     width: 94vw !important;
     max-width: 94vw !important;
     max-height: 90vh !important;
