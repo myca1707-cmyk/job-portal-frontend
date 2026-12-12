@@ -233,286 +233,332 @@ function ResumeConsentModal({ onConfirm, onCancel }) {
   );
 }
 
-function ServicesPage({ onCampusExploration }) {
-  const [activeTab, setActiveTab] = useState("campus");
-  const [showResumeConsent, setShowResumeConsent] = useState(false);
+function SvIcon({ d, size = 24 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
 
-  const tabs = [
-    { id: "campus", label: "Campus Exploration", icon: "🎓" },
-    { id: "tech", label: "Tech & Non-Tech Hiring", icon: "💼" },
-    { id: "rpo", label: "Expert Solutions", icon: "🤝" },
-    { id: "resume", label: "Resume Building", icon: "📄" },
-  ];
+const SV_SERVICES = [
+  {
+    id: "tech",
+    name: "Tech & non-tech hiring",
+    tagline: "Permanent placements across technical and non-technical roles.",
+    tag: "For employers",
+    icon: "M4 7h16v13H4zM9 7V4h6v3M4 12h16",
+  },
+  {
+    id: "rpo",
+    name: "Coretech Expert Solutions",
+    tagline: "A dedicated recruitment expert working in-office with your team.",
+    tag: "For employers",
+    icon: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5",
+  },
+  {
+    id: "campus",
+    name: "Campus exploration",
+    tagline: "Reach fresh graduates through structured campus drives.",
+    tag: "Recruiters only",
+    icon: "M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5",
+  },
+  {
+    id: "resume",
+    name: "Free resume builder",
+    tagline: "Build a professional resume with a live preview. No sign-up needed.",
+    tag: "Free",
+    icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 2v6h6M8 13h8M8 17h6",
+  },
+];
+
+function ServicesPage({ onCampusExploration, onHire }) {
+  const [index, setIndex] = useState(0);
+  const [showResumeConsent, setShowResumeConsent] = useState(false);
+  const [, setTick] = useState(0);
+  const dragRef = useState({ current: { active: false, startX: 0, dx: 0, moved: false } })[0];
+  const [cardW, setCardW] = useState(320);
+  const stageRef = useState({ current: null })[0];
+  const n = SV_SERVICES.length;
+
+  useRevealOnScroll([index]);
+
+  useEffect(() => {
+    function measure() {
+      const el = stageRef.current && stageRef.current.querySelector(".sv-card");
+      if (el) setCardW(el.getBoundingClientRect().width || 320);
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [stageRef]);
 
   function handleResumeConfirm() {
     setShowResumeConsent(false);
     window.open("/services/resume-building", "_blank", "noopener,noreferrer");
   }
 
+  function go(next) { setIndex(((next % n) + n) % n); }
+  function showDetail() { document.getElementById("sv-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+  function onPointerDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragRef.current = { active: true, startX: e.clientX, dx: 0, moved: false };
+    setTick((t) => t + 1);
+  }
+  function onPointerMove(e) {
+    const d = dragRef.current;
+    if (!d.active) return;
+    d.dx = e.clientX - d.startX;
+    if (Math.abs(d.dx) > 6) d.moved = true;
+    setTick((t) => t + 1);
+  }
+  function endDrag() {
+    const d = dragRef.current;
+    if (!d.active) return;
+    const steps = Math.abs(d.dx) > cardW * 0.15 ? -Math.sign(d.dx) * Math.max(1, Math.round(Math.abs(d.dx) / (cardW * 0.8))) : 0;
+    d.active = false;
+    d.dx = 0;
+    if (steps) go(index + steps);
+    setTick((t) => t + 1);
+  }
+  function onCardClick(i) {
+    if (dragRef.current.moved) { dragRef.current.moved = false; return; }
+    if (i !== index) go(i); else showDetail();
+  }
+  function onKeyDown(e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+    if (e.key === "Enter") { e.preventDefault(); showDetail(); }
+  }
+
   const roles = [
-    { icon: "💻", label: "IT", desc: "Software, infrastructure & IT services", bg: "#ECEAFD", fg: "#2E2A66" },
-    { icon: "🎧", label: "ITES", desc: "Support, BPO & IT-enabled services", bg: "#E1F5EE", fg: "#0F6E56" },
-    { icon: "🏭", label: "Manufacturing", desc: "Production, plant & shop-floor roles", bg: "#FDECD8", fg: "#8A4B0C" },
-    { icon: "✈️", label: "Aerospace", desc: "Aviation & aerospace engineering", bg: "#EEEDFE", fg: "#3C3489" },
-    { icon: "🚗", label: "Automobile", desc: "Automotive engineering & production", bg: "#FBEAF0", fg: "#993556" },
-    { icon: "🧭", label: "Leadership", desc: "Senior, managerial & leadership hires", bg: "#FAEEDA", fg: "#854F0B" },
+    { label: "IT", desc: "Software, infrastructure and IT services", icon: "M3 5h18v11H3zM8 21h8M12 16v5" },
+    { label: "ITES", desc: "Support, BPO and IT-enabled services", icon: "M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z" },
+    { label: "Manufacturing", desc: "Production, plant and shop-floor roles", icon: "M3 21h18M5 21V9l5 3V9l5 3V5l4 2v14" },
+    { label: "Aerospace", desc: "Aviation and aerospace engineering", icon: "M2 16l20-8-6 12-3-5zM13 15l-2 5" },
+    { label: "Automobile", desc: "Automotive engineering and production", icon: "M5 16h14l-1.5-5h-11zM7 16v3M17 16v3M6.5 11l1.5-4h8l1.5 4" },
+    { label: "Leadership", desc: "Senior, managerial and leadership hires", icon: "M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" },
   ];
 
   const pipelineStages = [
-    { num: "01", label: "Applied", desc: "Candidate applies through the portal", icon: "📝", cls: "hp-s1" },
-    { num: "02", label: "Shortlisted", desc: "Skills matched against the role", icon: "🔎", cls: "hp-s2" },
-    { num: "03", label: "Interview", desc: "Recruiter moves candidate forward", icon: "🗣️", cls: "hp-s3" },
-    { num: "04", label: "Offer", desc: "Offer extended to the candidate", icon: "📄", cls: "hp-s4" },
-    { num: "05", label: "Hired", desc: "Placement confirmed", icon: "✅", cls: "hp-s5" },
+    ["Applied", "Candidate applies through the portal"],
+    ["Shortlisted", "Skills matched against the role"],
+    ["Interview", "Recruiter moves the candidate forward"],
+    ["Offer", "Offer extended to the candidate"],
+    ["Hired", "Placement confirmed"],
   ];
 
   const rpoSteps = [
-    { num: 1, title: "Share your need", desc: "Tell us the roles and volume you're hiring for" },
-    { num: 2, title: "Expert deployed", desc: "A dedicated recruiter joins your team in-office" },
-    { num: 3, title: "End-to-end hiring", desc: "Sourcing through offer, fully managed for you" },
-    { num: 4, title: "Ongoing support", desc: "Support continues as your hiring needs grow" },
+    ["Share your need", "Tell us the roles and volume you're hiring for."],
+    ["Expert deployed", "A dedicated recruiter joins your team in-office."],
+    ["End-to-end hiring", "Sourcing through to offer, fully managed for you."],
+    ["Ongoing support", "Support continues as your hiring needs grow."],
   ];
 
+  const d = dragRef.current;
+  const shift = d.active ? d.dx / (cardW * 0.8) : 0;
+  const active = SV_SERVICES[index];
+
   return (
-    <div className="container sv-wrap" id="services-section" style={{ paddingTop: "2.5rem", paddingBottom: "1rem" }}>
-      <div className="sv-head">
-        <div className="sv-eyebrow">Our services</div>
-        <h1 className="sv-title">Everything you need to hire, in one place</h1>
-        <p className="sv-sub">From permanent placements to full recruitment support — pick what fits your hiring need.</p>
-      </div>
-
-      <div className="sv-tabs">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            className={`sv-tab ${activeTab === tab.id ? "active" : ""}`}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            <span className="sv-tab-icon">{tab.icon}</span>
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ---- CAMPUS ---- */}
-      {activeTab === "campus" && (
-        <div className="sv-panel">
-          <div className="sv-panel-head">
-            <div className="sv-panel-badge" style={{ background: "#FDECD8" }}>🎓</div>
-            <div>
-              <h2>
-                Campus Exploration <span className="sv-access-tag recruiters">RECRUITERS ONLY</span>
-              </h2>
-              <p>Direct access to fresh graduate talent through structured campus drives</p>
-            </div>
-          </div>
-          <div className="sv-locked-card">
-            <div className="sv-locked-icon">🔒</div>
-            <h3>Available to recruiter accounts</h3>
-            <p>
-              Register a campus hiring requirement or browse partner colleges by city, domain, and course —
-              log in as a recruiter to get started.
-            </p>
-            <button className="sv-locked-btn" onClick={onCampusExploration}>
-              Log in as a recruiter →
+    <div className="ca-page sv-page" id="services-section">
+      <header className="ca-banner">
+        <div className="ca-orb ca-orb-1" aria-hidden="true" />
+        <div className="ca-orb ca-orb-2" aria-hidden="true" />
+        <div className="ca-banner-inner">
+          <p className="ca-eyebrow">Our services</p>
+          <h1>Everything you need to hire, <span>in one place.</span></h1>
+          <p className="ca-lead">
+            From permanent placements to a dedicated in-house recruiter and campus drives — pick what fits your hiring need.
+          </p>
+          <div className="ca-banner-actions">
+            <button type="button" className="ca-btn ca-btn-primary" onClick={() => document.getElementById("sv-explore")?.scrollIntoView({ behavior: "smooth" })}>
+              Explore services
             </button>
+            <a className="ca-btn ca-btn-ghost" href="mailto:info@coretechtalents.com?subject=Hiring%20enquiry">Talk to our team</a>
+          </div>
+          <div className="ca-banner-stats">
+            <div><strong>{SV_SERVICES.length}</strong><span>services</span></div>
+            <div><strong>{roles.length}</strong><span>hiring domains</span></div>
+            <div><strong>5</strong><span>step tracked pipeline</span></div>
           </div>
         </div>
-      )}
+      </header>
 
-      {/* ---- TECH & NON-TECH ---- */}
-      {activeTab === "tech" && (
-        <div className="sv-panel">
-          <div className="sv-panel-head">
-            <div className="sv-panel-badge" style={{ background: "#ECEAFD" }}>💼</div>
-            <div>
-              <h2>Tech and Non Tech Hiring</h2>
-              <p>Permanent placement solutions across technical and non-technical roles</p>
-            </div>
-          </div>
-          <p className="sv-body-text">
-            Every candidate moves through the same tracked pipeline — the same one your recruiters see in
-            their own dashboard.
-          </p>
+      <section id="sv-explore" className="ca-section ca-section-dark">
+        <div className="ca-section-head ca-reveal">
+          <p className="ca-eyebrow">What we offer</p>
+          <h2>Choose a service</h2>
+          <p>Swipe through our services. Tap the card in the middle to see how it works.</p>
+        </div>
 
-          <div className="hp-funnel-card">
-            <div className="hp-funnel">
-              {pipelineStages.map((s) => (
-                <div key={s.label} className={`hp-stage ${s.cls}`}>
-                  <span className="hp-stage-num">{s.num}</span>
-                  <div className="hp-stage-icon">{s.icon}</div>
-                  {s.label}
-                </div>
-              ))}
-            </div>
-            <div className="hp-desc-row">
-              {pipelineStages.map((s) => (
-                <div key={s.label} className="hp-desc-item">
-                  <span>{s.label}</span>
-                  <p>{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div
+          ref={(el) => { stageRef.current = el; }}
+          className={"sv-stage" + (d.active ? " dragging" : "")}
+          tabIndex={0}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Services. Use the left and right arrow keys to browse and Enter to see details."
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          {SV_SERVICES.map((sv, i) => {
+            let offset = i - index;
+            if (offset > n / 2) offset -= n;
+            if (offset < -n / 2) offset += n;
+            const pos = offset + shift;
+            const abs = Math.abs(pos);
+            const hidden = abs > 2.4;
+            return (
+              <article
+                key={sv.id}
+                className={"sv-card" + (offset === 0 ? " active" : "")}
+                style={{
+                  transform: `translateX(calc(-50% + ${pos * 80}%)) translateZ(${-abs * 130}px) rotateY(${Math.max(-34, Math.min(34, -pos * 24))}deg) scale(${1 - Math.min(abs, 2) * 0.08})`,
+                  opacity: hidden ? 0 : 1 - Math.min(abs, 2) * 0.3,
+                  zIndex: 100 - Math.round(abs * 10),
+                  pointerEvents: hidden ? "none" : "auto",
+                }}
+                onClick={() => onCardClick(i)}
+                aria-hidden={offset !== 0}
+              >
+                <div className="sv-card-icon"><SvIcon d={sv.icon} size={28} /></div>
+                <span className={"sv-card-tag" + (sv.tag === "Free" ? " free" : sv.tag === "Recruiters only" ? " lock" : "")}>{sv.tag}</span>
+                <h3>{sv.name}</h3>
+                <p>{sv.tagline}</p>
+                <span className="ca-art-read">
+                  See how it works
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+                </span>
+              </article>
+            );
+          })}
+        </div>
 
-          <div className="hp-roles-head">
-            <h3>Roles we hire for</h3>
-            <p>Across every domain, from entry-level to leadership</p>
-          </div>
-          <div className="hp-role-grid">
-            {roles.map((r) => (
-              <div key={r.label} className="hp-role-card">
-                <div className="hp-role-icon" style={{ background: r.bg, color: r.fg }}>{r.icon}</div>
-                <h4>{r.label}</h4>
-                <p>{r.desc}</p>
-              </div>
+        <div className="ca-controls">
+          <button type="button" className="ca-arrow" onClick={() => go(index - 1)} aria-label="Previous service">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <div className="ca-dots" role="tablist" aria-label="Choose a service">
+            {SV_SERVICES.map((sv, i) => (
+              <button key={sv.id} type="button" role="tab" aria-selected={i === index} aria-label={sv.name} className={"ca-dot" + (i === index ? " on" : "")} onClick={() => go(i)} />
             ))}
           </div>
+          <button type="button" className="ca-arrow" onClick={() => go(index + 1)} aria-label="Next service">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
+          </button>
         </div>
-      )}
+        <p className="ca-counter">{String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · {active.name}</p>
+      </section>
 
-      {/* ---- RPO ---- */}
-      {activeTab === "rpo" && (
-        <div className="sv-panel">
-          <div className="sv-panel-head">
-            <div className="sv-panel-badge" style={{ background: "#E1F5EE" }}>🤝</div>
+      <section id="sv-detail" className="ca-section ca-section-dark ca-section-dark-2 sv-detail-section">
+        <div className="sv-detail" key={active.id}>
+          <div className="sv-detail-head">
+            <div className="sv-detail-icon"><SvIcon d={active.icon} size={26} /></div>
             <div>
-              <h2>Coretech Expert Solutions</h2>
-              <p>RPO-style support with a dedicated recruitment expert working alongside your team</p>
+              <p className="ca-eyebrow">{active.tag}</p>
+              <h2>{active.name}</h2>
+              <p className="sv-detail-lead">{active.tagline}</p>
             </div>
           </div>
-          <p className="sv-body-text">
-            A dedicated recruitment expert works in-office with your team, managing the entire hiring
-            process end-to-end — giving you in-house-level support without building an internal team from
-            scratch.
-          </p>
 
-          <div className="rpo-card">
-            <div className="rpo-flow">
-              {rpoSteps.map((s, i) => (
-                <div key={s.num} className={`rpo-step ${i === rpoSteps.length - 1 ? "last" : ""}`}>
-                  <div className="rpo-step-num">{s.num}</div>
-                  <h4>{s.title}</h4>
-                  <p>{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+          {active.id === "tech" && (
+            <>
+              <p className="sv-detail-text">
+                Every candidate moves through the same tracked pipeline — the same one your recruiters see in their own dashboard.
+              </p>
+              <ol className="sv-pipeline">
+                {pipelineStages.map(([label, desc], i) => (
+                  <li key={label} style={{ animationDelay: `${i * 90}ms` }}>
+                    <span className="sv-pipe-num">{String(i + 1).padStart(2, "0")}</span>
+                    <strong>{label}</strong>
+                    <small>{desc}</small>
+                  </li>
+                ))}
+              </ol>
+              {onHire && <button type="button" className="ca-btn ca-btn-primary" onClick={onHire}>Start hiring</button>}
+            </>
+          )}
 
-      {/* ---- RESUME BUILDING ---- */}
-      {activeTab === "resume" && (
-        <div className="sv-panel">
-          <div className="sv-panel-head">
-            <div className="sv-panel-badge" style={{ background: "#FBEAF0" }}>📄</div>
-            <div>
-              <h2>
-                Resume Building <span className="sv-access-tag free">FREE</span>
-              </h2>
-              <p>Build a professional resume with guided templates and live preview</p>
+          {active.id === "rpo" && (
+            <>
+              <p className="sv-detail-text">
+                A dedicated recruitment expert works in-office with your team and manages the entire hiring process end to end —
+                in-house-level support without building an internal team from scratch.
+              </p>
+              <ol className="sv-steps">
+                {rpoSteps.map(([t, desc], i) => (
+                  <li key={t} style={{ animationDelay: `${i * 90}ms` }}>
+                    <span>{i + 1}</span>
+                    <strong>{t}</strong>
+                    <small>{desc}</small>
+                  </li>
+                ))}
+              </ol>
+              <a className="ca-btn ca-btn-primary" href="mailto:info@coretechtalents.com?subject=Coretech%20Expert%20Solutions%20enquiry">Ask about Expert Solutions</a>
+            </>
+          )}
+
+          {active.id === "campus" && (
+            <div className="sv-locked">
+              <div className="sv-locked-icon"><SvIcon d="M6 10V8a6 6 0 0 1 12 0v2M5 10h14v11H5zM12 14v3" size={26} /></div>
+              <div>
+                <h3>Available to recruiter accounts</h3>
+                <p>
+                  Register a campus hiring requirement or browse partner colleges across Tamil Nadu by city, domain and course.
+                  Log in as a recruiter to get started.
+                </p>
+                <button type="button" className="ca-btn ca-btn-primary" onClick={onCampusExploration}>Log in as a recruiter</button>
+              </div>
             </div>
-          </div>
-          <div className="rb-card">
-            <p className="sv-body-text" style={{ marginBottom: 0 }}>
-              No signup required to try it — build a resume in minutes with a live preview as you go.
-            </p>
-            <div className="rb-features">
-              <div className="rb-feature"><span className="rb-check">✓</span> Guided, professional templates</div>
-              <div className="rb-feature"><span className="rb-check">✓</span> Live preview as you type</div>
-              <div className="rb-feature"><span className="rb-check">✓</span> Download as PDF when you're done</div>
+          )}
+
+          {active.id === "resume" && (
+            <div className="sv-resume">
+              <ul>
+                <li>Guided, professional templates</li>
+                <li>Live preview as you type</li>
+                <li>Download as a PDF when you're done</li>
+                <li>No sign-up needed to try it</li>
+              </ul>
+              <button type="button" className="ca-btn ca-btn-primary" onClick={() => setShowResumeConsent(true)}>Open the resume builder</button>
             </div>
-            <button className="rb-btn" onClick={() => setShowResumeConsent(true)}>
-              Open Resume Builder →
-            </button>
-          </div>
+          )}
         </div>
-      )}
+      </section>
+
+      <section className="ca-section ca-section-dark sv-roles-section">
+        <div className="ca-section-head ca-reveal">
+          <p className="ca-eyebrow">Domains</p>
+          <h2>Roles we hire for</h2>
+          <p>Across every domain, from entry level to leadership.</p>
+        </div>
+        <div className="sv-roles">
+          {roles.map((r, i) => (
+            <div key={r.label} className="sv-role ca-reveal" style={{ transitionDelay: `${i * 70}ms` }}>
+              <div className="sv-role-icon"><SvIcon d={r.icon} size={22} /></div>
+              <h3>{r.label}</h3>
+              <p>{r.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="ca-final ca-reveal">
+        <h2>Ready to hire?</h2>
+        <p>Tell us what you need, or post your first job today.</p>
+        <div className="sv-final-actions">
+          {onHire && <button type="button" className="ca-btn ca-btn-primary" onClick={onHire}>Post a job</button>}
+          <a className="ca-btn ca-btn-ghost" href="mailto:info@coretechtalents.com?subject=Hiring%20enquiry">Email info@coretechtalents.com</a>
+        </div>
+      </section>
 
       {showResumeConsent && (
         <ResumeConsentModal onConfirm={handleResumeConfirm} onCancel={() => setShowResumeConsent(false)} />
       )}
-
-      <style>{`
-        .sv-wrap { font-family: 'Inter', sans-serif; }
-
-        .sv-head { text-align: center; max-width: 560px; margin: 0 auto 2rem; }
-        .sv-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: #5B4BDB; text-transform: uppercase; margin-bottom: 0.5rem; }
-        .sv-title { font-family: 'Manrope', sans-serif; font-size: 1.6rem; font-weight: 800; color: #1B1A24; margin: 0 0 0.6rem; }
-        .sv-sub { font-size: 14px; color: #6E6B88; margin: 0; line-height: 1.55; }
-
-        .sv-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.75rem; flex-wrap: wrap; }
-        .sv-tab {
-          display: flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; border: 1px solid #E3E1F5;
-          background: #fff; color: #5B567D; font-size: 13px; font-weight: 600; cursor: pointer;
-        }
-        .sv-tab.active { background: #17153B; color: #fff; border-color: #17153B; }
-        .sv-tab-icon { font-size: 15px; }
-
-        .sv-panel { max-width: 720px; margin: 0 auto; }
-
-        .sv-panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
-        .sv-panel-badge { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-        .sv-panel-head h2 { font-family: 'Manrope', sans-serif; font-size: 1.2rem; font-weight: 700; color: #1B1A24; margin: 0 0 2px; }
-        .sv-panel-head p { font-size: 13px; color: #6E6B88; margin: 0; }
-        .sv-access-tag { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; margin-left: 6px; vertical-align: middle; }
-        .sv-access-tag.recruiters { background: #FDECD8; color: #8A4B0C; }
-        .sv-access-tag.free { background: #E1F5EE; color: #0F6E56; }
-
-        .sv-body-text { font-size: 14px; color: #4D4A68; line-height: 1.65; margin: 0 0 1.5rem; }
-
-        .sv-locked-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem; text-align: center; }
-        .sv-locked-icon { width: 56px; height: 56px; border-radius: 14px; background: #FDECD8; color: #8A4B0C; font-size: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
-        .sv-locked-card h3 { font-family: 'Manrope', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1B1A24; margin: 0 0 0.5rem; }
-        .sv-locked-card p { font-size: 13.5px; color: #6E6B88; max-width: 420px; margin: 0 auto 1.25rem; line-height: 1.55; }
-        .sv-locked-btn { background: #17153B; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-
-        .hp-funnel-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem 1.5rem 1.5rem; margin-bottom: 1.5rem; }
-        .hp-funnel { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 auto; max-width: 500px; }
-        .hp-stage { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 13.5px; position: relative; }
-        .hp-stage-icon { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; }
-        .hp-stage-num { position: absolute; left: 14px; font-size: 10.5px; font-weight: 700; opacity: 0.7; }
-        .hp-s1 { width: 100%; background: #2E2A66; }
-        .hp-s2 { width: 88%; background: #3F31B5; }
-        .hp-s3 { width: 74%; background: #5B4BDB; }
-        .hp-s4 { width: 60%; background: #6C5DDD; }
-        .hp-s5 { width: 46%; background: #F2A93B; color: #4A2E00; }
-        .hp-desc-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 1.1rem; }
-        .hp-desc-item { text-align: center; }
-        .hp-desc-item p { font-size: 11px; color: #7E7A9C; margin: 0; line-height: 1.4; }
-        .hp-desc-item span { display: block; font-size: 11.5px; font-weight: 700; color: #19143D; margin-bottom: 2px; }
-
-        .hp-roles-head { text-align: center; margin: 0 0 1rem; }
-        .hp-roles-head h3 { font-family: 'Manrope', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1B1A24; margin: 0 0 4px; }
-        .hp-roles-head p { font-size: 12.5px; color: #7E7A9C; margin: 0; }
-        .hp-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .hp-role-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 14px; padding: 1.25rem 1rem; text-align: center; }
-        .hp-role-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; margin: 0 auto 0.65rem; }
-        .hp-role-card h4 { font-size: 13px; font-weight: 700; color: #19143D; margin: 0 0 3px; }
-        .hp-role-card p { font-size: 11px; color: #7E7A9C; margin: 0; line-height: 1.4; }
-
-        .rpo-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem 1.5rem; }
-        .rpo-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
-        .rpo-step { text-align: center; padding: 0 8px; position: relative; }
-        .rpo-step::after { content: "→"; position: absolute; top: 22px; right: -12px; color: #C9C4EF; font-size: 18px; font-weight: 700; }
-        .rpo-step.last::after { content: ""; }
-        .rpo-step-num { width: 44px; height: 44px; border-radius: 50%; background: #ECEAFD; color: #2E2A66; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; }
-        .rpo-step h4 { font-size: 13px; font-weight: 700; color: #19143D; margin: 0 0 4px; }
-        .rpo-step p { font-size: 11.5px; color: #7E7A9C; margin: 0; line-height: 1.45; }
-
-        .rb-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 18px; padding: 2rem; }
-        .rb-features { display: flex; flex-direction: column; gap: 10px; margin: 1.25rem 0 1.5rem; }
-        .rb-feature { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #4D4A68; }
-        .rb-check { color: #0F6E56; font-weight: 800; }
-        .rb-btn { background: #17153B; color: #fff; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-
-        @media (max-width: 640px) {
-          .hp-desc-row { grid-template-columns: repeat(3, 1fr); row-gap: 12px; }
-          .hp-role-grid { grid-template-columns: repeat(2, 1fr); }
-          .rpo-flow { grid-template-columns: 1fr 1fr; row-gap: 1.5rem; }
-          .rpo-step::after { display: none; }
-        }
-      `}</style>
     </div>
   );
 }
@@ -7910,6 +7956,17 @@ useEffect(() => {
           }}
         />
       )}
+      {!portalOpen && view === "services" && (
+        <>
+          <div className="container" style={{ paddingTop: 16 }}>
+            <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
+          </div>
+          <ServicesPage
+            onCampusExploration={openRecruiterPortalForCampus}
+            onHire={() => { setPortalInitialRole("recruiter"); setPortalInitialMode("login"); setPortalOpen(true); window.scrollTo({ top: 0 }); }}
+          />
+        </>
+      )}
       {!portalOpen && view === "career" && (
         <div className="container" style={{ paddingTop: 16 }}>
           <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
@@ -7956,13 +8013,6 @@ useEffect(() => {
           </>
         )}
 
-        {view === "services" && !portalOpen && (
-          <>
-            <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
-            <ServicesPage onCampusExploration={openRecruiterPortalForCampus} />
-          </>
-        )}
-
         {view === "adminLogin" && !portalOpen && (
           <>
             <button className="btn-link" onClick={() => setView("jobs")}>Back to jobs</button>
@@ -7988,7 +8038,7 @@ useEffect(() => {
       </div>
 
       {contactOpen && <ContactUsModal onClose={() => setContactOpen(false)} />}
-      {!portalOpen && (view === "jobs" || view === "home" || view === "career") && <ChatbotWidget />}
+      {!portalOpen && (view === "jobs" || view === "home" || view === "career" || view === "services") && <ChatbotWidget />}
     </>
   );
 }
