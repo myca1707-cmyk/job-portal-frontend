@@ -962,9 +962,14 @@ function CareerCounsellingForm() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const topics = ["Resume review", "Interview preparation", "Career change", "First job after college"];
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  function pickTopic(t) {
+    setForm((f) => ({ ...f, query: f.query ? (f.query.includes(t) ? f.query : `${f.query}, ${t}`) : t }));
   }
 
   async function handleSubmit(e) {
@@ -985,11 +990,11 @@ function CareerCounsellingForm() {
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to submit request");
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Failed to submit request");
 
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      setError(err.message === "Failed to fetch" ? "Can't reach the server. Check your connection and try again." : err.message);
     } finally {
       setSubmitting(false);
     }
@@ -997,54 +1002,63 @@ function CareerCounsellingForm() {
 
   if (submitted) {
     return (
-      <div className="card" style={{ maxWidth: 500, margin: "0 auto", textAlign: "center" }}>
-        <p className="msg-success">
-          Thanks, {form.name.split(" ")[0]}! We've received your counselling session request and will reach out to confirm a time.
-        </p>
+      <div className="ca-form ca-form-done" role="status">
+        <div className="ca-done-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+        </div>
+        <h3>Request received</h3>
+        <p>Thanks, {form.name.split(" ")[0]}! We'll call or email you to confirm a time for your session.</p>
       </div>
     );
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+
   return (
-    <div className="form-card" style={{ maxWidth: 500, margin: "0 auto" }}>
-      <h2>Book a Career Counselling Session</h2>
-      <p className="card-meta" style={{ marginBottom: "1rem" }}>
-        Get one-on-one guidance on your resume, interview prep, or career direction from our team.
-      </p>
-      <form onSubmit={handleSubmit}>
+    <form className="ca-form" onSubmit={handleSubmit}>
+      <h3>Book your free session</h3>
+      <div className="ca-form-grid">
         <div className="field">
-          <label>Name</label>
-          <input type="text" name="name" value={form.name} onChange={handleChange} required />
+          <label htmlFor="cc-name">Name</label>
+          <input id="cc-name" type="text" name="name" autoComplete="name" value={form.name} onChange={handleChange} required />
         </div>
         <div className="field">
-          <label>Email</label>
-          <input type="email" name="email" value={form.email} onChange={handleChange} required />
+          <label htmlFor="cc-mobile">Mobile number</label>
+          <input id="cc-mobile" type="tel" name="mobile_number" autoComplete="tel" inputMode="numeric" value={form.mobile_number} onChange={handleChange} required />
         </div>
-        <div className="field">
-          <label>Mobile Number</label>
-          <input type="tel" name="mobile_number" value={form.mobile_number} onChange={handleChange} required />
+      </div>
+      <div className="field">
+        <label htmlFor="cc-email">Email</label>
+        <input id="cc-email" type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} required />
+      </div>
+      <div className="field">
+        <label htmlFor="cc-date">Preferred date (optional)</label>
+        <input id="cc-date" type="date" name="preferred_date" min={today} value={form.preferred_date} onChange={handleChange} />
+      </div>
+      <div className="field">
+        <label htmlFor="cc-query">What would you like to discuss?</label>
+        <div className="ca-topic-row">
+          {topics.map((t) => (
+            <button type="button" key={t} className={"ca-topic" + (form.query.includes(t) ? " on" : "")} onClick={() => pickTopic(t)}>
+              {t}
+            </button>
+          ))}
         </div>
-        <div className="field">
-          <label>Preferred date</label>
-          <input type="date" name="preferred_date" value={form.preferred_date} onChange={handleChange} />
-        </div>
-        <div className="field">
-          <label>What would you like to discuss?</label>
-          <textarea
-            name="query"
-            rows={3}
-            value={form.query}
-            onChange={handleChange}
-            placeholder="e.g. resume review, interview prep, career change advice"
-            required
-          />
-        </div>
-        {error && <p className="msg-error">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={submitting}>
-          {submitting ? "Submitting..." : "Request Session"}
-        </button>
-      </form>
-    </div>
+        <textarea
+          id="cc-query"
+          name="query"
+          rows={3}
+          value={form.query}
+          onChange={handleChange}
+          placeholder="Pick a topic above or write your own"
+          required
+        />
+      </div>
+      {error && <p className="msg-error">{error}</p>}
+      <button type="submit" className="ca-btn ca-btn-primary ca-btn-block" disabled={submitting}>
+        {submitting ? "Sending..." : "Request my session"}
+      </button>
+    </form>
   );
 }
 
@@ -1062,304 +1076,227 @@ function getYouTubeEmbedId(url) {
   return null;
 }
 
-// Loads the YouTube IFrame Player API once and reuses it for every modal open
-let ytApiPromise = null;
-function loadYouTubeIframeAPI() {
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (ytApiPromise) return ytApiPromise;
-
-  ytApiPromise = new Promise((resolve) => {
-    const previousCallback = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if (previousCallback) previousCallback();
-      resolve(window.YT);
-    };
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-  });
-
-  return ytApiPromise;
-}
-
-function CoretechMinis() {
-  const minis = [
+const CORETECH_MINIS = [
     { title: "Job Add for chemistry graduates", tag: "Job Add", videoUrl: "https://youtube.com/shorts/lXxusAKZnsw?si=wNxstYNMLrv9ksLH" },
     { title: "Coretech Minis Logo", tag: "Logo", videoUrl: "https://youtu.be/-fFeC7GI9ec?si=RdXTqqhJEonl91Da" },
     { title: "Interview Expectations from Job Seekers", tag: "Tips to improve", videoUrl: "https://youtube.com/shorts/NVFCnJiRXHY?si=s5mg1bWypplnfYfT" },
     { title: "How to Negotiate Your Offer", tag: "Career Advice", videoUrl: null },
     { title: "Campus to Career: First Job Tips", tag: "Freshers", videoUrl: null },
     { title: "Reading a Job Description Like a Pro", tag: "Job Market", videoUrl: null },
-  ];
+  ];;
 
-  const isFileVideo = (url) => !!url && /\.(mp4|webm|ogv|ogg|m4v)(\?.*)?$/i.test(url);
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(() => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fn = () => setReduced(mq.matches);
+    mq.addEventListener ? mq.addEventListener("change", fn) : mq.addListener(fn);
+    return () => (mq.removeEventListener ? mq.removeEventListener("change", fn) : mq.removeListener(fn));
+  }, []);
+  return reduced;
+}
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [playingId, setPlayingId] = useState(null);
-  const [expanded, setExpanded] = useState(false);
-  const touchX = useState({ current: null })[0];
+function CoretechMinis() {
+  const minis = CORETECH_MINIS;
+  const AUTO_MS = 5000;
+  const reduced = usePrefersReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(null);
+  const [hovered, setHovered] = useState(false);
+  const [drag, setDrag] = useState({ active: false, startX: 0, dx: 0, moved: false });
+  const [cardW, setCardW] = useState(260);
+  const stageRef = useState({ current: null })[0];
+
+  useEffect(() => {
+    function measure() {
+      const el = stageRef.current && stageRef.current.querySelector(".ca-mini");
+      if (el) setCardW(el.getBoundingClientRect().width || 260);
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [stageRef]);
+
+  const autoOn = !reduced && !hovered && playing === null && !drag.active;
+  useEffect(() => {
+    if (!autoOn) return undefined;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % minis.length), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [autoOn, index, minis.length]);
 
   function go(next) {
-    const clamped = Math.max(0, Math.min(minis.length - 1, next));
-    if (clamped !== activeIndex) setActiveIndex(clamped);
+    const n = (next + minis.length) % minis.length;
+    setIndex(n);
+    setPlaying(null);
   }
 
-  function onTouchStart(e) {
-    touchX.current = e.touches[0].clientX;
+  const dragRef = useState({ current: { active: false, startX: 0, dx: 0, moved: false } })[0];
+
+  function onPointerDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest && e.target.closest("iframe")) return;
+    dragRef.current = { active: true, startX: e.clientX, dx: 0, moved: false };
+    setDrag({ ...dragRef.current });
+  }
+  function onPointerMove(e) {
+    const d = dragRef.current;
+    if (!d.active) return;
+    d.dx = e.clientX - d.startX;
+    if (Math.abs(d.dx) > 6) d.moved = true;
+    setDrag({ ...d });
+  }
+  function endDrag() {
+    const d = dragRef.current;
+    if (!d.active) return;
+    const steps = Math.abs(d.dx) > cardW * 0.18 ? -Math.sign(d.dx) * Math.max(1, Math.round(Math.abs(d.dx) / (cardW * 0.75))) : 0;
+    d.active = false;
+    d.dx = 0;
+    if (steps) go(index + steps);
+    setDrag({ ...d });
   }
 
-  function onTouchEnd(e) {
-    if (touchX.current === null) return;
-    const delta = e.changedTouches[0].clientX - touchX.current;
-    if (Math.abs(delta) > 45) go(activeIndex + (delta < 0 ? 1 : -1));
-    touchX.current = null;
+  function onCardClick(i, m) {
+    if (dragRef.current.moved) { dragRef.current.moved = false; return; }
+    if (i !== index) { go(i); return; }
+    if (m.videoUrl) setPlaying(i);
   }
 
-  const CARD_W = "min(58vw, 240px)";
-  const dockW = expanded ? "min(80vw, 280px)" : "min(42vw, 150px)";
-  const navBtn = {
-    width: 42, height: 42, minWidth: 42, minHeight: 42, flexShrink: 0,
-    borderRadius: "50%", border: "1px solid rgba(10,25,48,0.15)",
-    background: "#fff", color: "#100C2E", cursor: "pointer",
-    display: "flex", alignItems: "center", justifyContent: "center",
-  };
-  const dockBtn = {
-    height: 26, minHeight: 26, flexShrink: 0, padding: "0 10px",
-    borderRadius: 13, border: 0, background: "rgba(255,255,255,0.16)",
-    color: "#fff", cursor: "pointer", fontSize: 11, fontWeight: 700,
-    display: "flex", alignItems: "center",
-  };
+  function onKeyDown(e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+    if ((e.key === "Enter" || e.key === " ") && minis[index].videoUrl && playing === null) { e.preventDefault(); setPlaying(index); }
+  }
 
-  const playing = playingId !== null ? minis[playingId] : null;
-  const playingIsFile = playing ? isFileVideo(playing.videoUrl) : false;
+  const dragShift = drag.active ? drag.dx / (cardW * 0.75) : 0;
+  const active = minis[index];
+  const n = minis.length;
 
   return (
-    <div>
-      <p className="card-desc" style={{ textAlign: "center", marginBottom: "1.25rem" }}>
-        Swipe sideways to browse — tap a video and it keeps playing while you look around.
-      </p>
-
+    <div className="ca-minis" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-        style={{
-          position: "relative",
-          height: `calc(${CARD_W} * 16 / 9)`,
-          overflow: "hidden",
-          touchAction: "pan-y",
-        }}
+        ref={(el) => { stageRef.current = el; }}
+        className={"ca-stage" + (drag.active ? " dragging" : "")}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Coretech Minis videos. Use the left and right arrow keys to browse."
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
       >
         {minis.map((m, i) => {
-          const offset = i - activeIndex;
-          const far = Math.abs(offset) > 1;
+          let offset = i - index;
+          if (offset > n / 2) offset -= n;
+          if (offset < -n / 2) offset += n;
+          const pos = offset + dragShift;
+          const abs = Math.abs(pos);
+          const hidden = abs > 2.6;
+          const id = getYouTubeEmbedId(m.videoUrl);
           const isActive = offset === 0;
-          const isFile = isFileVideo(m.videoUrl);
-          const isNowPlaying = playingId === i;
-
+          const style = {
+            transform: `translateX(calc(-50% + ${pos * 72}%)) translateZ(${-abs * 140}px) rotateY(${Math.max(-40, Math.min(40, -pos * 32))}deg) scale(${1 - Math.min(abs, 2) * 0.08})`,
+            opacity: hidden ? 0 : 1 - Math.min(abs, 2) * 0.28,
+            zIndex: 100 - Math.round(abs * 10),
+            pointerEvents: hidden ? "none" : "auto",
+          };
           return (
             <div
-              key={i}
-              onClick={() => {
-                if (isActive) {
-                  if (m.videoUrl) { setPlayingId(i); setExpanded(false); }
-                } else go(i);
-              }}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: "50%",
-                width: CARD_W,
-                transform: `translateX(calc(-50% + ${offset * 62}%)) scale(${isActive ? 1 : 0.82})`,
-                opacity: far ? 0 : isActive ? 1 : 0.45,
-                filter: isActive ? "none" : "blur(1px)",
-                zIndex: 10 - Math.abs(offset),
-                pointerEvents: far ? "none" : "auto",
-                cursor: isActive ? (m.videoUrl ? "pointer" : "default") : "pointer",
-                transition: "transform .38s cubic-bezier(.22,.61,.36,1), opacity .38s ease, filter .38s ease",
-              }}
+              key={m.title}
+              className={"ca-mini" + (isActive ? " active" : "")}
+              style={style}
+              onClick={() => onCardClick(i, m)}
+              aria-hidden={!isActive}
             >
-              <div
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  aspectRatio: "9 / 16",
-                  borderRadius: 20,
-                  overflow: "hidden",
-                  background: "linear-gradient(155deg, #1B1A24 0%, #2E2A66 100%)",
-                  boxShadow: isActive ? "0 12px 32px rgba(10,25,48,0.3)" : "0 6px 16px rgba(10,25,48,0.18)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  outline: isNowPlaying ? "2px solid #5B4BDB" : "none",
-                  outlineOffset: -2,
-                }}
-              >
-                {isFile && (
-                  <video
-                    src={`${m.videoUrl}#t=0.1`}
-                    preload="metadata"
-                    muted
-                    playsInline
-                    style={{
-                      position: "absolute", inset: 0, width: "100%", height: "100%",
-                      objectFit: "cover", display: "block",
-                    }}
+              <div className="ca-mini-frame">
+                {playing === i && id ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`}
+                    title={m.title}
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
                   />
-                )}
-
-                <span
-                  style={{
-                    position: "absolute", top: 14, left: 14, fontSize: 11, fontWeight: 700,
-                    color: "#B9B0FF", background: "rgba(0,0,0,0.35)", padding: "4px 10px",
-                    borderRadius: 6, letterSpacing: "0.02em",
-                  }}
-                >
-                  {m.tag}
-                </span>
-
-                {m.videoUrl ? (
-                  isActive && (
-                    <div
-                      style={{
-                        position: "relative",
-                        width: 64, height: 64, minWidth: 64, minHeight: 64, flexShrink: 0,
-                        borderRadius: "50%", background: "rgba(0,0,0,0.45)",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                      }}
-                    >
-                      {isNowPlaying ? (
-                        <span style={{ color: "#fff", fontSize: 11, fontWeight: 700 }}>Playing</span>
-                      ) : (
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" style={{ display: "block", marginLeft: 3 }}>
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      )}
-                    </div>
-                  )
                 ) : (
-                  <span
-                    style={{
-                      fontSize: 11, fontWeight: 700, color: "#fff",
-                      background: "rgba(255,255,255,0.18)", padding: "6px 14px", borderRadius: 999,
-                    }}
-                  >
-                    Coming soon
-                  </span>
+                  <>
+                    {id ? (
+                      <img className="ca-mini-thumb" src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" draggable={false} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                    ) : (
+                      <div className="ca-mini-soon-bg" aria-hidden="true" />
+                    )}
+                    <div className="ca-mini-shade" />
+                    <span className="ca-mini-tag">{m.tag}</span>
+                    {m.videoUrl ? (
+                      <span className="ca-play" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                      </span>
+                    ) : (
+                      <span className="ca-soon">Coming soon</span>
+                    )}
+                    <p className="ca-mini-title">{m.title}</p>
+                  </>
                 )}
-
-                <div
-                  style={{
-                    position: "absolute", bottom: 0, left: 0, right: 0,
-                    padding: "1.5rem 1rem 1.25rem", fontSize: 14, fontWeight: 700,
-                    color: "#fff", textAlign: "left",
-                    background: "linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%)",
-                  }}
-                >
-                  {m.title}
-                </div>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 14, marginTop: "1.25rem" }}>
-        <button type="button" style={navBtn} onClick={() => go(activeIndex - 1)} aria-label="Previous video">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" style={{ display: "block" }}>
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-
-        <div style={{ display: "flex", gap: 6 }}>
-          {minis.map((_, i) => (
-            <span
-              key={i}
-              onClick={() => go(i)}
-              style={{
-                width: activeIndex === i ? 16 : 6, height: 6, borderRadius: 3,
-                background: activeIndex === i ? "#5B4BDB" : "#DFDCF5",
-                transition: "all 0.25s ease", cursor: "pointer",
-              }}
-            />
-          ))}
+      <div className="ca-caption" aria-live="polite">
+        <div className="ca-caption-text" key={index}>
+          <span className="ca-caption-tag">{active.tag}</span>
+          <strong>{active.title}</strong>
         </div>
-
-        <button type="button" style={navBtn} onClick={() => go(activeIndex + 1)} aria-label="Next video">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" style={{ display: "block" }}>
-            <path d="M9 18l6-6-6-6" />
-          </svg>
-        </button>
       </div>
 
-      <p className="hint" style={{ textAlign: "center", marginTop: "1rem" }}>More Coretech Minis dropping soon.</p>
-
-      {playing && (
-        <div
-          style={{
-            position: "fixed",
-            left: 16,
-            bottom: 16,
-            width: dockW,
-            zIndex: 9000,
-            borderRadius: 14,
-            overflow: "hidden",
-            background: "#100C2E",
-            boxShadow: "0 14px 40px rgba(0,0,0,0.45)",
-            transition: "width .25s ease",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 8px" }}>
-            <span
-              style={{
-                flex: 1, minWidth: 0, color: "#fff", fontSize: 11, fontWeight: 600,
-                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-              }}
-            >
-              {playing.title}
-            </span>
-            <button type="button" style={dockBtn} onClick={() => setExpanded(!expanded)}>
-              {expanded ? "Shrink" : "Expand"}
-            </button>
+      <div className="ca-controls">
+        <button type="button" className="ca-arrow" onClick={() => go(index - 1)} aria-label="Previous video">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <div className="ca-dots" role="tablist" aria-label="Choose a video">
+          {minis.map((m, i) => (
             <button
+              key={m.title}
               type="button"
-              onClick={() => setPlayingId(null)}
-              aria-label="Close video"
-              style={{ ...dockBtn, width: 26, minWidth: 26, padding: 0, justifyContent: "center", borderRadius: "50%" }}
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Video ${i + 1}: ${m.title}`}
+              className={"ca-dot" + (i === index ? " on" : "")}
+              onClick={() => go(i)}
             >
-              ✕
+              {i === index && <span className={"ca-dot-fill" + (autoOn ? " run" : "")} style={{ animationDuration: `${AUTO_MS}ms` }} key={index + String(autoOn)} />}
             </button>
-          </div>
-
-          <div style={{ width: "100%", aspectRatio: "9 / 16", background: "#000" }}>
-            {playingIsFile ? (
-              <video
-                src={playing.videoUrl}
-                controls
-                autoPlay
-                playsInline
-                onEnded={() => setPlayingId(null)}
-                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-              />
-            ) : (
-              <iframe
-                key={playingId}
-                src={`https://www.youtube.com/embed/${getYouTubeEmbedId(playing.videoUrl)}?autoplay=1&playsinline=1&rel=0`}
-                title={playing.title}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                style={{ width: "100%", height: "100%", border: 0, display: "block" }}
-              />
-            )}
-          </div>
+          ))}
         </div>
-      )}
+        <button type="button" className="ca-arrow" onClick={() => go(index + 1)} aria-label="Next video">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+      </div>
+      <p className="ca-counter">{String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · Swipe, drag or use the arrows</p>
     </div>
   );
 }
 
-function CareerAdvancementSection() {
-  const [activeTab, setActiveTab] = useState("newsletters");
+function useRevealOnScroll(deps = []) {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll(".ca-reveal:not(.in)"));
+    if (!("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("in")); return undefined; }
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("in"); obs.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
+function CareerAdvancementSection({ onJoin }) {
   const [audienceFilter, setAudienceFilter] = useState("all");
+  const [openArticle, setOpenArticle] = useState(null);
+  const [activeNav, setActiveNav] = useState("ca-minis");
 
   const newsletters = [
     {
@@ -1402,7 +1339,7 @@ function CareerAdvancementSection() {
       desc: "AI-powered resume screening, automated interview scheduling, and data-driven candidate matching are reshaping how recruiters find and engage talent faster and more accurately. The upside is real — less time spent on manual shortlisting, fewer scheduling back-and-forths, and matching that improves with more data over time. The risk, equally real, is that automation applied carelessly can filter out strong candidates for superficial reasons, or make the process feel impersonal at exactly the moment a candidate is deciding whether they want to work with you. This piece covers which parts of the process are genuinely worth automating, which parts should stay human, and how to tell the difference.",
       audience: "recruiter",
     },
-  ];
+  ];;
 
   const audienceFilters = [
     { id: "all", label: "All" },
@@ -1411,9 +1348,9 @@ function CareerAdvancementSection() {
   ];
 
   function badgeLabel(a) {
-    if (a === "candidate") return "CANDIDATES";
-    if (a === "recruiter") return "RECRUITERS";
-    return "BOTH";
+    if (a === "candidate") return "Candidates";
+    if (a === "recruiter") return "Recruiters";
+    return "Everyone";
   }
 
   const filteredNewsletters =
@@ -1421,97 +1358,141 @@ function CareerAdvancementSection() {
       ? newsletters
       : newsletters.filter((n) => n.audience === audienceFilter || n.audience === "both");
 
-  const tabs = [
-    { id: "newsletters", label: "Newsletters" },
-    { id: "counselling", label: "Career Counselling" },
-    { id: "minis", label: "Coretech Minis" },
-  ];
+  useRevealOnScroll([audienceFilter]);
+
+  const sections = [["ca-minis", "Coretech Minis"], ["ca-articles", "Articles"], ["ca-counselling", "Career counselling"]];
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return undefined;
+    const obs = new IntersectionObserver((entries) => {
+      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (vis[0]) setActiveNav(vis[0].target.id);
+    }, { rootMargin: "-100px 0px -55% 0px" });
+    sections.forEach(([id]) => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    return () => obs.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function jump(id) {
+    setActiveNav(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
-    <div className="container" id="career-advancement-section" style={{ paddingTop: "2.5rem", paddingBottom: "1rem" }}>
-      <div className="card" style={{ textAlign: "center", marginBottom: "2rem" }}>
-        <h2 className="page-title">Career Advancement</h2>
-        <p className="card-desc">Newsletters, counselling sessions, and quick video tips to help you grow.</p>
-      </div>
+    <div className="ca-page" id="career-advancement-section">
+      <header className="ca-banner">
+        <div className="ca-orb ca-orb-1" aria-hidden="true" />
+        <div className="ca-orb ca-orb-2" aria-hidden="true" />
+        <div className="ca-banner-inner">
+          <p className="ca-eyebrow">Career advancement</p>
+          <h1>Learn, prepare and grow — <span>free.</span></h1>
+          <p className="ca-lead">
+            Short videos, practical articles and one-to-one counselling to help you land the right job, and help employers hire better.
+          </p>
+          <div className="ca-banner-actions">
+            <button type="button" className="ca-btn ca-btn-primary" onClick={() => jump("ca-minis")}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              Watch Coretech Minis
+            </button>
+            <button type="button" className="ca-btn ca-btn-ghost" onClick={() => jump("ca-counselling")}>Book a free session</button>
+          </div>
+          <div className="ca-banner-stats">
+            <div><strong>{CORETECH_MINIS.filter((m) => m.videoUrl).length}</strong><span>short videos</span></div>
+            <div><strong>{newsletters.length}</strong><span>career articles</span></div>
+            <div><strong>1:1</strong><span>counselling</span></div>
+          </div>
+        </div>
+      </header>
 
-      <div style={{ display: "flex", justifyContent: "center", gap: "0.75rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            style={{
-              padding: "0.6rem 1.4rem",
-              borderRadius: "999px",
-              border: activeTab === tab.id ? "2px solid #17153B" : "1px solid #E4E3EF",
-              background: activeTab === tab.id ? "#17153B" : "#fff",
-              color: activeTab === tab.id ? "#fff" : "#333",
-              fontWeight: 600,
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-            }}
-          >
-            {tab.label}
+      <nav className="ca-nav" aria-label="Career advancement sections">
+        {sections.map(([id, label]) => (
+          <button key={id} type="button" className={activeNav === id ? "on" : ""} aria-current={activeNav === id ? "true" : undefined} onClick={() => jump(id)}>
+            {label}
           </button>
         ))}
-      </div>
+      </nav>
 
-      {activeTab === "newsletters" && (
-        <div className="nl-wrap">
-          <div className="nl-filters">
-            {audienceFilters.map((f) => (
-              <button
-                key={f.id}
-                className={`nl-filter ${audienceFilter === f.id ? "active" : ""}`}
-                onClick={() => setAudienceFilter(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
-          <p className="nl-count">
-            {filteredNewsletters.length} article{filteredNewsletters.length === 1 ? "" : "s"}
-          </p>
-
-          <div className="nl-grid">
-            {filteredNewsletters.length === 0 ? (
-              <div className="nl-empty">No articles here yet.</div>
-            ) : (
-              filteredNewsletters.map((item) => (
-                <div key={item.title} className="nl-card">
-                  <span className={`nl-badge ${item.audience}`}>{badgeLabel(item.audience)}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </div>
-              ))
-            )}
-          </div>
-
-          <style>{`
-            .nl-wrap { max-width: 700px; margin: 0 auto; }
-            .nl-filters { display: flex; justify-content: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
-            .nl-filter {
-              padding: 8px 16px; border-radius: 999px; border: 1px solid #E3E1F5; background: #fff;
-              color: #5B567D; font-size: 13px; font-weight: 600; cursor: pointer;
-            }
-            .nl-filter.active { background: #17153B; color: #fff; border-color: #17153B; }
-            .nl-count { font-size: 12.5px; color: #8E8AAC; text-align: center; margin-bottom: 1.25rem; }
-            .nl-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-            .nl-card { background: #fff; border: 1px solid #E8E6F7; border-radius: 14px; padding: 1.5rem 1.75rem; transition: border-color 0.15s ease, transform 0.15s ease; }
-            .nl-card:hover { border-color: #C9C4EF; transform: translateY(-2px); }
-            .nl-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; margin-bottom: 0.65rem; }
-            .nl-badge.candidate { background: #E1F5EE; color: #0F6E56; }
-            .nl-badge.recruiter { background: #EAE7FB; color: #2E2A66; }
-            .nl-badge.both { background: #FAEEDA; color: #854F0B; }
-            .nl-card h3 { font-size: 15.5px; font-weight: 700; color: #19143D; margin: 0 0 0.6rem; line-height: 1.35; }
-            .nl-card p { font-size: 13px; color: #6E6B88; margin: 0; line-height: 1.75; }
-            .nl-empty { text-align: center; padding: 2.5rem; color: #8E8AAC; font-size: 13.5px; }
-          `}</style>
+      <section id="ca-minis" className="ca-section ca-section-dark">
+        <div className="ca-section-head ca-reveal">
+          <p className="ca-eyebrow">Coretech Minis</p>
+          <h2>Career tips in under a minute</h2>
+          <p>Interview advice, job alerts and quick lessons from our team. Tap the video in the middle to play it.</p>
         </div>
-      )}
+        <CoretechMinis />
+      </section>
 
-      {activeTab === "counselling" && <CareerCounsellingForm />}
-      {activeTab === "minis" && <CoretechMinis />}
+      <section id="ca-articles" className="ca-section">
+        <div className="ca-section-head ca-reveal">
+          <p className="ca-eyebrow">Articles</p>
+          <h2>Practical reads for job seekers and recruiters</h2>
+        </div>
+
+        <div className="ca-filters ca-reveal" role="tablist" aria-label="Filter articles">
+          {audienceFilters.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={audienceFilter === f.id}
+              className={"ca-filter" + (audienceFilter === f.id ? " on" : "")}
+              onClick={() => { setAudienceFilter(f.id); setOpenArticle(null); }}
+            >
+              {f.label}
+            </button>
+          ))}
+          <span className="ca-filter-count">{filteredNewsletters.length} article{filteredNewsletters.length === 1 ? "" : "s"}</span>
+        </div>
+
+        <div className="ca-articles" key={audienceFilter}>
+          {filteredNewsletters.map((item, i) => {
+            const open = openArticle === item.title;
+            return (
+              <article
+                key={item.title}
+                className={"ca-article ca-reveal" + (i === 0 ? " ca-article-featured" : "") + (open ? " open" : "")}
+                style={{ transitionDelay: `${Math.min(i, 5) * 60}ms` }}
+              >
+                <span className={"ca-badge " + item.audience}>{badgeLabel(item.audience)}</span>
+                <h3>{item.title}</h3>
+                <p className="ca-article-body">{item.desc}</p>
+                <button
+                  type="button"
+                  className="ca-readmore"
+                  aria-expanded={open}
+                  onClick={() => setOpenArticle(open ? null : item.title)}
+                >
+                  {open ? "Show less" : "Read more"}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section id="ca-counselling" className="ca-section">
+        <div className="ca-counsel">
+          <div className="ca-counsel-copy ca-reveal">
+            <p className="ca-eyebrow">Career counselling</p>
+            <h2>Talk to our team, one to one</h2>
+            <p>Not sure what's holding you back? Book a free session and get honest, practical guidance from people who hire every week.</p>
+            <ol className="ca-counsel-steps">
+              <li><span>1</span><div><strong>Tell us what you need</strong><small>Resume, interviews, a career change — anything.</small></div></li>
+              <li><span>2</span><div><strong>We confirm a time</strong><small>We call or email you to fix a time that suits you.</small></div></li>
+              <li><span>3</span><div><strong>Get a clear plan</strong><small>Walk away knowing exactly what to do next.</small></div></li>
+            </ol>
+          </div>
+          <div className="ca-reveal">
+            <CareerCounsellingForm />
+          </div>
+        </div>
+      </section>
+
+      <section className="ca-final ca-reveal">
+        <h2>Ready for your next role?</h2>
+        <p>Create a free profile and get matched to openings from verified companies.</p>
+        {onJoin && <button type="button" className="ca-btn ca-btn-primary" onClick={onJoin}>Create your free profile</button>}
+      </section>
     </div>
   );
 }
@@ -7782,7 +7763,16 @@ useEffect(() => {
           <button className="btn-link" onClick={() => setView("jobs")}>← Back to home</button>
         </div>
       )}
-      {!portalOpen && view === "career" && <CareerAdvancementSection />}
+      {!portalOpen && view === "career" && (
+        <CareerAdvancementSection
+          onJoin={() => {
+            setPortalInitialRole("candidate");
+            setPortalInitialMode("signup");
+            setPortalOpen(true);
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
 
       <div className="container">
         {portalOpen && (
