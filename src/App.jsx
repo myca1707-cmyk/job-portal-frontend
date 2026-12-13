@@ -17,6 +17,7 @@ import MyInterviews from "./MyInterviews";
 import RecruiterInterviews from "./RecruiterInterviews";
 import ResumeSuggestions from "./ResumeSuggestions";
 import { CandidateJobs, CandidateApplications } from "./CandidateJobs";
+import { AssessmentBuilder, AssessmentRanking } from "./RecruiterAssessment";
 import InterviewCall from "./InterviewCall";
 import './responsive.css'
 
@@ -3892,7 +3893,7 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
   );
 }
 
-function KanbanCard({ applicant, onOpen }) {
+function KanbanCard({ applicant, onOpen, test }) {
   return (
     <div
       className="card"
@@ -3900,6 +3901,12 @@ function KanbanCard({ applicant, onOpen }) {
       style={{ padding: "0.6rem 0.75rem", marginBottom: "0.5rem", cursor: "pointer" }}
     >
       <p style={{ fontWeight: 600, fontSize: 13, margin: 0 }}>{applicant.name}</p>
+      {test && test.status !== "in_progress" && (
+        <p style={{ margin: "4px 0 0", fontSize: 11.5, fontWeight: 700, color: test.knocked_out ? "#B42318" : test.passed ? "#1E8E5A" : "#B7791F" }}>
+          {test.knocked_out ? "Screened out" : `${Math.round(test.percent || 0)}% · #${test.rank}`}
+          {test.warnings > 0 ? ` · ${test.warnings}⚠` : ""}
+        </p>
+      )}
     </div>
   );
 }
@@ -3909,6 +3916,21 @@ function JobApplicantsPanel({ job, token, onBack }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openApplicant, setOpenApplicant] = useState(null);
+  const [tab, setTab] = useState("pipeline");
+  const [showBuilder, setShowBuilder] = useState(false);
+  const [tests, setTests] = useState({});
+  const [hasTest, setHasTest] = useState(false);
+  const [testVersion, setTestVersion] = useState(0);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/assessments/job/${job.id}/results`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        setHasTest(!!(data && data.assessment));
+        setTests(Object.fromEntries(((data && data.results) || []).map((r) => [r.application_id, r])));
+      })
+      .catch(() => {});
+  }, [job.id, token, testVersion]);
 
   useEffect(() => {
     setLoading(true);
@@ -3928,11 +3950,34 @@ function JobApplicantsPanel({ job, token, onBack }) {
       <button className="btn-link" onClick={onBack}>← Back to my jobs</button>
       <h2 className="page-title">{job.title} — Applicants</h2>
 
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center", margin: "0.75rem 0 0.25rem" }}>
+        <button className={tab === "pipeline" ? "btn-primary" : ""} onClick={() => setTab("pipeline")}>Pipeline</button>
+        <button className={tab === "ranking" ? "btn-primary" : ""} onClick={() => setTab("ranking")}>Assessment ranking</button>
+        <button style={{ marginLeft: "auto" }} onClick={() => setShowBuilder(true)}>
+          {hasTest ? "Edit Natasha assessment" : "+ Add Natasha assessment"}
+        </button>
+      </div>
+
+      {tab === "ranking" && !loading && (
+        <div style={{ marginTop: "1rem" }}>
+          <AssessmentRanking
+            key={testVersion}
+            job={job}
+            token={token}
+            apiBase={API_BASE}
+            applicants={applicants}
+            onStatusChanged={handleStatusChanged}
+            onOpenApplicant={setOpenApplicant}
+            onEdit={() => setShowBuilder(true)}
+          />
+        </div>
+      )}
+
       {loading && <p className="empty-state">Loading applicants...</p>}
       {error && <p className="msg-error">{error}</p>}
-      {!loading && applicants.length === 0 && <p className="empty-state">No applicants yet.</p>}
+      {tab === "pipeline" && !loading && applicants.length === 0 && <p className="empty-state">No applicants yet.</p>}
 
-      {!loading && applicants.length > 0 && (
+      {tab === "pipeline" && !loading && applicants.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: "12px", marginTop: "1rem" }}>
           {PIPELINE_STAGES.map((stage) => {
             const inStage = applicants.filter((a) => {
@@ -3945,7 +3990,7 @@ function JobApplicantsPanel({ job, token, onBack }) {
                   {stageLabel(stage)} <span>{inStage.length}</span>
                 </p>
                 {inStage.map((a) => (
-                  <KanbanCard key={a.application_id} applicant={a} onOpen={setOpenApplicant} />
+                  <KanbanCard key={a.application_id} applicant={a} onOpen={setOpenApplicant} test={tests[a.application_id]} />
                 ))}
               </div>
             );
@@ -3960,6 +4005,16 @@ function JobApplicantsPanel({ job, token, onBack }) {
           token={token}
           onClose={() => setOpenApplicant(null)}
           onStatusChanged={handleStatusChanged}
+        />
+      )}
+
+      {showBuilder && (
+        <AssessmentBuilder
+          job={job}
+          token={token}
+          apiBase={API_BASE}
+          onClose={() => setShowBuilder(false)}
+          onSaved={() => setTestVersion((v) => v + 1)}
         />
       )}
     </div>

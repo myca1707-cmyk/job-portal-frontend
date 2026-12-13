@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Proctor, PROCTOR_MESSAGES } from "./proctor";
 import "./InterviewCall.css";
 
 const BAR_HEIGHTS = [10, 14, 18, 22, 26];
@@ -38,6 +39,14 @@ function Ctl({ label, icon, onClick, off, on }) {
     </div>
   );
 }
+
+const INTEGRITY_LABELS = {
+  looking_away: "looked away from the screen",
+  no_face: "face not visible",
+  multiple_faces: "another person in view",
+  tab_switch: "switched tab or window",
+  camera_off: "camera turned off",
+};
 
 function fmt(total) {
   const m = Math.floor(total / 60);
@@ -82,6 +91,8 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
   const [notes, setNotes] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
   const [saving, setSaving] = useState(false);
+  const [alerts, setAlerts] = useState([]);       // candidate: Natasha's on-screen warnings
+  const [integrity, setIntegrity] = useState([]); // recruiter: live log of the candidate's warnings
 
   const phaseRef = useRef("precheck");
   const wsRef = useRef(null);
@@ -115,6 +126,32 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
   useEffect(() => {
     attach();
   });
+
+  // ---------- proctoring (candidate side, live call only) ----------
+
+  useEffect(() => {
+    if (isRecruiter || phase !== "live" || !localVideoRef.current) return undefined;
+    const ivId = interviewId || (info && info.id);
+    const p = new Proctor({
+      video: localVideoRef.current,
+      onEvent: (type) => {
+        const id = `${Date.now()}-${type}`;
+        setAlerts((a) => [...a.slice(-2), { id, type }]);
+        setTimeout(() => setAlerts((a) => a.filter((x) => x.id !== id)), 7000);
+        send({ type: "proctor", event: type });
+        if (ivId) {
+          fetch(`${apiBase}/interviews/${ivId}/proctor-event`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ type }),
+          }).catch(() => {});
+        }
+      },
+    });
+    p.start();
+    return () => p.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, isRecruiter]);
 
   // ---------- who and what this interview is ----------
 
@@ -353,6 +390,11 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
         break;
       case "ice":
         addIce(msg.candidate);
+        break;
+      case "proctor":
+        if (isRecruiter && msg.event) {
+          setIntegrity((list) => [{ type: msg.event, at: new Date() }, ...list].slice(0, 30));
+        }
         break;
       case "ended":
         closePc();
@@ -604,6 +646,12 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
               <p className="ic-note">Note from the recruiter: {info.instructions}</p>
             )}
             <p className="ic-note">This call isn't recorded. It's encrypted between you and the other person.</p>
+            {!isRecruiter && (
+              <p className="ic-note ic-proctor-note">
+                This interview is proctored. Please sit alone, keep facing the camera and stay on this page.
+                Natasha will remind you if you turn away, and the recruiter sees these reminders.
+              </p>
+            )}
             <div className="ic-actions">
               {phase === "precheck" && <button type="button" className="ic-primary" onClick={join}>Join interview</button>}
               {phase === "lobby" && isRecruiter && peerPresent && (
@@ -628,6 +676,19 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
               <div className="ic-self">
                 <video ref={localVideoRef} className="ic-video ic-mirror" autoPlay playsInline muted />
               </div>
+              {!isRecruiter && alerts.length > 0 && (
+                <div className="ic-alerts" role="status" aria-live="assertive">
+                  {alerts.map((a) => (
+                    <div key={a.id} className="ic-alert">
+                      <span className="ic-alert-who">Natasha</span>
+                      {PROCTOR_MESSAGES[a.type] || "Please stay focused on the interview."}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {isRecruiter && integrity.length > 0 && Date.now() - integrity[0].at.getTime() < 6000 && (
+                <div className="ic-alerts"><div className="ic-alert is-rec">Candidate: {INTEGRITY_LABELS[integrity[0].type] || integrity[0].type}</div></div>
+              )}
             </div>
 
             <div className="ic-controls">
@@ -673,6 +734,22 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                 />
+              </div>
+
+              <div className="ic-integrity">
+                <span className="ic-h">Integrity</span>
+                {integrity.length === 0 ? (
+                  <p className="ic-muted" style={{ fontSize: 13 }}>No warnings so far.</p>
+                ) : (
+                  <ul>
+                    {integrity.map((e, i) => (
+                      <li key={i}>
+                        <b>{e.at.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</b>{" "}
+                        {INTEGRITY_LABELS[e.type] || e.type}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <fieldset>
@@ -728,4 +805,4 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
       )}
     </div>
   );
-}
+}

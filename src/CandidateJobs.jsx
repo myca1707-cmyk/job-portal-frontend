@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import "./CandidateJobs.css";
+import NatashaAssessment from "./NatashaAssessment";
 
 // Candidate dashboard: "Jobs" and "Applications" screens in the home-page theme
 // (navy hero, violet accents, eyebrow labels, stat tiles).
@@ -94,7 +95,7 @@ function useApply(token, apiBase, onApplied) {
         throw new Error(detail);
       }
       setState((s) => ({ ...s, [jobId]: { status: "applied", message: "Application sent" } }));
-      onApplied(jobId);
+      onApplied(jobId, true);
     } catch (err) {
       setState((s) => ({ ...s, [jobId]: { status: "error", message: err.message } }));
     }
@@ -220,8 +221,22 @@ export function CandidateJobs({ token, apiBase }) {
   const [domain, setDomain] = useState("All");
   const [sort, setSort] = useState("new");
   const [openId, setOpenId] = useState(null);
+  const [assessJob, setAssessJob] = useState(null);
 
-  const [applyState, apply] = useApply(token, apiBase, (id) => setAppliedIds((s) => new Set(s).add(id)));
+  const [applyState, apply] = useApply(token, apiBase, (id, fresh) => {
+    setAppliedIds((s) => new Set(s).add(id));
+    if (!fresh) return;
+    // If the recruiter set an assessment, Natasha runs it straight away
+    fetch(`${apiBase}/assessments/job/${id}/for-me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.has_assessment && !d.attempt) {
+          setOpenId(null);
+          setAssessJob(id);
+        }
+      })
+      .catch(() => {});
+  });
 
   useEffect(() => {
     const auth = { headers: { Authorization: `Bearer ${token}` } };
@@ -369,6 +384,10 @@ export function CandidateJobs({ token, apiBase }) {
         </div>
       </section>
 
+      {assessJob && (
+        <NatashaAssessment jobId={assessJob} token={token} apiBase={apiBase} onClose={() => setAssessJob(null)} />
+      )}
+
       {openJob && (
         <JobDrawer
           job={openJob}
@@ -431,6 +450,8 @@ const NEXT_STEP = {
 };
 
 export function CandidateApplications({ token, apiBase, onBrowse, onInterviews }) {
+  const [assessJob, setAssessJob] = useState(null);
+  const [reload, setReload] = useState(0);
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -447,8 +468,9 @@ export function CandidateApplications({ token, apiBase, onBrowse, onInterviews }
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [token, apiBase]);
+  }, [token, apiBase, reload]);
 
+  const pendingTests = apps.filter((a) => a.assessment_status === "pending" || a.assessment_status === "in_progress");
   const count = (t) => apps.filter((a) => inTab(a, t)).length;
   const needle = q.trim().toLowerCase();
   const shown = apps.filter((a) => inTab(a, tab) && (!needle || `${a.job_title} ${a.company_name} ${a.location}`.toLowerCase().includes(needle)));
@@ -466,6 +488,16 @@ export function CandidateApplications({ token, apiBase, onBrowse, onInterviews }
           { value: loading ? "–" : count("offer"), label: "Offers" },
         ]}
       />
+
+      {pendingTests.length > 0 && (
+        <div className="cj-callout">
+          <div>
+            <strong>Natasha has {pendingTests.length} assessment{pendingTests.length > 1 ? "s" : ""} waiting for you</strong>
+            <span>Recruiters review candidates who finish the assessment first.</span>
+          </div>
+          <button type="button" className="cj-btn cj-btn-primary" onClick={() => setAssessJob(pendingTests[0].job_id)}>Start now</button>
+        </div>
+      )}
 
       <section className="cj-section">
         <div className="cj-toolbar">
@@ -518,12 +550,27 @@ export function CandidateApplications({ token, apiBase, onBrowse, onInterviews }
                   {s === "interview" && onInterviews && (
                     <button type="button" className="cj-link" onClick={onInterviews}>View interview →</button>
                   )}
+                  {(a.assessment_status === "pending" || a.assessment_status === "in_progress") && (
+                    <button type="button" className="cj-btn cj-btn-primary cj-btn-sm" onClick={() => setAssessJob(a.job_id)}>
+                      {a.assessment_status === "in_progress" ? "Continue assessment" : `Take assessment${a.assessment_minutes ? ` (${a.assessment_minutes} min)` : ""}`}
+                    </button>
+                  )}
+                  {a.assessment_status === "completed" && <span className="cj-done">Assessment done ✓</span>}
                 </div>
               </article>
             );
           })}
         </div>
       </section>
+
+      {assessJob && (
+        <NatashaAssessment
+          jobId={assessJob}
+          token={token}
+          apiBase={apiBase}
+          onClose={(finished) => { setAssessJob(null); if (finished) setReload((n) => n + 1); }}
+        />
+      )}
     </div>
   );
 }

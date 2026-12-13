@@ -1,0 +1,96 @@
+/* Natasha assessment chat (Premium corporate theme) */
+.na-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: radial-gradient(700px 360px at 85% 0%, rgba(124, 99, 255, 0.35), transparent 60%), linear-gradient(135deg, #17133F, #241D5C);
+  display: flex; justify-content: center; align-items: stretch;
+  font-family: "Inter", system-ui, sans-serif; color: #1C1456;
+}
+.na-overlay * { box-sizing: border-box; }
+.na-shell {
+  position: relative; width: min(760px, 100%); margin: 24px 16px; background: #F7F6FD;
+  border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(5, 2, 30, 0.5);
+}
+.na-head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+  background: #fff; border-bottom: 1px solid #DFDCF5;
+}
+.na-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.na-head-text strong { font-size: 16px; }
+.na-head-text span { font-size: 13px; color: #5F5A85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.na-avatar { flex: none; display: block; }
+.na-timer {
+  font-variant-numeric: tabular-nums; font-weight: 800; font-size: 18px; padding: 6px 12px;
+  border-radius: 10px; background: #F1EFFD; color: #3F31B5;
+}
+.na-timer.is-low { background: #FDECEA; color: #B42318; animation: na-pulse 1s infinite; }
+.na-x { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #DFDCF5; background: #fff; cursor: pointer; font-size: 15px; color: #5F5A85; }
+
+.na-cam {
+  position: absolute; top: 74px; right: 16px; z-index: 3; width: 168px; border-radius: 14px; overflow: hidden;
+  background: #0E0B2A; border: 3px solid #2E9E6B; box-shadow: 0 10px 24px rgba(10, 6, 40, 0.3);
+}
+.na-cam video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); }
+.na-cam.is-no_face, .na-cam.is-looking_away, .na-cam.is-multiple_faces { border-color: #E8A200; }
+.na-cam.is-loading, .na-cam.is-unavailable { border-color: #8A86A8; }
+.na-cam-status {
+  display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; color: #fff; background: #0E0B2A;
+}
+.na-cam-status i { width: 8px; height: 8px; border-radius: 50%; background: #2E9E6B; flex: none; }
+.na-cam.is-no_face i, .na-cam.is-looking_away i, .na-cam.is-multiple_faces i { background: #E8A200; }
+.na-cam.is-loading i, .na-cam.is-unavailable i { background: #8A86A8; }
+.na-cam-warn { position: absolute; top: 6px; left: 6px; background: #B42318; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+
+.na-chat { flex: 1; overflow-y: auto; padding: 20px 18px 28px; display: flex; flex-direction: column; gap: 10px; }
+.na-cam ~ .na-chat { padding-right: 200px; }
+.na-row { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+.na-row.is-me { justify-content: flex-end; }
+.na-bubble {
+  max-width: 560px; padding: 11px 14px; border-radius: 16px 16px 16px 4px; background: #fff;
+  border: 1px solid #E6E3F6; font-size: 14.5px; line-height: 1.55; color: #1C1456;
+  animation: na-in 0.18s ease;
+}
+.na-bubble.is-me { background: #5B4BDB; border-color: #5B4BDB; color: #fff; border-radius: 16px 16px 4px 16px; }
+.na-bubble.is-warn { background: #FFF6E0; border-color: #F3D48A; color: #6B4E00; font-weight: 600; }
+.na-bubble.is-warn-small { background: transparent; border: 0; padding: 0 4px; color: #B7791F; font-size: 12.5px; font-weight: 700; }
+.na-label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #5B4BDB; margin-bottom: 3px; }
+.na-soft { color: #5F5A85; font-size: 13.5px; }
+.na-rules { margin: 8px 0; padding-left: 18px; }
+.na-rules li { margin: 3px 0; }
+.na-sys { text-align: center; color: #8A86A8; }
+
+.na-q { display: flex; flex-direction: column; gap: 10px; }
+.na-options { display: flex; flex-direction: column; gap: 8px; margin-left: 36px; }
+.na-options.is-yesno { flex-direction: row; }
+.na-options button {
+  display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid #DFDCF5; background: #fff; font: inherit; font-size: 14.5px; color: #1C1456; cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.12s;
+}
+.na-options.is-yesno button { flex: 1; justify-content: center; font-weight: 700; }
+.na-options button:hover:not(:disabled) { border-color: #5B4BDB; background: #F7F5FF; transform: translateY(-1px); }
+.na-options button:disabled { opacity: 0.6; cursor: wait; }
+.na-options b { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: #F1EFFD; color: #3F31B5; font-size: 13px; }
+.na-progress { margin-left: 36px; height: 4px; background: #E6E3F6; border-radius: 4px; overflow: hidden; }
+.na-progress i { display: block; height: 100%; background: #5B4BDB; transition: width 0.3s; }
+
+.na-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: 36px; }
+.na-btn {
+  height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #DFDCF5; background: #fff;
+  font: inherit; font-size: 14.5px; font-weight: 700; color: #1C1456; cursor: pointer;
+}
+.na-primary { background: #5B4BDB; border-color: #5B4BDB; color: #fff; }
+.na-primary:hover:not(:disabled) { background: #3F31B5; }
+.na-btn:disabled { opacity: 0.7; cursor: wait; }
+.na-error { color: #B42318; font-size: 13.5px; margin: 0 0 0 36px; }
+
+@keyframes na-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes na-pulse { 50% { opacity: 0.6; } }
+
+@media (max-width: 640px) {
+  .na-shell { margin: 0; border-radius: 0; }
+  .na-cam { top: auto; bottom: 14px; right: 12px; width: 112px; }
+  .na-cam-status { font-size: 9.5px; padding: 3px 5px; }
+  .na-cam ~ .na-chat { padding-right: 18px; padding-bottom: 130px; }
+  .na-options, .na-actions, .na-progress, .na-error { margin-left: 0; }
+}

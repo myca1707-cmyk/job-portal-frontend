@@ -24,6 +24,13 @@ const STATUS_LABELS = {
 };
 
 const RESULT_LABELS = { selected: "Selected", rejected: "Rejected", on_hold: "On hold" };
+const PROCTOR_LABELS = {
+  looking_away: "Looked away from the screen",
+  no_face: "Face not visible",
+  multiple_faces: "Another person in view",
+  tab_switch: "Switched tab or window",
+  camera_off: "Camera turned off",
+};
 
 async function apiCall(apiBase, token, path, method, body) {
   const res = await fetch(`${apiBase}${path}`, {
@@ -112,6 +119,18 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
       )}
       {iv.recruiter_notes && (
         <p className="card-meta" style={{ marginTop: "0.35rem" }}>Your notes: {iv.recruiter_notes}</p>
+      )}
+      {iv.proctor_warnings > 0 && (
+        <details style={{ marginTop: "0.35rem" }}>
+          <summary style={{ cursor: "pointer", color: "#B7791F", fontWeight: 600, fontSize: 13.5 }}>
+            {iv.proctor_warnings} proctoring warning{iv.proctor_warnings > 1 ? "s" : ""} during the call
+          </summary>
+          <ul style={{ margin: "0.35rem 0 0", paddingLeft: 18, fontSize: 13 }}>
+            {(iv.proctor_log || []).map((e, i) => (
+              <li key={i}>{formatIST(e.at)} · {PROCTOR_LABELS[e.type] || e.type}</li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {isUpcoming && (
