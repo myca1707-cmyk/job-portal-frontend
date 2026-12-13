@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import InterviewCalendar from "./InterviewCalendar";
+import { formatIST, istToIso, istParts, todayIstKey, ModeBadge, VenueLine, modeOf, downloadIcs, MODE_LABELS } from "./InterviewUtils";
 
 const UPCOMING = ["scheduled", "confirmed", "reschedule_requested"];
 
 function canJoin(iv) {
+  if (modeOf(iv) !== "virtual") return false;
   if (iv.status !== "scheduled" && iv.status !== "confirmed") return false;
   const start = new Date(iv.scheduled_at).getTime();
   const end = start + iv.duration_min * 60000;
   const now = Date.now();
   return now >= start - 10 * 60000 && now <= end + 30 * 60000;
 }
-
 
 const STATUS_LABELS = {
   scheduled: "Invite sent, waiting for the candidate",
@@ -24,18 +25,17 @@ const STATUS_LABELS = {
 
 const RESULT_LABELS = { selected: "Selected", rejected: "Rejected", on_hold: "On hold" };
 
-function formatIST(iso) {
-  if (!iso) return "";
-  return new Date(iso).toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }) + " IST";
+async function apiCall(apiBase, token, path, method, body) {
+  const res = await fetch(`${apiBase}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(Array.isArray(data.detail) ? "Check the details and try again" : data.detail || "Something went wrong");
+  }
+  return data;
 }
 
 function InterviewRow({ iv, token, apiBase, onChanged }) {
@@ -51,15 +51,7 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch(`${apiBase}/interviews/${iv.id}/${path}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(Array.isArray(data.detail) ? "Check the details and try again" : data.detail || "Something went wrong");
-      }
+      await apiCall(apiBase, token, `/interviews/${iv.id}/${path}`, "PATCH", body);
       setPanel("");
       onChanged();
     } catch (err) {
@@ -70,44 +62,47 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
   }
 
   function sendReschedule() {
-    if (!date || !time) {
-      setError("Choose a date and time");
+    const when = date && time ? istToIso(date, time) : null;
+    if (!when) {
+      setError("Choose a valid date and time");
       return;
     }
-    const when = new Date(`${date}T${time}:00+05:30`);
-    if (isNaN(when.getTime())) {
-      setError("That date or time isn't valid");
-      return;
-    }
-    call("reschedule", { scheduled_at: when.toISOString() });
+    call("reschedule", { scheduled_at: when });
   }
 
   function cancel() {
-    if (window.confirm("Cancel this interview?")) call("cancel");
+    if (window.confirm("Cancel this interview? The candidate will be told by email.")) call("cancel");
   }
 
   const isUpcoming = UPCOMING.includes(iv.status);
   const canCall = iv.status === "scheduled" || iv.status === "confirmed";
   const startMs = iv.scheduled_at ? new Date(iv.scheduled_at).getTime() : 0;
   const canMarkNoShow = canCall && Date.now() > startMs + 15 * 60 * 1000;
+  const joinUrl = `${window.location.origin}/interview/${iv.room_token}?role=recruiter&id=${iv.id}`;
 
   return (
     <div className="card" style={{ marginBottom: "0.75rem" }}>
-      <p style={{ fontWeight: 600, margin: 0 }}>{iv.candidate_name || `Candidate #${iv.candidate_id}`}</p>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+        <p style={{ fontWeight: 600, margin: 0 }}>{iv.candidate_name || `Candidate #${iv.candidate_id}`}</p>
+        <ModeBadge iv={iv} />
+      </div>
       <p className="card-meta" style={{ margin: "0.2rem 0 0" }}>{iv.job_title || "Job"}</p>
       <p style={{ margin: "0.5rem 0 0" }}>{formatIST(iv.scheduled_at)} · {iv.duration_min} min</p>
+      <VenueLine iv={iv} />
       <p className="hint" style={{ marginTop: "0.35rem" }}>{STATUS_LABELS[iv.status] || iv.status}</p>
-      {canJoin(iv) && (
-        <a
-          className="btn-primary"
-          style={{ display: "inline-block", marginTop: "0.5rem", padding: "0.4rem 0.9rem", textDecoration: "none" }}
-          href={`/interview/${iv.room_token}?role=recruiter&id=${iv.id}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Join call
-        </a>
-      )}
+
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+        {canJoin(iv) && (
+          <a className="btn-primary" style={{ padding: "0.4rem 0.9rem", textDecoration: "none" }} href={joinUrl} target="_blank" rel="noreferrer">
+            Join call
+          </a>
+        )}
+        {isUpcoming && (
+          <button onClick={() => downloadIcs(iv, { title: `Interview: ${iv.candidate_name || "Candidate"} · ${iv.job_title || ""}`, joinUrl: modeOf(iv) === "virtual" ? joinUrl : "" })}>
+            Add to my calendar
+          </button>
+        )}
+      </div>
 
       {iv.status === "reschedule_requested" && iv.proposed_at && (
         <p style={{ marginTop: "0.35rem" }}>Candidate asked for: {formatIST(iv.proposed_at)}</p>
@@ -126,13 +121,9 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
               Accept new time
             </button>
           )}
-          <button disabled={busy} onClick={() => setPanel(panel === "reschedule" ? "" : "reschedule")}>
-            Choose another time
-          </button>
+          <button disabled={busy} onClick={() => setPanel(panel === "reschedule" ? "" : "reschedule")}>Choose another time</button>
           {canCall && (
-            <button disabled={busy} onClick={() => setPanel(panel === "complete" ? "" : "complete")}>
-              Mark complete
-            </button>
+            <button disabled={busy} onClick={() => setPanel(panel === "complete" ? "" : "complete")}>Mark complete</button>
           )}
           {canMarkNoShow && (
             <button disabled={busy} onClick={() => call("no-show")}>Candidate didn't join</button>
@@ -147,9 +138,7 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <label className="hint">New time (IST)</label>
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-          <button className="btn-primary" disabled={busy} onClick={sendReschedule}>
-            {busy ? "Saving..." : "Send new time"}
-          </button>
+          <button className="btn-primary" disabled={busy} onClick={sendReschedule}>{busy ? "Saving..." : "Send new time"}</button>
         </div>
       )}
 
@@ -174,19 +163,182 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
   );
 }
 
+function SlotCard({ slot, token, apiBase, onChanged }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const mins = Math.round((new Date(slot.end_at) - new Date(slot.start_at)) / 60000);
+
+  async function remove() {
+    if (!window.confirm("Remove this blocked slot?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiCall(apiBase, token, `/interviews/slots/${slot.id}`, "DELETE");
+      onChanged();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card">
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+        <p style={{ fontWeight: 600, margin: 0 }}>Open interview slot</p>
+        <ModeBadge iv={slot} />
+      </div>
+      <p style={{ margin: "0.5rem 0 0" }}>{formatIST(slot.start_at)} · {mins} min</p>
+      <VenueLine iv={slot} />
+      {slot.note && <p className="card-meta" style={{ marginTop: "0.35rem" }}>{slot.note}</p>}
+      <p className="hint" style={{ marginTop: "0.5rem" }}>
+        To fill this slot, open an applicant from My Dashboard, choose Schedule interview and pick this slot.
+      </p>
+      <button disabled={busy} onClick={remove} style={{ color: "#B3261E", marginTop: "0.5rem" }}>
+        {busy ? "Removing..." : "Remove slot"}
+      </button>
+      {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
+    </div>
+  );
+}
+
+function BlockTimeForm({ token, apiBase, preset, onDone, onClose }) {
+  const [date, setDate] = useState(preset?.date || todayIstKey());
+  const [start, setStart] = useState(preset?.time || "10:00");
+  const [end, setEnd] = useState(() => {
+    const [h, m] = (preset?.time || "10:00").split(":").map(Number);
+    return `${String(Math.min(23, h + 2)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  });
+  const [mode, setMode] = useState("virtual");
+  const [venue, setVenue] = useState("");
+  const [split, setSplit] = useState(30);
+  const [repeatDays, setRepeatDays] = useState(1);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (preset?.date) setDate(preset.date);
+    if (preset?.time) {
+      setStart(preset.time);
+      const [h, m] = preset.time.split(":").map(Number);
+      setEnd(`${String(Math.min(23, h + 2)).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+    }
+  }, [preset]);
+
+  async function save() {
+    setError("");
+    const startIso = istToIso(date, start);
+    const endIso = istToIso(date, end);
+    if (!startIso || !endIso || new Date(endIso) <= new Date(startIso)) {
+      setError("End time must be after the start time");
+      return;
+    }
+    if (new Date(startIso) < new Date()) {
+      setError("Choose a time in the future");
+      return;
+    }
+    if (mode === "in_person" && !venue.trim()) {
+      setError("Add the venue address for in-person interviews");
+      return;
+    }
+    setBusy(true);
+    try {
+      const data = await apiCall(apiBase, token, "/interviews/slots", "POST", {
+        start_at: startIso,
+        end_at: endIso,
+        mode,
+        venue: mode === "in_person" ? venue.trim() : null,
+        slot_minutes: Number(split) || null,
+        repeat_days: Number(repeatDays) || 1,
+        note: note.trim() || null,
+      });
+      const created = Array.isArray(data) ? data.length : 1;
+      onDone(`${created} slot${created === 1 ? "" : "s"} blocked`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card" style={{ marginBottom: "1rem" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+        <h3 style={{ margin: 0 }}>Block interview slots</h3>
+        <button className="btn-link" onClick={onClose}>Close ✕</button>
+      </div>
+      <div style={{ marginBottom: 10 }}>
+        <div className="ivc-segment" role="group" aria-label="Interview type">
+          {Object.entries(MODE_LABELS).map(([k, label]) => (
+            <button key={k} className={mode === k ? "is-active" : ""} onClick={() => setMode(k)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="ivc-form">
+        <label>Date (IST)<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label>From<input type="time" value={start} onChange={(e) => setStart(e.target.value)} /></label>
+        <label>To<input type="time" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
+        <label>Split into
+          <select value={split} onChange={(e) => setSplit(e.target.value)}>
+            <option value={0}>One block</option>
+            <option value={15}>15-min slots</option>
+            <option value={30}>30-min slots</option>
+            <option value={45}>45-min slots</option>
+            <option value={60}>60-min slots</option>
+          </select>
+        </label>
+        <label>Repeat
+          <select value={repeatDays} onChange={(e) => setRepeatDays(e.target.value)}>
+            <option value={1}>Just this day</option>
+            <option value={5}>Next 5 working days (skips Sat/Sun)</option>
+            <option value={10}>Next 10 working days</option>
+          </select>
+        </label>
+        {mode === "in_person" && (
+          <label style={{ gridColumn: "1 / -1" }}>Venue address
+            <input type="text" value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Office address, floor, who to ask for at reception" />
+          </label>
+        )}
+        <label style={{ gridColumn: "1 / -1" }}>Note (optional)
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Machinist walk-in drive" />
+        </label>
+      </div>
+      <button className="btn-primary" style={{ marginTop: 12 }} disabled={busy} onClick={save}>
+        {busy ? "Blocking..." : "Block slots"}
+      </button>
+      {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
+    </div>
+  );
+}
+
 export default function RecruiterInterviews({ token, apiBase }) {
   const [items, setItems] = useState([]);
+  const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState("list");
+  const [mode, setMode] = useState("calendar");
   const [error, setError] = useState("");
+  const [blockPreset, setBlockPreset] = useState(null);
+  const [showBlock, setShowBlock] = useState(false);
+  const [flash, setFlash] = useState("");
 
   function load() {
     setError("");
-    fetch(`${apiBase}/interviews/recruiter/mine`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(async (res) => {
+    const headers = { Authorization: `Bearer ${token}` };
+    Promise.all([
+      fetch(`${apiBase}/interviews/recruiter/mine`, { headers }).then(async (res) => {
         const data = await res.json().catch(() => []);
         if (!res.ok) throw new Error(data.detail || "Couldn't load your interviews");
-        setItems(Array.isArray(data) ? data : []);
+        return Array.isArray(data) ? data : [];
+      }),
+      // Slots are optional: if the endpoint isn't deployed yet, the calendar still works
+      fetch(`${apiBase}/interviews/slots/mine`, { headers })
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+    ])
+      .then(([ivs, sl]) => {
+        setItems(ivs);
+        setSlots(Array.isArray(sl) ? sl : []);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -201,52 +353,70 @@ export default function RecruiterInterviews({ token, apiBase }) {
   const upcoming = items
     .filter((i) => i.status === "scheduled" || i.status === "confirmed")
     .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
-  const past = items.filter((i) => !UPCOMING.includes(i.status));
+  const past = items
+    .filter((i) => !UPCOMING.includes(i.status))
+    .sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
+  const openSlots = slots.filter((s) => s.status !== "booked" && new Date(s.start_at) > new Date());
+  const todayKey = todayIstKey();
+  const todayCount = upcoming.filter((i) => istParts(i.scheduled_at).key === todayKey).length;
+
+  const row = (iv) => <InterviewRow key={iv.id} iv={iv} token={token} apiBase={apiBase} onChanged={load} />;
 
   return (
     <div>
       <h2 className="page-title shell-dup-title">Interviews</h2>
-      <div style={{ display: "flex", gap: "0.5rem", margin: "0.5rem 0 1rem" }}>
-        <button className={mode === "list" ? "btn-primary" : ""} onClick={() => setMode("list")}>List</button>
-        <button className={mode === "calendar" ? "btn-primary" : ""} onClick={() => setMode("calendar")}>Calendar</button>
+
+      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", margin: "0.5rem 0 1rem" }}>
+        <div className="card" style={{ padding: "0.6rem 0.9rem" }}><strong>{todayCount}</strong> <span className="hint">today</span></div>
+        <div className="card" style={{ padding: "0.6rem 0.9rem" }}><strong>{upcoming.length}</strong> <span className="hint">upcoming</span></div>
+        <div className="card" style={{ padding: "0.6rem 0.9rem" }}><strong>{attention.length}</strong> <span className="hint">need your answer</span></div>
+        <div className="card" style={{ padding: "0.6rem 0.9rem" }}><strong>{openSlots.length}</strong> <span className="hint">open slots</span></div>
       </div>
-      {mode === "calendar" && !loading && (
-        <InterviewCalendar items={items} renderCard={(iv) => (<InterviewRow key={iv.id} iv={iv} token={token} apiBase={apiBase} onChanged={load} />)} />
+
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0 0 1rem" }}>
+        <button className={mode === "calendar" ? "btn-primary" : ""} onClick={() => setMode("calendar")}>Calendar</button>
+        <button className={mode === "list" ? "btn-primary" : ""} onClick={() => setMode("list")}>List</button>
+        <button style={{ marginLeft: "auto" }} onClick={() => { setBlockPreset(null); setShowBlock((s) => !s); }}>
+          + Block interview slots
+        </button>
+      </div>
+
+      {flash && <p className="hint" style={{ marginBottom: "0.75rem" }}>{flash}</p>}
+
+      {showBlock && (
+        <BlockTimeForm
+          token={token}
+          apiBase={apiBase}
+          preset={blockPreset}
+          onClose={() => setShowBlock(false)}
+          onDone={(msg) => { setShowBlock(false); setFlash(msg); load(); }}
+        />
       )}
 
       {loading && <p className="hint">Loading your interviews...</p>}
       {error && <p className="msg-error">{error}</p>}
 
-      {!loading && !error && items.length === 0 && (
+      {mode === "calendar" && !loading && (
+        <>
+          <p className="hint" style={{ marginBottom: "0.5rem" }}>Click an empty time on the calendar to block slots there.</p>
+          <InterviewCalendar
+            items={items}
+            slots={slots}
+            titleOf={(iv) => iv.candidate_name || "Interview"}
+            renderCard={row}
+            renderSlot={(s) => <SlotCard slot={s} token={token} apiBase={apiBase} onChanged={load} />}
+            onEmptyClick={(date, time) => { setBlockPreset({ date, time }); setShowBlock(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+          />
+        </>
+      )}
+
+      {mode === "list" && !loading && !error && items.length === 0 && (
         <p className="hint">No interviews yet. Open an applicant from My Dashboard and choose Schedule interview.</p>
       )}
 
-      {mode === "list" && attention.length > 0 && (
-        <>
-          <h3 style={{ marginTop: "1rem" }}>Needs your answer</h3>
-          {attention.map((iv) => (
-            <InterviewRow key={iv.id} iv={iv} token={token} apiBase={apiBase} onChanged={load} />
-          ))}
-        </>
-      )}
-
-      {mode === "list" && upcoming.length > 0 && (
-        <>
-          <h3 style={{ marginTop: "1rem" }}>Upcoming</h3>
-          {upcoming.map((iv) => (
-            <InterviewRow key={iv.id} iv={iv} token={token} apiBase={apiBase} onChanged={load} />
-          ))}
-        </>
-      )}
-
-      {mode === "list" && past.length > 0 && (
-        <>
-          <h3 style={{ marginTop: "1.5rem" }}>Past</h3>
-          {past.map((iv) => (
-            <InterviewRow key={iv.id} iv={iv} token={token} apiBase={apiBase} onChanged={load} />
-          ))}
-        </>
-      )}
+      {mode === "list" && attention.length > 0 && (<><h3 style={{ marginTop: "1rem" }}>Needs your answer</h3>{attention.map(row)}</>)}
+      {mode === "list" && upcoming.length > 0 && (<><h3 style={{ marginTop: "1rem" }}>Upcoming</h3>{upcoming.map(row)}</>)}
+      {mode === "list" && past.length > 0 && (<><h3 style={{ marginTop: "1.5rem" }}>Past and completed</h3>{past.map(row)}</>)}
     </div>
   );
 }

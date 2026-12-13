@@ -3725,8 +3725,33 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
   const [ivTime, setIvTime] = useState("11:00");
   const [ivDuration, setIvDuration] = useState(30);
   const [ivNote, setIvNote] = useState("");
+  const [ivMode, setIvMode] = useState("virtual");
+  const [ivVenue, setIvVenue] = useState("");
+  const [ivSlotId, setIvSlotId] = useState("");
+  const [openSlots, setOpenSlots] = useState([]);
   const [scheduling, setScheduling] = useState(false);
   const [ivMessage, setIvMessage] = useState("");
+
+  useEffect(() => {
+    if (!showSchedule) return;
+    fetch(`${API_BASE}/interviews/slots/mine?open_only=true`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setOpenSlots(Array.isArray(data) ? data.filter((s) => s.status !== "booked" && new Date(s.start_at) > new Date()) : []))
+      .catch(() => setOpenSlots([]));
+  }, [showSchedule, token]);
+
+  function pickSlot(id) {
+    setIvSlotId(id);
+    const slot = openSlots.find((s) => String(s.id) === String(id));
+    if (!slot) return;
+    const shifted = new Date(new Date(slot.start_at).getTime() + 330 * 60000);
+    setIvDate(shifted.toISOString().slice(0, 10));
+    setIvTime(shifted.toISOString().slice(11, 16));
+    const mins = Math.round((new Date(slot.end_at) - new Date(slot.start_at)) / 60000);
+    if ([15, 30, 45, 60].includes(mins)) setIvDuration(mins);
+    setIvMode(slot.mode === "in_person" ? "in_person" : "virtual");
+    setIvVenue(slot.venue || "");
+  }
 
   async function scheduleInterview() {
     setError("");
@@ -3740,6 +3765,10 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
       setError("That date or time isn't valid");
       return;
     }
+    if (ivMode === "in_person" && !ivVenue.trim()) {
+      setError("Add the venue address for an in-person interview");
+      return;
+    }
     setScheduling(true);
     try {
       const res = await fetch(`${API_BASE}/interviews`, {
@@ -3750,13 +3779,17 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           scheduled_at: when.toISOString(),
           duration_min: Number(ivDuration),
           instructions: ivNote,
+          mode: ivMode,
+          venue: ivMode === "in_person" ? ivVenue.trim() : null,
+          slot_id: ivSlotId ? Number(ivSlotId) : null,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(Array.isArray(data.detail) ? "Check the details and try again" : data.detail || "Failed to schedule interview");
       }
-      setIvMessage(`Interview scheduled for ${ivDate} at ${ivTime} IST`);
+      setIvMessage(`${ivMode === "in_person" ? "In-person" : "Virtual"} interview scheduled for ${ivDate} at ${ivTime} IST. The candidate gets an email invite and reminders.`);
+      setIvSlotId("");
       setShowSchedule(false);
     } catch (err) {
       setError(err.message);
@@ -3803,10 +3836,39 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
         </div>
         {showSchedule && (
           <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            <label className="hint">Interview type</label>
+            <div className="ivc-segment" role="group" aria-label="Interview type">
+              <button type="button" className={ivMode === "virtual" ? "is-active" : ""} onClick={() => { setIvMode("virtual"); setIvSlotId(""); }}>Virtual call</button>
+              <button type="button" className={ivMode === "in_person" ? "is-active" : ""} onClick={() => { setIvMode("in_person"); setIvSlotId(""); }}>In person</button>
+            </div>
+            {openSlots.filter((s) => (s.mode === "in_person" ? "in_person" : "virtual") === ivMode).length > 0 && (
+              <>
+                <label className="hint">Use one of your open slots</label>
+                <select value={ivSlotId} onChange={(e) => pickSlot(e.target.value)}>
+                  <option value="">Pick a time myself</option>
+                  {openSlots
+                    .filter((s) => (s.mode === "in_person" ? "in_person" : "virtual") === ivMode)
+                    .sort((a, b) => new Date(a.start_at) - new Date(b.start_at))
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {new Date(s.start_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}
+                        {" – "}
+                        {new Date(s.end_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true })}
+                      </option>
+                    ))}
+                </select>
+              </>
+            )}
             <label className="hint">Date (IST)</label>
-            <input type="date" value={ivDate} onChange={(e) => setIvDate(e.target.value)} />
+            <input type="date" value={ivDate} disabled={!!ivSlotId} onChange={(e) => setIvDate(e.target.value)} />
             <label className="hint">Time (IST)</label>
-            <input type="time" value={ivTime} onChange={(e) => setIvTime(e.target.value)} />
+            <input type="time" value={ivTime} disabled={!!ivSlotId} onChange={(e) => setIvTime(e.target.value)} />
+            {ivMode === "in_person" && (
+              <>
+                <label className="hint">Venue address</label>
+                <input type="text" value={ivVenue} onChange={(e) => setIvVenue(e.target.value)} placeholder="Office address, floor, whom to meet" />
+              </>
+            )}
             <label className="hint">Duration</label>
             <select value={ivDuration} onChange={(e) => setIvDuration(e.target.value)}>
               <option value={15}>15 minutes</option>
