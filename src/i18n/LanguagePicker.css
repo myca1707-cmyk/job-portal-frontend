@@ -1,0 +1,55 @@
+/* Self-hosted Noto fonts for the Indian scripts. Each @font-face has a unicode-range,
+   so a browser only downloads a font when text in that script is actually on screen. */
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-tamil/700.css";
+@import "@fontsource/noto-sans-kannada/400.css";
+@import "@fontsource/noto-sans-kannada/600.css";
+@import "@fontsource/noto-sans-kannada/700.css";
+@import "@fontsource/noto-sans-telugu/400.css";
+@import "@fontsource/noto-sans-telugu/600.css";
+@import "@fontsource/noto-sans-telugu/700.css";
+@import "./indic-fonts.css";
+
+.lp { position: relative; display: inline-flex; font-family: "Inter", system-ui, sans-serif; }
+.lp .lp-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; min-height: 0; padding: 0 12px;
+  border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: none;
+}
+.lp-light .lp-btn { background: #fff; color: #1C1456; border: 1px solid #DFDCF5; }
+.lp-light .lp-btn:hover { border-color: #5B4BDB; }
+.lp-dark .lp-btn { background: rgba(255, 255, 255, 0.06); color: #E6E3FF; border: 1px solid rgba(255, 255, 255, 0.18); }
+.lp-dark .lp-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.lp-code { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; }
+.lp-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 3000; min-width: 180px; margin: 0; padding: 6px; list-style: none;
+  background: #fff; border: 1px solid #DFDCF5; border-radius: 12px; box-shadow: 0 16px 40px rgba(16, 10, 60, 0.22);
+}
+.lp-up .lp-menu { top: auto; bottom: calc(100% + 6px); left: 0; right: auto; }
+.lp-menu button {
+  width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 9px 10px; min-height: 0; border: 0; border-radius: 8px;
+  background: none; font: inherit; color: #1C1456; cursor: pointer; text-align: left; box-shadow: none;
+}
+.lp-menu button:hover { background: #F4F2FE; }
+.lp-menu button.is-on { background: #F1EFFD; }
+.lp-menu strong { font-size: 15px; font-weight: 700; }
+.lp-menu span { font-size: 12px; color: #8A86A8; }
+.lp-menu i { margin-left: auto; font-style: normal; color: #5B4BDB; font-weight: 800; }
+
+/* Tamil, Kannada and Telugu words run longer and taller than English */
+html[data-lang="ta"] body, html[data-lang="kn"] body, html[data-lang="te"] body { line-height: 1.55; }
+html[data-lang="ta"] button, html[data-lang="kn"] button, html[data-lang="te"] button { line-height: 1.35; }
+html[data-lang="ta"] { font-size: 97%; }
+@media (max-width: 700px) { .site-lang { display: none; } }
+
+/* Latin text keeps Inter/Manrope; Tamil, Kannada and Telugu letters fall through to Noto */
+html[data-lang="ta"] body, html[data-lang="ta"] button, html[data-lang="ta"] input, html[data-lang="ta"] select, html[data-lang="ta"] textarea,
+html[data-lang="kn"] body, html[data-lang="kn"] button, html[data-lang="kn"] input, html[data-lang="kn"] select, html[data-lang="kn"] textarea,
+html[data-lang="te"] body, html[data-lang="te"] button, html[data-lang="te"] input, html[data-lang="te"] select, html[data-lang="te"] textarea {
+  font-family: "Inter", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+}
+html[data-lang="ta"] h1, html[data-lang="ta"] h2, html[data-lang="ta"] h3,
+html[data-lang="kn"] h1, html[data-lang="kn"] h2, html[data-lang="kn"] h3,
+html[data-lang="te"] h1, html[data-lang="te"] h2, html[data-lang="te"] h3 {
+  font-family: "Manrope", "Inter", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Telugu", "Nirmala UI", sans-serif;
+}

@@ -18,6 +18,7 @@ import RecruiterInterviews from "./RecruiterInterviews";
 import ResumeSuggestions from "./ResumeSuggestions";
 import { CandidateJobs, CandidateApplications } from "./CandidateJobs";
 import { AssessmentBuilder, AssessmentRanking } from "./RecruiterAssessment";
+import LanguagePicker from "./i18n/LanguagePicker";
 import InterviewCall from "./InterviewCall";
 import './responsive.css'
 
@@ -656,6 +657,7 @@ function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, 
         </nav>
 
         <div className="site-cta">
+          <span className="site-lang"><LanguagePicker /></span>
           <button className="site-login" onClick={onOpenPortal}>Log in / Sign up</button>
           <button
             className="site-burger"
@@ -676,6 +678,7 @@ function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, 
             <button key={label} onClick={() => go(fn)}>{label}</button>
           ))}
           <button className="site-mobile-cta" onClick={() => go(onOpenPortal)}>Log in / Sign up</button>
+          <div style={{ padding: "8px 0" }}><LanguagePicker up /></div>
         </nav>
       )}
     </header>
@@ -6754,10 +6757,11 @@ function RecruiterShell({ token, onLogout }) {
         >
           <img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 6, background: "#fff" }} />
           <span style={{ color: "#fff", fontFamily: "'Manrope',sans-serif", fontWeight: 800, fontSize: 16 }}>CoreTech Talents</span>
+          <span style={{ marginLeft: "auto" }}><LanguagePicker variant="dark" compact /></span>
           <button
             onClick={onLogout}
             style={{
-              marginLeft: "auto", background: "none", border: "1px solid rgba(255,255,255,0.3)",
+              marginLeft: 8, background: "none", border: "1px solid rgba(255,255,255,0.3)",
               color: "#fff", borderRadius: 8, minHeight: 36, padding: "0 12px", fontSize: 13, cursor: "pointer",
             }}
           >
@@ -6826,6 +6830,7 @@ function RecruiterShell({ token, onLogout }) {
             </button>
           ))}
         </nav>
+        <div style={{ padding: "0 12px 8px" }}><LanguagePicker variant="dark" up /></div>
         <button className="rs-nav-btn rs-logout" onClick={onLogout}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />
@@ -6910,10 +6915,11 @@ function CandidateShell({ token, onLogout }) {
         >
           <img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 6, background: "#fff" }} />
           <span style={{ color: "#fff", fontFamily: "'Manrope',sans-serif", fontWeight: 800, fontSize: 16 }}>CoreTech Talents</span>
+          <span style={{ marginLeft: "auto" }}><LanguagePicker variant="dark" compact /></span>
           <button
             onClick={onLogout}
             style={{
-              marginLeft: "auto", background: "none", border: "1px solid rgba(255,255,255,0.3)",
+              marginLeft: 8, background: "none", border: "1px solid rgba(255,255,255,0.3)",
               color: "#fff", borderRadius: 8, minHeight: 36, padding: "0 12px", fontSize: 13, cursor: "pointer",
             }}
           >
@@ -6982,6 +6988,7 @@ function CandidateShell({ token, onLogout }) {
             </button>
           ))}
         </nav>
+        <div style={{ padding: "0 12px 8px" }}><LanguagePicker variant="dark" up /></div>
         <button className="rs-nav-btn rs-logout" onClick={onLogout}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />
@@ -7090,7 +7097,10 @@ function AdminDashboard({ adminKey, onBack }) {
           <p className="auth-eyebrow">Super admin</p>
           <h1>Platform overview</h1>
         </div>
-        <button onClick={onBack}>Log out</button>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <LanguagePicker />
+          <button onClick={onBack}>Log out</button>
+        </div>
       </div>
 
       {loading && <p className="hint">Loading dashboard...</p>}

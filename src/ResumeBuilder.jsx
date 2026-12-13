@@ -567,7 +567,7 @@ export default function ResumeBuilder() {
     <div className="rbm-card">
       <h2>Choose a design and download</h2>
       <TemplatePicker selected={template} onSelect={setTemplate} />
-      <div className="rbm-preview-wrap rbm-print-area">
+      <div className="rbm-preview-wrap rbm-print-area" translate="no">
         <ResumePreview templateId={template} data={resumeData} />
       </div>
       <div className="rbm-nav" style={{ justifyContent: "flex-end" }}>
@@ -632,4 +632,4 @@ export default function ResumeBuilder() {
   );
 }
 
-export { ResumeBuilder };
+export { ResumeBuilder };
