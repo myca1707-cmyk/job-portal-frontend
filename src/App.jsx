@@ -15,6 +15,7 @@ import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge"
 import Disclaimer from "./Disclaimer";
 import MyInterviews from "./MyInterviews";
 import RecruiterInterviews from "./RecruiterInterviews";
+import ResumeSuggestions from "./ResumeSuggestions";
 import InterviewCall from "./InterviewCall";
 import './responsive.css'
 
@@ -4388,8 +4389,15 @@ function MyApplications({ token, onBack }) {
   );
 }
 
-function MyResume({ token, onBack, embedded = false }) {
+const RESUME_TYPES = {
+  "application/pdf": "PDF",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+};
+
+function MyResume({ token, onBack, embedded = false, onProfileUpdated }) {
   const [hasResume, setHasResume] = useState(null);
+  const [suggestions, setSuggestions] = useState(null);
+  const [reading, setReading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -4415,7 +4423,7 @@ function MyResume({ token, onBack, embedded = false }) {
     setError("");
     setMessage("");
     if (!f) { setFile(null); return; }
-    if (f.type !== "application/pdf") { setError("Please choose a PDF file."); setFile(null); return; }
+    if (!RESUME_TYPES[f.type]) { setError("Please choose a PDF or Word (.docx) file."); setFile(null); return; }
     if (f.size > 5 * 1024 * 1024) { setError("That file is bigger than 5 MB."); setFile(null); return; }
     setFile(f);
   }
@@ -4445,10 +4453,32 @@ function MyResume({ token, onBack, embedded = false }) {
       setFile(null);
       setInputKey((k) => k + 1);
       setHasResume(true);
+      if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+        setSuggestions(data.suggestions);
+      } else if (data.text_found === false) {
+        setMessage("Resume uploaded. We couldn't read text from it (it may be a scanned image), so please fill your profile by hand.");
+      }
     } catch (err) {
       setError(err.message);
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function readExistingResume() {
+    setError("");
+    setMessage("");
+    setReading(true);
+    try {
+      const res = await fetch(`${API_BASE}/candidates/me/resume/parsed`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Couldn't read your resume");
+      if (!data.text_found) setMessage("We couldn't read text from your resume. Try uploading it again as a PDF or .docx.");
+      else setSuggestions(data.suggestions || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReading(false);
     }
   }
 
@@ -4465,7 +4495,7 @@ function MyResume({ token, onBack, embedded = false }) {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "resume.pdf";
+      a.download = blob.type.includes("word") ? "resume.docx" : "resume.pdf";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -4503,20 +4533,39 @@ function MyResume({ token, onBack, embedded = false }) {
             <button type="button" className="cp-btn" onClick={handleDownload} disabled={downloading}>
               {downloading ? "Downloading..." : "Download"}
             </button>
+            {!suggestions && (
+              <button type="button" className="cp-btn" onClick={readExistingResume} disabled={reading}>
+                {reading ? "Reading..." : "Fill profile from resume"}
+              </button>
+            )}
           </div>
         ) : (
           <p className="cp-muted">Recruiters look for a resume first. Upload one to get noticed.</p>
         )}
 
+        {suggestions && (
+          <ResumeSuggestions
+            suggestions={suggestions}
+            token={token}
+            apiBase={API_BASE}
+            onClose={() => setSuggestions(null)}
+            onApplied={(updated, n) => {
+              setSuggestions(null);
+              setMessage(`${n} detail${n === 1 ? "" : "s"} added to your profile.`);
+              if (onProfileUpdated) onProfileUpdated(updated);
+            }}
+          />
+        )}
+
         <form onSubmit={handleUpload} className="cp-upload">
           <label className="cp-drop" htmlFor="cp-resume-input">
-            <span className="cp-drop-title">{file ? file.name : hasResume ? "Choose a new PDF to replace it" : "Choose your resume (PDF)"}</span>
-            <span className="cp-drop-hint">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : "PDF only, up to 5 MB"}</span>
+            <span className="cp-drop-title">{file ? file.name : hasResume ? "Choose a new file to replace it" : "Choose your resume (PDF or Word)"}</span>
+            <span className="cp-drop-hint">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : "PDF or .docx, up to 5 MB. We'll read it and offer to fill your profile."}</span>
             <input
               key={inputKey}
               id="cp-resume-input"
               type="file"
-              accept="application/pdf"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               onChange={(e) => pickFile(e.target.files[0] || null)}
             />
           </label>
@@ -5219,7 +5268,7 @@ function CandidateProfile({ token }) {
       </section>
 
       {/* 3. Resume */}
-      <MyResume token={token} embedded />
+      <MyResume token={token} embedded onProfileUpdated={(data) => { setProfile(data); fillForm(data); }} />
 
       {/* Details */}
       {details.length > 0 && (
@@ -5291,6 +5340,20 @@ const CANDIDATE_PROFILE_CSS = `
 .cp-btn-danger-outline{ color:#B42318; border-color:#F3C7C3; margin-top:12px; }
 .cp-btn-danger-outline:hover:not(:disabled){ background:#FEF3F2; border-color:#B42318; color:#B42318; }
 .cp-upload .cp-btn{ align-self:flex-start; }
+.cp-parse{ border:1px solid #D9D3FF; background:#F8F6FF; border-radius:12px; padding:14px; margin:0 0 16px; }
+.cp-parse-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; }
+.cp-parse-head strong{ display:block; font-size:15px; color:#17153B; }
+.cp-parse-head span{ font-size:13px; color:#55536E; }
+.cp-parse-list{ display:flex; flex-direction:column; gap:6px; }
+.cp-parse-row{ display:grid; grid-template-columns:22px 150px 1fr; gap:10px; align-items:start; background:#fff; border:1px solid #E4E3EF; border-radius:10px; padding:8px 10px; cursor:pointer; }
+.cp-parse-row.is-on{ border-color:#5B4BDB; }
+.cp-parse-row input[type=checkbox]{ margin-top:9px; width:16px; height:16px; accent-color:#5B4BDB; }
+.cp-parse-label{ font-size:13px; font-weight:700; color:#17153B; padding-top:8px; }
+.cp-parse-value{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.cp-parse-value input, .cp-parse-value textarea{ width:100%; box-sizing:border-box; border:1px solid #E4E3EF; border-radius:8px; padding:7px 9px; font:inherit; font-size:14px; resize:vertical; }
+.cp-parse-value small{ font-size:12px; color:#6D6B80; }
+.cp-parse-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+@media (max-width:600px){ .cp-parse-row{ grid-template-columns:22px 1fr; } .cp-parse-value{ grid-column:1 / -1; } }
 .cp-danger{ border-color:#F3C7C3; }
 .cp-details{ margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; }
 .cp-details dt{ font-size:12px; font-weight:600; color:#55536E; }
