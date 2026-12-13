@@ -16,6 +16,7 @@ import Disclaimer from "./Disclaimer";
 import MyInterviews from "./MyInterviews";
 import RecruiterInterviews from "./RecruiterInterviews";
 import ResumeSuggestions from "./ResumeSuggestions";
+import { CandidateJobs, CandidateApplications } from "./CandidateJobs";
 import InterviewCall from "./InterviewCall";
 import './responsive.css'
 
@@ -6828,8 +6829,15 @@ function CandidateShell({ token, onLogout }) {
   const content = (
     <>
       {view === "profile" && <CandidateProfile token={token} />}
-      {view === "browseJobs" && <CandidateJobBrowser token={token} />}
-      {view === "myApplications" && <MyApplications token={token} onBack={() => setView("profile")} />}
+      {view === "browseJobs" && <CandidateJobs token={token} apiBase={API_BASE} />}
+      {view === "myApplications" && (
+        <CandidateApplications
+          token={token}
+          apiBase={API_BASE}
+          onBrowse={() => setView("browseJobs")}
+          onInterviews={() => setView("myInterviews")}
+        />
+      )}
       {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
       {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
     </>
