@@ -279,3 +279,5 @@
 .cj-callout span { font-size: 13px; color: var(--cj-soft); }
 .cj-btn-sm { height: 34px; padding: 0 14px; font-size: 13px; }
 .cj-done { font-size: 12.5px; font-weight: 700; color: var(--cj-green); background: #E7F6EE; padding: 4px 10px; border-radius: 999px; }
+
+.cj-drawer-foot .cj-report { align-self: center; margin-top: 6px; }

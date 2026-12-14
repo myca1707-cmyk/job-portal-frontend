@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import "./CandidateJobs.css";
 import NatashaAssessment from "./NatashaAssessment";
+import ReportJobButton from "./ReportJob";
 
 // Candidate dashboard: "Jobs" and "Applications" screens in the home-page theme
 // (navy hero, violet accents, eyebrow labels, stat tiles).
@@ -153,7 +154,7 @@ function JobTile({ job, match, applied, st, onOpen, onApply }) {
   );
 }
 
-function JobDrawer({ job, match, applied, st, onApply, onClose }) {
+function JobDrawer({ job, match, applied, st, onApply, onClose, token, apiBase }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -203,6 +204,7 @@ function JobDrawer({ job, match, applied, st, onApply, onClose }) {
           {st?.status === "error" && <p className="cj-error">{st.message}</p>}
           {st?.status === "applied" && st.message && <p className="cj-ok">{st.message}. Track it under Applications.</p>}
           <ApplyButton applied={applied} st={st} onApply={onApply} big />
+          <ReportJobButton job={job} apiBase={apiBase} token={token} className="cj-report" />
         </div>
       </aside>
     </div>
@@ -396,6 +398,8 @@ export function CandidateJobs({ token, apiBase }) {
           st={applyState[openJob.id]}
           onApply={() => apply(openJob.id)}
           onClose={() => setOpenId(null)}
+          token={token}
+          apiBase={apiBase}
         />
       )}
     </div>

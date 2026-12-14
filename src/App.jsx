@@ -24,6 +24,8 @@ import InterviewCall from "./InterviewCall";
 import MaintenanceReports from "./MaintenanceReports";
 import AdminCandidates from "./AdminCandidates";
 import AdminJobs from "./AdminJobs";
+import AdminJobReports from "./AdminJobReports";
+import ReportJobButton from "./ReportJob";
 import InviteAccept from "./InviteAccept";
 import "./AdminConsole.css";
 import './responsive.css'
@@ -2918,6 +2920,7 @@ function JobCard({ job, token, onRequireLogin }) {
           {status === "applying" ? "Applying..." : isApplied ? "Applied ✓" : "Apply now"}
         </button>
         <ShareJobButton job={job} />
+        <ReportJobButton job={job} apiBase={API_BASE} />
       </div>
     </div>
   );
@@ -6931,6 +6934,7 @@ const ADMIN_SECTIONS = [
   ["candidates", "Candidates", "👥"],
   ["recruiters", "Recruiters", "🏢"],
   ["jobs", "Jobs", "💼"],
+  ["jobreports", "Job reports", "🚩"],
   ["reports", "Maintenance", "🛡️"],
   ["contact", "Contact queries", "✉️"],
 ];
@@ -6942,6 +6946,7 @@ function AdminDashboard({ adminKey, onBack }) {
   const [section, setSection] = useState("overview");
   const [pendingCount, setPendingCount] = useState(0);
   const [importOnOpen, setImportOnOpen] = useState(false);
+  const [reportCount, setReportCount] = useState(0);
 
   useEffect(() => {
     fetch(`${API_BASE}/admin/dashboard`, { headers: { "X-Admin-Key": adminKey } })
@@ -6952,6 +6957,10 @@ function AdminDashboard({ adminKey, onBack }) {
     fetch(`${API_BASE}/admin/recruiters/pending`, { headers: { "X-Admin-Key": adminKey } })
       .then((res) => (res.ok ? res.json() : []))
       .then((list) => setPendingCount(Array.isArray(list) ? list.length : 0))
+      .catch(() => {});
+    fetch(`${API_BASE}/admin/job-reports/summary`, { headers: { "X-Admin-Key": adminKey } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((sum) => setReportCount(sum ? sum.new : 0))
       .catch(() => {});
   }, [adminKey]);
 
@@ -6985,6 +6994,7 @@ function AdminDashboard({ adminKey, onBack }) {
               <span className="ac-ico" aria-hidden="true">{icon}</span>
               {label}
               {key === "recruiters" && pendingCount > 0 && <span className="ac-count">{pendingCount}</span>}
+              {key === "jobreports" && reportCount > 0 && <span className="ac-count">{reportCount}</span>}
             </button>
           ))}
         </nav>
@@ -6999,7 +7009,7 @@ function AdminDashboard({ adminKey, onBack }) {
         <div className="ac-mobile-nav">
           {ADMIN_SECTIONS.map(([key, label, icon]) => (
             <button key={key} type="button" className={section === key ? "is-active" : ""} onClick={() => go(key)}>
-              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}
+              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}
             </button>
           ))}
           <button type="button" onClick={onBack}>Log out</button>
@@ -7028,6 +7038,12 @@ function AdminDashboard({ adminKey, onBack }) {
                 ))}
               </div>
             )}
+            {reportCount > 0 && (
+              <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", borderColor: "#FED7AA", background: "#FFF7ED" }}>
+                <span>🚩 <b>{reportCount}</b> new job report{reportCount === 1 ? "" : "s"} from candidates.</span>
+                <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("jobreports")}>Review reports</button>
+              </div>
+            )}
             {pendingCount > 0 && (
               <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                 <span><b>{pendingCount}</b> recruiter{pendingCount === 1 ? " is" : "s are"} waiting for approval.</span>
@@ -7049,6 +7065,8 @@ function AdminDashboard({ adminKey, onBack }) {
         )}
 
         {section === "jobs" && <AdminJobs apiBase={API_BASE} adminKey={adminKey} />}
+
+        {section === "jobreports" && <AdminJobReports apiBase={API_BASE} adminKey={adminKey} onCountChange={setReportCount} />}
 
         {section === "reports" && (
           <>
@@ -7644,6 +7662,7 @@ function JobDetailPage() {
         )}
 
         <ShareJobButton job={job} />
+        <ReportJobButton job={job} apiBase={API_BASE} />
       </div>
     </div>
   );

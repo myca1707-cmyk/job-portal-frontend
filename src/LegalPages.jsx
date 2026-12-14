@@ -236,7 +236,7 @@ export function PrivacyPolicy() {
           <li><strong>Campus hiring:</strong> arranging campus drives that recruiters request.</li>
           <li><strong>Fair assessments:</strong> proctoring, only when you agree to it (Section 6).</li>
           <li><strong>Communication:</strong> OTPs, application updates, interview reminders and service notices. You can choose whether to receive job alerts.</li>
-          <li><strong>Safety:</strong> verifying and approving recruiters, preventing fake jobs, fraud and misuse, and keeping security logs.</li>
+          <li><strong>Safety:</strong> verifying and approving recruiters, reviewing job reports, preventing fake jobs, fraud and misuse, and keeping security logs. If you report a job, our team sees your report and contact details; the recruiter is not told who reported it.</li>
           <li><strong>Improving the portal:</strong> overall, non-identifying statistics such as daily sign-up counts.</li>
           <li><strong>Legal duties:</strong> answering lawful requests from authorities and keeping the records the law requires.</li>
         </ul>
@@ -468,7 +468,7 @@ export function TermsOfService() {
       </Section>
 
       <Section id="t-grievance" n="13" title="Complaints & content takedown">
-        <p>To report a fake job, an abusive user, content that breaks the rules or a privacy concern, contact our Grievance Officer. We will acknowledge your complaint within 24 hours and aim to resolve it within 15 days. Content that exposes someone's private body or impersonates a person will be removed within 24 hours of a complaint.</p>
+        <p>To report a job, use the <strong>Report job</strong> button on that job. For an abusive user, other content that breaks the rules or a privacy concern, contact our Grievance Officer. We will acknowledge your complaint within 24 hours and aim to resolve it within 15 days. Content that exposes someone's private body or impersonates a person will be removed within 24 hours of a complaint.</p>
         <ContactCard />
       </Section>
 
@@ -508,7 +508,7 @@ export function Disclaimer() {
     >
       <div id="d-fraud" className="legal-alert">
         <h2>⚠ Never pay money for a job</h2>
-        <p>{I.brand} and genuine recruiters will <strong>never</strong> ask you for money, or for bank, card or OTP details, in exchange for a job, an interview, training or a "registration". If anyone does, stop contacting them and report it to <a href={"mailto:" + I.grievanceEmail}>{I.grievanceEmail}</a>. You can also report it to the National Cyber Crime portal (cybercrime.gov.in) or call 1930.</p>
+        <p>{I.brand} and genuine recruiters will <strong>never</strong> ask you for money, or for bank, card or OTP details, in exchange for a job, an interview, training or a "registration". If anyone does, stop contacting them and tap <strong>Report job</strong> on that job, or email <a href={"mailto:" + I.grievanceEmail}>{I.grievanceEmail}</a>. You can also report it to the National Cyber Crime portal (cybercrime.gov.in) or call 1930.</p>
       </div>
 
       <Section id="d-nojob" n="1" title="No job guarantee">
