@@ -14,7 +14,7 @@ const LEGAL_INFO = {
   website: "https://www.coretechtalents.com",
   address: "Hosur, Krishnagiri District, Tamil Nadu, India", // add your full street address + PIN
   supportEmail: "info@coretechtalents.com",
-  grievanceOfficer: "", // ▶ ADD a real person's name (can be you) — required by the IT Rules
+  grievanceOfficer: "VIMALRAJA M",
   grievanceEmail: "info@coretechtalents.com", // ideally a separate inbox, e.g. grievance@coretechtalents.com
   grievancePhone: "", // optional, e.g. "+91 98xxxxxxxx"
   jurisdiction: "Hosur / Krishnagiri, Tamil Nadu",
