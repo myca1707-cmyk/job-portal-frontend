@@ -442,7 +442,7 @@ export function TermsOfService() {
       </Section>
 
       <Section id="t-fee" n="8" title="Fees">
-        <p>{I.brand} is currently <strong>free</strong> for candidates and recruiters. Recruiters use free <strong>CT token packages</strong>: new recruiters get a 5-day trial, then request a package, which our team reviews and approves. Each package gives a monthly number of CT tokens (unused tokens don't carry over), and opening a candidate's full profile uses 1 token. We may change, pause or withdraw a package, for example after a misuse report. If we introduce paid features later, we will publish the prices and give at least 30 days' notice. Candidates will never be charged for applying to jobs.</p>
+        <p>{I.brand} is currently <strong>free</strong> for candidates and recruiters. Recruiters use free <strong>CT token packages</strong>: new recruiters get a 2-day free trial, then request a package, which our team reviews and approves. Each package gives a monthly number of CT tokens (unused tokens don't carry over), and opening a candidate's full profile uses 1 token. We may change, pause or withdraw a package, for example after a misuse report. If we introduce paid features later, we will publish the prices and give at least 30 days' notice. Candidates will never be charged for applying to jobs.</p>
       </Section>
 
       <Section id="t-ip" n="9" title="Content & ownership">

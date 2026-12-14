@@ -51,7 +51,7 @@ export function TokenChip({ plan, onClick, dark = false }) {
 
 export function LockedFeature({ label, plan, onOpenPackages }) {
   const msg =
-    plan?.status === "expired" ? "Your 5-day free trial has ended."
+    plan?.status === "expired" ? "Your 2-day free trial has ended."
       : plan?.status === "paused" ? "Your package is paused by CoreTech Talents."
         : plan?.status === "cancelled" ? "You don't have an active package."
           : `${label} isn't included in your current package.`;
@@ -147,7 +147,7 @@ export default function RecruiterPackages({ apiBase, token, planData, onChanged 
           <p>
             {plan.status === "trial" && <>Your trial ends on <b>{fmtDate(plan.trial_ends_at)}</b> ({daysLeft(plan.trial_ends_at)} days left). Request a package below to keep going.</>}
             {plan.status === "active" && <>Tokens top up to <b>{plan.monthly_tokens}</b> on <b>{fmtDate(plan.next_reset_at)}</b>. Unused tokens don't carry over.</>}
-            {plan.status === "expired" && <>Your 5-day free trial has ended. Pick a package below. It's free, and our team usually approves within a working day.</>}
+            {plan.status === "expired" && <>Your 2-day free trial has ended. Pick a package below. It's free, and our team usually approves within a working day.</>}
             {plan.status === "paused" && <>Your package is paused by CoreTech Talents. Contact info@coretechtalents.com.</>}
             {plan.status === "cancelled" && <>You don't have an active package right now. Pick one below.</>}
           </p>
