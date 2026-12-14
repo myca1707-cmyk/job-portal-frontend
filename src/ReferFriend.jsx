@@ -1,83 +1,61 @@
-import { useState } from 'react';
+import { useState } from "react";
+import ShareSheet from "./ShareSheet";
+
+const SITE_URL = "https://www.coretechtalents.com";
+
+const MESSAGES = [
+  {
+    key: "jobseeker",
+    label: "Job seeker",
+    text:
+      "Hi! 👋 Looking for a job? Try CoreTech Talents — a free job portal for manufacturing, industrial and corporate jobs around Hosur and Tamil Nadu.\n\n✅ Free profile in 2 minutes\n✅ Free resume builder\n✅ Apply and track your applications\n\nJoin here: {url}",
+  },
+  {
+    key: "employer",
+    label: "Employer",
+    text:
+      "Hiring? 🏭 CoreTech Talents helps companies find skilled people — from ITI and diploma holders to engineers and office staff.\n\n✅ Post jobs for free\n✅ Search verified candidate profiles\n✅ Screening tests and online interviews\n\nStart here: {url}",
+  },
+  {
+    key: "student",
+    label: "Student",
+    text:
+      "🎓 Finishing college, ITI or polytechnic? CoreTech Talents connects freshers with companies hiring around Hosur and Tamil Nadu. Build a free resume and apply in minutes: {url}",
+  },
+];
 
 function ReferFriend() {
   const [open, setOpen] = useState(false);
-  const siteUrl = 'https://coretechtalents.com';
-  const shareText = `Check out Coretech Talents - find your next job or hire top talent: ${siteUrl}`;
-
-  const handleWhatsApp = () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
-  };
-
-  const handleEmail = () => {
-    window.location.href = `mailto:?subject=${encodeURIComponent('Check out Coretech Talents')}&body=${encodeURIComponent(shareText)}`;
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(siteUrl);
-      alert('Link copied!');
-    } catch (err) {
-      console.error('Copy failed:', err);
-    }
-    setOpen(false);
-  };
 
   return (
-    <div className="refer-friend-wrapper" style={{ position: 'relative', display: 'inline-block' }}>
-      <button
-        className="refer-friend-btn"
-        onClick={() => setOpen(!open)}
-        style={{
-          background: 'transparent',
-          border: '1px solid #5B4BDB',
-          color: '#5B4BDB',
-          padding: '6px 14px',
-          borderRadius: '6px',
-          cursor: 'pointer',
-          fontSize: '13px',
-          fontWeight: 600
-        }}
-      >
-        Refer a Friend
-      </button>
-
-      {open && (
-        <div
-          className="refer-friend-menu"
-          style={{
-            position: 'absolute',
-            bottom: '110%',
-            left: 0,
-            background: '#ffffff',
-            borderRadius: '8px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-            padding: '8px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-            minWidth: '160px',
-            zIndex: 10
-          }}
-        >
-          <button onClick={handleWhatsApp} style={menuItemStyle}>WhatsApp</button>
-          <button onClick={handleEmail} style={menuItemStyle}>Email</button>
-          <button onClick={handleCopyLink} style={menuItemStyle}>Copy Link</button>
+    <>
+      <div className="rf-card">
+        <div className="rf-emoji" aria-hidden="true">🤝</div>
+        <div className="rf-text">
+          <h3>Know someone looking for a job?</h3>
+          <p>Share CoreTech Talents with a friend, classmate or a company that's hiring. It's free for everyone.</p>
         </div>
-      )}
-    </div>
+        <button type="button" className="rf-btn" onClick={() => setOpen(true)}>
+          Refer a friend
+        </button>
+      </div>
+
+      <ShareSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Refer a friend 🤝"
+        subtitle="Help someone find their next job — or help a company find great people."
+        url={SITE_URL}
+        campaign="refer_friend"
+        messages={MESSAGES}
+        preview={{
+          eyebrow: "Free job portal",
+          title: "CoreTech Talents",
+          meta: ["Manufacturing", "Industrial", "Corporate jobs", "Tamil Nadu"],
+        }}
+      />
+    </>
   );
 }
-
-const menuItemStyle = {
-  background: 'transparent',
-  border: 'none',
-  textAlign: 'left',
-  padding: '8px 10px',
-  borderRadius: '4px',
-  cursor: 'pointer',
-  fontSize: '14px',
-  color: '#1A1252'
-};
 
 export default ReferFriend;

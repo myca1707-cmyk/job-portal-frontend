@@ -11,6 +11,7 @@ import PrivacyPolicy from "./PrivacyPolicy";
 import TermsOfService from "./TermsOfService";
 import AudienceSplit from "./AudienceSplit";
 import ReferFriend from './ReferFriend';
+import ShareSheet from "./ShareSheet";
 import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge";
 import Disclaimer from "./Disclaimer";
 import MyInterviews from "./MyInterviews";
@@ -935,7 +936,8 @@ function HomeSection({ onLogin, compact = false, onContact }) {
 
       {/* ---- footer ---- */}
       <div className="ch-footer">
-        <p>© {new Date().getFullYear()} Coretech Talents. All rights reserved.</p>
+        <ReferFriend />
+        <p style={{ marginTop: "1.5rem" }}>© {new Date().getFullYear()} Coretech Talents. All rights reserved.</p>
         <p className="ch-footer-links">
           <Link to="/privacy-policy">Privacy Policy</Link>
           {" · "}
@@ -943,9 +945,6 @@ function HomeSection({ onLogin, compact = false, onContact }) {
           {" · "}
           <Link to="/disclaimer">Disclaimer</Link>
         </p>
-        <div style={{ marginTop: "0.75rem", display: "flex", justifyContent: "center" }}></div>
-          <ReferFriend />
-        <div></div>
       </div>
 
       <style>{`
@@ -2435,94 +2434,46 @@ function ShareIcon() {
 
 function ShareJobButton({ job }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [igCopied, setIgCopied] = useState(false);
   const jobUrl = `${window.location.origin}/jobs/${job.id}`;
-  const shareText = `Check out this job: ${job.title}${job.company_name ? ` at ${job.company_name}` : ""}`;
-
-  function copyLink(onDone) {
-    navigator.clipboard
-      .writeText(jobUrl)
-      .then(() => {
-        onDone(true);
-        setTimeout(() => onDone(false), 2000);
-      })
-      .catch(() => {});
-  }
-
-  const itemStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    padding: "8px 14px",
-    fontSize: 13.5,
-    color: "var(--text-primary, #17153B)",
-    background: "none",
-    border: "none",
-    width: "100%",
-    textAlign: "left",
-    cursor: "pointer",
-    textDecoration: "none",
-  };
+  const where = job.location ? ` in ${job.location}` : "";
+  const at = job.company_name ? ` at ${job.company_name}` : "";
+  const details = [
+    job.experience_required ? `🧰 Experience: ${job.experience_required}` : "",
+    job.salary ? `💰 Salary: ${job.salary}` : "",
+    job.location ? `📍 ${job.location}` : "",
+  ].filter(Boolean).join("\n");
+  const messages = [
+    {
+      key: "friend",
+      label: "For a friend",
+      text: `🔔 Job opening: ${job.title}${at}${where}\n${details ? details + "\n" : ""}\nThought of you! Apply free on CoreTech Talents 👉 {url}`,
+    },
+    {
+      key: "group",
+      label: "For a group",
+      text: `📢 Hiring now: ${job.title}${at}${where}.\n${details ? details + "\n" : ""}\nInterested? Apply free on CoreTech Talents. Please share with anyone who fits 🙏 {url}`,
+    },
+  ];
 
   return (
-    <div style={{ position: "relative", display: "inline-block" }} onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        title="Share this job"
-        style={{
-          width: 34, height: 34, borderRadius: "50%", border: "1px solid var(--line, #ccc)",
-          background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-        }}
-      >
+    <div style={{ display: "inline-block" }} onClick={(e) => e.stopPropagation()}>
+      <button type="button" className="sj-btn" onClick={() => setOpen(true)} title="Share this job" aria-label="Share this job">
         <ShareIcon />
       </button>
-
-      {open && (
-        <>
-          <div style={{ position: "fixed", inset: 0, zIndex: 998 }} onClick={() => setOpen(false)} />
-          <div
-            style={{
-              position: "absolute", bottom: "calc(100% + 8px)", left: 0, zIndex: 999,
-              background: "#fff", border: "1px solid var(--line, #ccc)", borderRadius: 10,
-              boxShadow: "0 8px 24px rgba(10,25,47,0.15)", minWidth: 170, overflow: "hidden",
-            }}
-          >
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${jobUrl}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={itemStyle}
-              onClick={() => setOpen(false)}
-            >
-              WhatsApp
-            </a>
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(jobUrl)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={itemStyle}
-              onClick={() => setOpen(false)}
-            >
-              LinkedIn
-            </a>
-            <button type="button" style={itemStyle} onClick={() => copyLink(setIgCopied)}>
-              {igCopied ? "Link copied — paste into Instagram" : "Instagram"}
-            </button>
-            <a
-              href={`sms:?body=${encodeURIComponent(`${shareText} ${jobUrl}`)}`}
-              style={itemStyle}
-              onClick={() => setOpen(false)}
-            >
-              SMS
-            </a>
-            <button type="button" style={itemStyle} onClick={() => copyLink(setCopied)}>
-              {copied ? "Copied!" : "Copy Link"}
-            </button>
-          </div>
-        </>
-      )}
+      <ShareSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Share this job"
+        subtitle="Know someone who'd be a great fit? Send it their way."
+        url={jobUrl}
+        campaign="job_share"
+        messages={messages}
+        preview={{
+          eyebrow: job.domain || "Job opening",
+          title: job.title,
+          meta: [job.company_name, job.location, job.salary],
+        }}
+      />
     </div>
   );
 }
