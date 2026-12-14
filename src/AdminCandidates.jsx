@@ -155,69 +155,6 @@ function SkippedTable({ rows }) {
   );
 }
 
-function EditModal({ candidate, apiBase, adminKey, onClose, onSaved }) {
-  const [form, setForm] = useState({
-    full_name: candidate.full_name || "",
-    mobile_number: candidate.mobile_number || "",
-    location: candidate.location || "",
-    designation: candidate.designation || "",
-    current_company: candidate.current_company || "",
-    years_of_experience: candidate.years_of_experience || "",
-    education_level: candidate.education_level || "",
-    skills: candidate.skills || "",
-  });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  async function save() {
-    setBusy(true);
-    setError("");
-    try {
-      const updated = await api(apiBase, adminKey, `/admin/candidates/${candidate.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      onSaved(updated);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const fields = [
-    ["full_name", "Full name"], ["mobile_number", "Mobile"], ["location", "Location"], ["designation", "Designation"],
-    ["current_company", "Current company"], ["years_of_experience", "Experience (years)"], ["education_level", "Education"],
-  ];
-  return (
-    <div className="ac-overlay" onClick={onClose}>
-      <div className="ac-modal" onClick={(e) => e.stopPropagation()}>
-        <h3>Edit {candidate.full_name}</h3>
-        <p className="hint" style={{ marginTop: -8, marginBottom: 14 }}>{candidate.email}</p>
-        <div className="ac-grid2">
-          {fields.map(([k, label]) => (
-            <div className="ac-field" key={k}>
-              <label>{label}</label>
-              <input type="text" value={form[k]} onChange={set(k)} />
-            </div>
-          ))}
-        </div>
-        <div className="ac-field">
-          <label>Skills</label>
-          <input type="text" value={form.skills} onChange={set("skills")} />
-        </div>
-        {error && <div className="ac-msg err">{error}</div>}
-        <div className="ac-modal-actions">
-          <button type="button" className="ac-btn ac-btn-ghost" onClick={onClose}>Cancel</button>
-          <button type="button" className="ac-btn" disabled={busy} onClick={save}>{busy ? "Saving..." : "Save changes"}</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function ConfirmModal({ title, text, confirmLabel, onConfirm, onClose, busy }) {
   return (
     <div className="ac-overlay" onClick={onClose}>
@@ -244,7 +181,6 @@ export default function AdminCandidates({ apiBase, adminKey, startWithImport = f
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const [showImport, setShowImport] = useState(startWithImport);
-  const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -300,7 +236,7 @@ export default function AdminCandidates({ apiBase, adminKey, startWithImport = f
         <div>
           <small>People</small>
           <h1>Candidates</h1>
-          <p>Search, edit or remove candidates, or upload many at once.</p>
+          <p>Search or remove candidates, or upload many at once. Only candidates can edit their own profiles.</p>
         </div>
         {!showImport && <button type="button" className="ac-btn" onClick={() => setShowImport(true)}>⬆ Bulk upload</button>}
       </div>
@@ -348,7 +284,6 @@ export default function AdminCandidates({ apiBase, adminKey, startWithImport = f
                   <td>{statusBadge(c)}</td>
                   <td>
                     <div className="ac-actions">
-                      <button type="button" className="ac-link" onClick={() => setEditing(c)}>Edit</button>
                       {c.invite_status === "pending" && <button type="button" className="ac-link" onClick={() => resend(c)}>Resend invite</button>}
                       <button type="button" className="ac-link is-danger" onClick={() => setDeleting(c)}>Delete</button>
                     </div>
@@ -370,15 +305,6 @@ export default function AdminCandidates({ apiBase, adminKey, startWithImport = f
         )}
       </div>
 
-      {editing && (
-        <EditModal
-          candidate={editing}
-          apiBase={apiBase}
-          adminKey={adminKey}
-          onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); setMsg("Changes saved"); load(); }}
-        />
-      )}
       {deleting && (
         <ConfirmModal
           title={`Delete ${deleting.full_name}?`}
