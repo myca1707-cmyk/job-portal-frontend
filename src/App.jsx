@@ -20,6 +20,7 @@ import { CandidateJobs, CandidateApplications } from "./CandidateJobs";
 import { AssessmentBuilder, AssessmentRanking } from "./RecruiterAssessment";
 import LanguagePicker from "./i18n/LanguagePicker";
 import InterviewCall from "./InterviewCall";
+import MaintenanceReports from "./MaintenanceReports";
 import './responsive.css'
 
 const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
@@ -6964,6 +6965,8 @@ function AdminDashboard({ adminKey, onBack }) {
       )}
 
       <AdminAnalytics adminKey={adminKey} />
+
+      <MaintenanceReports apiBase={API_BASE} adminKey={adminKey} />
 
       <PendingRecruiters adminKey={adminKey} />
       <AllRecruiters adminKey={adminKey} />
