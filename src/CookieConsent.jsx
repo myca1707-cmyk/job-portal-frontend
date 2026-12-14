@@ -66,7 +66,7 @@ function CookieConsent() {
       }}
     >
       <p style={{ margin: 0, fontSize: "0.9rem", flex: "1 1 300px" }}>
-        We use cookies to improve your experience on our site. By continuing to browse, you agree to our use of cookies. Read our{" "}
+        We use essential storage to keep the site working. With your permission, we'd also like to use Google Analytics cookies to understand how the site is used. Nothing is loaded unless you click Accept. Read our{" "}
         <Link to="/privacy-policy" style={{ color: "#fff", textDecoration: "underline" }}>
           Privacy Policy
         </Link>{" "}
@@ -84,18 +84,18 @@ function CookieConsent() {
             cursor: "pointer",
           }}
         >
-          Decline
+          Decline analytics
         </button>
         <button
           onClick={handleAccept}
           className="btn-primary"
           style={{ padding: "0.5rem 1rem", borderRadius: "4px", cursor: "pointer" }}
         >
-          Accept
+          Accept analytics
         </button>
       </div>
     </div>
   );
 }
 
-export default CookieConsent;
+export default CookieConsent;

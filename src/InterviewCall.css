@@ -676,3 +676,8 @@
 @keyframes ic-alert-in {
   from { opacity: 0; transform: translateY(-6px); }
 }
+
+.ic-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
+.ic-consent input { width: 17px; height: 17px; margin-top: 1px; accent-color: #7C3AED; flex: 0 0 auto; }
+.ic-consent a { color: inherit; text-decoration: underline; }
+.ic-primary:disabled { opacity: 0.5; cursor: not-allowed; }

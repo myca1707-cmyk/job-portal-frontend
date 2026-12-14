@@ -91,6 +91,7 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
   const [notes, setNotes] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
   const [saving, setSaving] = useState(false);
+  const [proctorConsent, setProctorConsent] = useState(false); // candidate must agree before joining
   const [alerts, setAlerts] = useState([]);       // candidate: Natasha's on-screen warnings
   const [integrity, setIntegrity] = useState([]); // recruiter: live log of the candidate's warnings
 
@@ -650,10 +651,20 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
               <p className="ic-note ic-proctor-note">
                 This interview is proctored. Please sit alone, keep facing the camera and stay on this page.
                 Natasha will remind you if you turn away, and the recruiter sees these reminders.
+                The check runs on your device; your video is not uploaded or recorded.
               </p>
             )}
+            {!isRecruiter && phase === "precheck" && (
+              <label className="ic-consent">
+                <input type="checkbox" checked={proctorConsent} onChange={(e) => setProctorConsent(e.target.checked)} />
+                <span>
+                  I agree to camera and activity checks during this interview (
+                  <a href="/privacy-policy#p-proctor" target="_blank" rel="noopener noreferrer">Privacy Policy</a>).
+                </span>
+              </label>
+            )}
             <div className="ic-actions">
-              {phase === "precheck" && <button type="button" className="ic-primary" onClick={join}>Join interview</button>}
+              {phase === "precheck" && <button type="button" className="ic-primary" onClick={join} disabled={!isRecruiter && !proctorConsent}>Join interview</button>}
               {phase === "lobby" && isRecruiter && peerPresent && (
                 <button type="button" className="ic-primary" onClick={startInterview}>Start interview</button>
               )}
@@ -805,4 +816,4 @@ export default function InterviewCall({ roomToken, role, token, interviewId, api
       )}
     </div>
   );
-}
+}

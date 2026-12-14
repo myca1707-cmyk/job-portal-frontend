@@ -94,3 +94,7 @@
   .na-cam ~ .na-chat { padding-right: 18px; padding-bottom: 130px; }
   .na-options, .na-actions, .na-progress, .na-error { margin-left: 0; }
 }
+
+.na-consent { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 13.5px; font-weight: 600; color: #1E1B4B; cursor: pointer; }
+.na-consent input { width: 17px; height: 17px; margin-top: 1px; accent-color: #7C3AED; flex: 0 0 auto; }
+.na-primary:disabled { opacity: 0.5; cursor: not-allowed; }

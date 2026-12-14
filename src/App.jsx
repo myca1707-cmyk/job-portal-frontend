@@ -1983,7 +1983,7 @@ function LoginForm({ endpoint, label, onLogin, role }) {
   );
 }
 
-const PRIVACY_POLICY_VERSION = "2026-08"; // keep in sync with the "Last updated" date on PrivacyPolicy/TermsOfService
+const PRIVACY_POLICY_VERSION = "2026-12"; // keep in sync with LEGAL_INFO.version / lastUpdated in LegalPages.jsx
 
 function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, setConsentMarketing, error }) {
   const [infoOpen, setInfoOpen] = useState(false);
@@ -2014,6 +2014,8 @@ function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, 
           <li><strong>Password</strong> — stored securely, used only to log you in.</li>
           <li><strong>Resume, skills, and profile details</strong> you add later — used to match you to relevant jobs.</li>
           <li><strong>Email address</strong> — used to send account and application updates. Newsletter emails only if you opt in below.</li>
+          <li><strong>Who sees it</strong> — only approved recruiters can view your profile; your phone and email are hidden in search results and shown only when a recruiter opens your full profile. We never sell your data.</li>
+          <li><strong>Your rights</strong> — you can access, correct or delete your data, withdraw consent, nominate someone, or complain to our Grievance Officer or the Data Protection Board of India.</li>
         </ul>
       )}
 
@@ -2029,10 +2031,10 @@ function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, 
           <span style={{ fontSize: 9.5, fontWeight: 700, padding: "2px 7px", borderRadius: 999, letterSpacing: "0.03em", marginRight: 6, background: "#FBEAF0", color: "#993556" }}>
             REQUIRED
           </span>
-          I have read and agree to the{" "}
+          I confirm I am 18 years of age or older. I have read and agree to the{" "}
           <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> and{" "}
           <Link to="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</Link>, and consent to
-          Coretech Talents processing my personal data to create and manage my account.
+          Coretech Talents processing my personal data for the purposes described there.
         </label>
       </div>
 
@@ -2055,7 +2057,7 @@ function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, 
       <p style={{ fontSize: 11, color: "#9D9AB8", lineHeight: 1.6, margin: "0.75rem 0 0", paddingTop: "0.75rem", borderTop: "1px solid #EFEEF9" }}>
         Your consent choices are recorded with a timestamp when you sign up. You can withdraw
         consent, ask what data we hold, or request deletion of your account any time — see{" "}
-        <Link to="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service, Section 9</Link>{" "}
+        <Link to="/privacy-policy#p-rights" target="_blank" rel="noopener noreferrer">Your rights in our Privacy Policy</Link>{" "}
         or contact us.
       </p>
 
@@ -3244,7 +3246,7 @@ function PostJobForm({ token, onPosted }) {
                 caste, religion, sex, gender identity, sexual orientation, disability, marital
                 status, age, or other protected characteristics, per our{" "}
                 <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">
-                  Terms of Service, Section 7
+                  Terms of Service, Section 5
                 </a>.
               </label>
             </div>

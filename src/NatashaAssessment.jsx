@@ -57,6 +57,7 @@ export default function NatashaAssessment({ jobId, token, apiBase, candidateName
   const finishedRef = useRef(false);
   const runRef = useRef(null);
 
+  const [proctorConsent, setProctorConsent] = useState(false);
   const [candidateName, setCandidateName] = useState(givenName || "");
   const first = (candidateName || "").split(" ")[0] || "there";
 
@@ -269,13 +270,17 @@ export default function NatashaAssessment({ jobId, token, apiBase, candidateName
                     <li>Stay on this page. Switching tabs or apps is recorded.</li>
                     <li>After {info.max_warnings} warnings I'll submit your answers automatically.</li>
                   </ul>
-                  <span className="na-soft">Your video stays on your device. Only the warnings are shared with the recruiter.</span>
+                  <span className="na-soft">Your video stays on your device. Only the warnings are shared with the recruiter and kept for 90 days. See our <a href="/privacy-policy#p-proctor" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
+                  <label className="na-consent">
+                    <input type="checkbox" checked={proctorConsent} onChange={(e) => setProctorConsent(e.target.checked)} />
+                    <span>I agree to camera and activity checks during this assessment.</span>
+                  </label>
                 </Bubble>
               )}
               <Bubble>You get one attempt, and the timer starts when you press Start. Ready?</Bubble>
               {error && <p className="na-error">{error}</p>}
               <div className="na-actions">
-                <button type="button" className="na-btn na-primary" disabled={phase === "camera"} onClick={begin}>
+                <button type="button" className="na-btn na-primary" disabled={phase === "camera" || (info.proctoring && !proctorConsent)} onClick={begin}>
                   {phase === "camera" ? "Starting camera..." : info.proctoring ? "Turn on camera and start" : "Start assessment"}
                 </button>
                 <button type="button" className="na-btn" onClick={() => onClose(false)}>Take it later</button>
