@@ -1,22 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Proctor, PROCTOR_MESSAGES, STATUS_LABELS } from "./proctor";
 import "./NatashaAssessment.css";
+import NatashaAvatar from "./NatashaAvatar";
 
 // Full-screen chat where Natasha runs the recruiter's screening assessment.
 // Props: jobId, token, apiBase, candidateName, onClose(finished:boolean)
 
 function Avatar({ size = 34 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="na-avatar">
-      <circle cx="24" cy="24" r="24" fill="#5B4BDB" />
-      <circle cx="21" cy="17" r="7" fill="#fff" />
-      <path d="M8 41c0-9 6-15 13-15s13 6 13 15" fill="#fff" />
-      <rect x="26" y="24" width="12" height="15" rx="1.5" fill="#1B1A24" />
-      <line x1="29" y1="29" x2="35" y2="29" stroke="#fff" strokeWidth="1.2" />
-      <line x1="29" y1="32.5" x2="35" y2="32.5" stroke="#fff" strokeWidth="1.2" />
-      <line x1="29" y1="36" x2="33" y2="36" stroke="#fff" strokeWidth="1.2" />
-    </svg>
-  );
+  return <NatashaAvatar size={size} className="na-avatar" />;
 }
 
 function fmtTime(sec) {
