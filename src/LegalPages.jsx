@@ -14,7 +14,7 @@ const LEGAL_INFO = {
   website: "https://www.coretechtalents.com",
   address: "Hosur, Krishnagiri District, Tamil Nadu, India", // add your full street address + PIN
   supportEmail: "info@coretechtalents.com",
-  grievanceOfficer: "VIMALRAJA M",
+  grievanceOfficer: "", // ▶ ADD a real person's name (can be you) — required by the IT Rules
   grievanceEmail: "info@coretechtalents.com", // ideally a separate inbox, e.g. grievance@coretechtalents.com
   grievancePhone: "", // optional, e.g. "+91 98xxxxxxxx"
   jurisdiction: "Hosur / Krishnagiri, Tamil Nadu",
@@ -182,7 +182,7 @@ export function PrivacyPolicy() {
               <tr>
                 <td>Candidates</td>
                 <td>Name, email, mobile number, password (stored encrypted), location, confirmation that you are 18+, education, work experience, current company, skills, current and expected salary, notice period, languages known and mother tongue, profile photo (optional), resume file</td>
-                <td>You</td>
+                <td>You, or our team when you share your details with us in person (see note below)</td>
               </tr>
               <tr>
                 <td>Candidates</td>
@@ -212,6 +212,13 @@ export function PrivacyPolicy() {
           are saved in your browser so you can continue later, and are not uploaded to us (clear your browser
           data or use "Start over" to remove them). Your language choice (English, Tamil, Kannada or Telugu),
           cookie choice and sign-in session are also stored in your browser.
+        </p>
+        <p className="legal-note">
+          <strong>Details you give our team in person:</strong> if you share your details with us at a walk-in
+          drive, campus event or by phone, our team may add them to a candidate profile for you. That profile stays
+          hidden from all recruiters until you open the email we send, check your details, agree to this policy and
+          set a password. You can also choose "Delete my details" from that email. If you don't confirm within 30
+          days, we delete the details.
         </p>
         <p className="legal-note">
           Please do not upload sensitive details that a job doesn't need, such as Aadhaar, PAN, bank details,
@@ -273,6 +280,7 @@ export function PrivacyPolicy() {
             <tbody>
               <tr><td>Your profile and resume</td><td>Until you delete your account, or after 3 years without any login (we email you 48 hours before deletion)</td></tr>
               <tr><td>Applications, scores, interview records</td><td>Up to 2 years after the job closes, so recruiters can complete hiring and handle disputes</td></tr>
+              <tr><td>Details added by our team that you haven't confirmed</td><td>30 days, then deleted automatically</td></tr>
               <tr><td>Proctoring warning events</td><td>90 days after the assessment or interview</td></tr>
               
               <tr><td>Security logs, login records, consent records</td><td>At least 1 year, as the DPDP Rules require</td></tr>

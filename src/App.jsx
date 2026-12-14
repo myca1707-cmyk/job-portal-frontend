@@ -22,6 +22,10 @@ import { AssessmentBuilder, AssessmentRanking } from "./RecruiterAssessment";
 import LanguagePicker from "./i18n/LanguagePicker";
 import InterviewCall from "./InterviewCall";
 import MaintenanceReports from "./MaintenanceReports";
+import AdminCandidates from "./AdminCandidates";
+import AdminJobs from "./AdminJobs";
+import InviteAccept from "./InviteAccept";
+import "./AdminConsole.css";
 import './responsive.css'
 
 const API_BASE = "https://job-portal-backend-production-6d9d.up.railway.app";
@@ -629,7 +633,7 @@ function SplashScreen() {
   );
 }
 
-function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, onHome }) {
+function Hero({ onOpenPortal, onAbout, onServices, onNewsletter, onHome }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   function go(fn) {
@@ -647,7 +651,7 @@ function Hero({ onOpenPortal, onAdminAccess, onAbout, onServices, onNewsletter, 
   return (
     <header className="site-nav">
       <div className="site-nav-inner">
-        <div className="brand site-brand" onClick={onAdminAccess} style={{ cursor: "pointer" }}>
+        <div className="brand site-brand" onClick={onHome} style={{ cursor: "pointer" }}>
           <img src={logo} alt="Coretech Talents" className="brand-mark" />
           <div className="brand-name">CoreTech Talents</div>
         </div>
@@ -6026,23 +6030,70 @@ function AdminLogin({ onLogin }) {
   }
 
   return (
-    <div className="auth-wrap" style={{ maxWidth: 480, margin: "0 auto" }}>
-      <div className="auth-head">
-        <p className="auth-eyebrow">Restricted</p>
-        <h1>Super admin log in</h1>
-      </div>
-      <div className="form-card">
-      <form onSubmit={handleSubmit}>
-        <div className="field">
-          <label htmlFor="admin-passkey">Admin passkey</label>
-          <input id="admin-passkey" type="password" value={key} onChange={(e) => setKey(e.target.value)} required />
-        </div>
-        {error && <p className="msg-error">{error}</p>}
-        <button type="submit" className="btn-primary auth-submit" disabled={loading}>
+    <div className="acl-wrap">
+      <form className="acl-card" onSubmit={handleSubmit}>
+        <img src={logo} alt="" className="acl-logo" />
+        <small>Restricted area</small>
+        <h1>CoreTech Console</h1>
+        <p>Super admin access only.</p>
+        <label htmlFor="admin-passkey">Admin passkey</label>
+        <input id="admin-passkey" type="password" autoComplete="current-password" value={key} onChange={(e) => setKey(e.target.value)} required autoFocus />
+        {error && <div className="ac-msg err">{error}</div>}
+        <button type="submit" className="ac-btn acl-submit" disabled={loading}>
           {loading ? "Verifying..." : "Log in"}
         </button>
+        <span className="acl-note">You'll be logged out when you close this browser.</span>
       </form>
-      </div>
+    </div>
+  );
+}
+
+// Standalone Super Admin page at /admin — not linked from the public site.
+function AdminPage() {
+  const [adminKey, setAdminKey] = useState(() => {
+    try {
+      localStorage.removeItem("admin_key"); // old versions kept the key permanently
+      return sessionStorage.getItem("admin_key");
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "CoreTech Console";
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, nofollow";
+    document.head.appendChild(meta);
+    return () => {
+      document.title = prevTitle;
+      meta.remove();
+    };
+  }, []);
+
+  function login(key) {
+    try {
+      sessionStorage.setItem("admin_key", key);
+    } catch {
+      /* storage blocked: stays logged in for this tab only */
+    }
+    setAdminKey(key);
+  }
+
+  function logout() {
+    try {
+      sessionStorage.removeItem("admin_key");
+    } catch {
+      /* ignore */
+    }
+    setAdminKey(null);
+  }
+
+  if (!adminKey) return <AdminLogin onLogin={login} />;
+  return (
+    <div className="ac-page">
+      <AdminDashboard adminKey={adminKey} onBack={logout} />
     </div>
   );
 }
@@ -6875,10 +6926,22 @@ function AdminAnalytics({ adminKey }) {
   );
 }
 
+const ADMIN_SECTIONS = [
+  ["overview", "Overview", "📊"],
+  ["candidates", "Candidates", "👥"],
+  ["recruiters", "Recruiters", "🏢"],
+  ["jobs", "Jobs", "💼"],
+  ["reports", "Maintenance", "🛡️"],
+  ["contact", "Contact queries", "✉️"],
+];
+
 function AdminDashboard({ adminKey, onBack }) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [section, setSection] = useState("overview");
+  const [pendingCount, setPendingCount] = useState(0);
+  const [importOnOpen, setImportOnOpen] = useState(false);
 
   useEffect(() => {
     fetch(`${API_BASE}/admin/dashboard`, { headers: { "X-Admin-Key": adminKey } })
@@ -6886,42 +6949,121 @@ function AdminDashboard({ adminKey, onBack }) {
       .then((data) => setStats(data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+    fetch(`${API_BASE}/admin/recruiters/pending`, { headers: { "X-Admin-Key": adminKey } })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list) => setPendingCount(Array.isArray(list) ? list.length : 0))
+      .catch(() => {});
   }, [adminKey]);
 
+  function go(key, openImport = false) {
+    setImportOnOpen(openImport);
+    setSection(key);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  const kpis = stats
+    ? [
+        ["Total candidates", stats.total_candidates, "candidates"],
+        ["Total recruiters", stats.total_recruiters, "recruiters"],
+        ["Active jobs", stats.active_jobs, "jobs"],
+        ["Total jobs", stats.total_jobs, "jobs"],
+        ["Applications", stats.total_applications, null],
+        ["Job views", stats.total_views, null],
+      ]
+    : [];
+
   return (
-    <div className="adm-wrap">
-      <div className="adm-head">
-        <div>
-          <p className="auth-eyebrow">Super admin</p>
-          <h1>Platform overview</h1>
+    <div className="ac-shell">
+      <aside className="ac-side">
+        <div className="ac-brand">
+          <small>Super admin</small>
+          <strong>CoreTech Console</strong>
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <nav className="ac-nav">
+          {ADMIN_SECTIONS.map(([key, label, icon]) => (
+            <button key={key} type="button" className={section === key ? "is-active" : ""} onClick={() => go(key)}>
+              <span className="ac-ico" aria-hidden="true">{icon}</span>
+              {label}
+              {key === "recruiters" && pendingCount > 0 && <span className="ac-count">{pendingCount}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="ac-side-foot">
           <LanguagePicker />
-          <button onClick={onBack}>Log out</button>
+          <a className="ac-sitelink" href="/" target="_blank" rel="noopener noreferrer">View website ↗</a>
+          <button type="button" className="ac-logout" onClick={onBack}>Log out</button>
         </div>
-      </div>
+      </aside>
 
-      {loading && <p className="hint">Loading dashboard...</p>}
-      {error && <p className="msg-error">{error}</p>}
-
-      {stats && (
-        <div className="adm-stats">
-          <div className="adm-stat"><p>Total jobs</p><strong>{stats.total_jobs ?? "–"}</strong></div>
-          <div className="adm-stat"><p>Active jobs</p><strong>{stats.active_jobs ?? "–"}</strong></div>
-          <div className="adm-stat"><p>Total applications</p><strong>{stats.total_applications ?? "–"}</strong></div>
-          <div className="adm-stat"><p>Total recruiters</p><strong>{stats.total_recruiters ?? "–"}</strong></div>
-          <div className="adm-stat"><p>Total candidates</p><strong>{stats.total_candidates ?? "–"}</strong></div>
-          <div className="adm-stat"><p>Total views</p><strong>{stats.total_views ?? "–"}</strong></div>
+      <main className="ac-main">
+        <div className="ac-mobile-nav">
+          {ADMIN_SECTIONS.map(([key, label, icon]) => (
+            <button key={key} type="button" className={section === key ? "is-active" : ""} onClick={() => go(key)}>
+              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}
+            </button>
+          ))}
+          <button type="button" onClick={onBack}>Log out</button>
         </div>
-      )}
 
-      <AdminAnalytics adminKey={adminKey} />
+        {section === "overview" && (
+          <>
+            <div className="ac-pagehead">
+              <div>
+                <small>Super admin</small>
+                <h1>Platform overview</h1>
+                <p>How CoreTech Talents is doing today.</p>
+              </div>
+              <button type="button" className="ac-btn" onClick={() => go("candidates", true)}>⬆ Upload candidates</button>
+            </div>
+            {loading && <p className="hint">Loading dashboard...</p>}
+            {error && <p className="msg-error">{error}</p>}
+            {stats && (
+              <div className="ac-kpis">
+                {kpis.map(([label, value, target]) => (
+                  <div className="ac-kpi" key={label}>
+                    <p>{label}</p>
+                    <strong>{value ?? "–"}</strong>
+                    {target && <button type="button" onClick={() => go(target)}>Manage →</button>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {pendingCount > 0 && (
+              <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <span><b>{pendingCount}</b> recruiter{pendingCount === 1 ? " is" : "s are"} waiting for approval.</span>
+                <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("recruiters")}>Review now</button>
+              </div>
+            )}
+            <AdminAnalytics adminKey={adminKey} />
+          </>
+        )}
 
-      <MaintenanceReports apiBase={API_BASE} adminKey={adminKey} />
+        {section === "candidates" && <AdminCandidates apiBase={API_BASE} adminKey={adminKey} startWithImport={importOnOpen} />}
 
-      <PendingRecruiters adminKey={adminKey} />
-      <AllRecruiters adminKey={adminKey} />
-      <ContactQueries adminKey={adminKey} />
+        {section === "recruiters" && (
+          <>
+            <div className="ac-pagehead"><div><small>Companies</small><h1>Recruiters</h1><p>Approve new recruiters and manage existing ones.</p></div></div>
+            <PendingRecruiters adminKey={adminKey} />
+            <AllRecruiters adminKey={adminKey} />
+          </>
+        )}
+
+        {section === "jobs" && <AdminJobs apiBase={API_BASE} adminKey={adminKey} />}
+
+        {section === "reports" && (
+          <>
+            <div className="ac-pagehead"><div><small>Health</small><h1>Maintenance</h1><p>Monthly checks for bugs, security and data privacy.</p></div></div>
+            <MaintenanceReports apiBase={API_BASE} adminKey={adminKey} />
+          </>
+        )}
+
+        {section === "contact" && (
+          <>
+            <div className="ac-pagehead"><div><small>Inbox</small><h1>Contact queries</h1><p>Messages sent through the website contact form.</p></div></div>
+            <ContactQueries adminKey={adminKey} />
+          </>
+        )}
+      </main>
     </div>
   );
 }
@@ -7861,7 +8003,6 @@ function MainApp() {
 
   const [candidateToken, setCandidateToken] = useState(() => localStorage.getItem("candidate_token"));
   const [recruiterToken, setRecruiterToken] = useState(() => localStorage.getItem("recruiter_token"));
-  const [adminKey, setAdminKey] = useState(() => localStorage.getItem("admin_key"));
 
   const [portalOpen, setPortalOpen] = useState(false);
   const [portalInitialRole, setPortalInitialRole] = useState(null);
@@ -7907,12 +8048,6 @@ useEffect(() => {
     setView("jobs");
   }
 
-  function handleAdminLogout() {
-    localStorage.removeItem("admin_key");
-    setAdminKey(null);
-    setView("jobs");
-  }
-
   function openRecruiterPortalForCampus() {
     setPortalInitialRole("recruiter");
     setPortalOpen(true);
@@ -7941,7 +8076,6 @@ useEffect(() => {
     <>
       <Hero
         onOpenPortal={() => { setPortalOpen(true); setView("jobs"); }}
-        onAdminAccess={() => { setView("adminLogin"); setPortalOpen(false); }}
         onAbout={() => { setView("about"); setPortalOpen(false); }}
         onServices={() => { setView("services"); setPortalOpen(false); }}
         onHome={() => { setView("jobs"); setPortalOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}
@@ -8024,22 +8158,6 @@ useEffect(() => {
 
 
 
-        {view === "adminLogin" && !portalOpen && (
-          <>
-            <button className="btn-link" onClick={() => setView("jobs")}>Back to jobs</button>
-            <AdminLogin
-              onLogin={(key) => {
-                localStorage.setItem("admin_key", key);
-                setAdminKey(key);
-                setView("admin");
-              }}
-            />
-          </>
-        )}
-
-        {view === "admin" && !portalOpen && adminKey && (
-          <AdminDashboard adminKey={adminKey} onBack={handleAdminLogout} />
-        )}
 
       </div>
 
@@ -8091,6 +8209,8 @@ function App() {
      <Route path="/terms-of-service" element={<TermsOfService />} />
      <Route path="/disclaimer" element={<DisclaimerPage />} />
      <Route path="/interview/:roomToken" element={<InterviewCallPage />} />
+     <Route path="/invite/:token" element={<InviteAccept apiBase={API_BASE} />} />
+     <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );
 }
