@@ -210,3 +210,36 @@
   .jr-spacer { display: none; }
   .jr-date { margin-left: 0; width: 100%; }
 }
+
+/* Packages (CT tokens) */
+.pk-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.pk-mini { background: #fff; border: 1px solid #E5E7F0; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.pk-mini b { font-family: "Manrope", system-ui, sans-serif; font-size: 15px; color: #1E1B4B; }
+.pk-mini span { font-size: 13px; color: #4338CA; font-weight: 700; }
+.pk-mini small { font-size: 11.5px; color: #64748B; line-height: 1.4; }
+.pk-list { display: flex; flex-direction: column; gap: 12px; }
+.pk-req { border: 1px solid #EEF0F6; border-radius: 16px; padding: 16px 18px; background: #fff; }
+.pk-req-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pk-req-top strong { display: block; font-size: 15.5px; color: #1E1B4B; }
+.pk-req-top span { font-size: 13px; color: #64748B; }
+.pk-date { font-size: 12.5px; color: #94A3B8; }
+.pk-req-mid { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin: 12px 0; }
+.pk-ask { background: #F8F7FF; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 150px; }
+.pk-ask small { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #7C3AED; }
+.pk-ask b { font-family: "Manrope", system-ui, sans-serif; color: #1E1B4B; }
+.pk-note { flex: 1 1 220px; margin: 0; padding: 8px 12px; border-left: 3px solid #C4B5FD; background: #FCFCFF; font-size: 14px; color: #334155; border-radius: 0 10px 10px 0; }
+.pk-decide { display: grid; grid-template-columns: 260px 1fr; gap: 10px; align-items: end; }
+.pk-decide label { display: flex; flex-direction: column; gap: 4px; font: 700 12.5px "Inter", system-ui, sans-serif; color: #1E1B4B; }
+.pk-decide select, .pk-decide input, .pk-inline input, .pk-inline select { border: 1px solid #E5E7F0; border-radius: 10px; padding: 9px 10px; font: 500 13.5px "Inter", system-ui, sans-serif; background: #fff; min-width: 0; }
+.pk-hint { margin: 8px 0 0; font-size: 12.5px; color: #64748B; }
+.pk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.pk-of { color: #94A3B8; font-size: 12.5px; }
+.pk-manage td { background: #FAFAFF !important; }
+.pk-manage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pk-manage-grid small { display: block; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #7C3AED; margin-bottom: 6px; }
+.pk-inline { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-inline input { width: 120px; }
+@media (max-width: 900px) {
+  .pk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pk-decide, .pk-manage-grid { grid-template-columns: 1fr; }
+}

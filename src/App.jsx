@@ -25,7 +25,10 @@ import MaintenanceReports from "./MaintenanceReports";
 import AdminCandidates from "./AdminCandidates";
 import AdminJobs from "./AdminJobs";
 import AdminJobReports from "./AdminJobReports";
+import AdminPackages from "./AdminPackages";
 import ReportJobButton from "./ReportJob";
+import RecruiterPackages, { LockedFeature, TokenChip, TokenConfirm } from "./RecruiterPackages";
+import { TAB_FEATURE, refreshPlanEverywhere, useRecruiterPlan } from "./recruiterPlan";
 import InviteAccept from "./InviteAccept";
 import "./AdminConsole.css";
 import './responsive.css'
@@ -3486,6 +3489,27 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
   const [updating, setUpdating] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
+  const [contact, setContact] = useState(applicant.unlocked ? { email: applicant.email, mobile: applicant.mobile_number } : null);
+  const [confirming, setConfirming] = useState(null); // "unlock" | "resume"
+  const [unlocking, setUnlocking] = useState(false);
+
+  async function unlockContact() {
+    setUnlocking(true);
+    setError("");
+    try {
+      const res = await fetch(`${API_BASE}/candidates/${applicant.candidate_id}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Couldn't open this profile");
+      setContact({ email: data.email, mobile: data.mobile_number || data.phone });
+      refreshPlanEverywhere();
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    } finally {
+      setUnlocking(false);
+    }
+  }
 
   async function updateStatus(newStatus) {
     setUpdating(true);
@@ -3507,14 +3531,22 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
     }
   }
 
-  async function handleDownloadResume() {
+  async function handleDownloadResume(confirmed = false) {
+    if (!contact && confirmed !== true) {
+      setConfirming("resume");
+      return;
+    }
     setError("");
     setDownloading(true);
     try {
       const res = await fetch(`${API_BASE}/jobs/${jobId}/applicants/${applicant.application_id}/resume`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error("Failed to download resume");
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.detail || "Failed to download resume");
+      }
+      if (!contact) unlockContact();
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3621,10 +3653,30 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
       <div className="form-card" style={{ maxWidth: 420, width: "90%" }} onClick={(e) => e.stopPropagation()}>
         <button className="btn-link" style={{ float: "right" }} onClick={onClose}>✕</button>
         <h2>{applicant.name}</h2>
-        <p className="card-meta" style={{ marginTop: "0.5rem" }}>
-          {applicant.email}
-          {applicant.mobile_number && ` · ${applicant.mobile_number}`}
-        </p>
+        {contact ? (
+          <p className="card-meta" style={{ marginTop: "0.5rem" }}>
+            {contact.email}
+            {contact.mobile && ` · ${contact.mobile}`}
+          </p>
+        ) : (
+          <button type="button" className="btn-link" style={{ marginTop: "0.5rem", padding: 0, fontWeight: 700 }} disabled={unlocking} onClick={() => setConfirming("unlock")}>
+            {unlocking ? "Opening..." : "🔓 Show contact & full profile · 1 CT token"}
+          </button>
+        )}
+        {confirming && (
+          <TokenConfirm
+            name={applicant.name}
+            balance={null}
+            busy={unlocking}
+            onCancel={() => setConfirming(null)}
+            onConfirm={async () => {
+              const what = confirming;
+              setConfirming(null);
+              if (what === "resume") await handleDownloadResume(true);
+              else await unlockContact();
+            }}
+          />
+        )}
         <p className="card-meta" style={{ marginTop: "0.35rem" }}>
           Skills: {applicant.skills} · Relevance: {applicant.relevance}
         </p>
@@ -3640,7 +3692,7 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           <button disabled={updating || applicant.status === "rejected"} onClick={() => updateStatus("rejected")} style={{ color: "#B3261E" }}>
             {applicant.status === "rejected" ? "Rejected" : "Reject"}
           </button>
-          <button onClick={handleDownloadResume} disabled={downloading}>
+          <button onClick={() => handleDownloadResume()} disabled={downloading}>
             {downloading ? "Downloading..." : "Download Resume"}
           </button>
           <button onClick={() => setShowSchedule((s) => !s)}>Schedule interview</button>
@@ -5443,7 +5495,10 @@ function CandidateProfileDetail({ candidateId, token, onBack }) {
         if (!res.ok) throw new Error(data.detail || "Could not load this candidate");
         return data;
       })
-      .then((data) => setProfile(data))
+      .then((data) => {
+        setProfile(data);
+        if (data.tokens_charged) refreshPlanEverywhere();
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [candidateId, token]);
@@ -5727,7 +5782,7 @@ function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume
 
       <div className="cs-card-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <button className="cs-btn cs-btn-primary" onClick={() => onViewProfile(candidate.id)}>
-          View profile
+          {candidate.unlocked ? "View profile ✓" : "View profile · 1 CT"}
         </button>
         <button
           className="cs-btn cs-btn-outline"
@@ -5741,7 +5796,7 @@ function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume
   );
 }
 
-function CandidateSearch({ token }) {
+function CandidateSearch({ token, tokensLeft }) {
   const EMPTY_FILTERS = {
     q: "",
     min_experience: "",
@@ -5758,6 +5813,12 @@ function CandidateSearch({ token }) {
   const [downloadingId, setDownloadingId] = useState(null);
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pendingOpen, setPendingOpen] = useState(null); // { candidate, run }
+
+  function guard(candidate, run) {
+    if (candidate.unlocked) return run();
+    setPendingOpen({ candidate, run });
+  }
   const [sort, setSort] = useState("relevance");
   const [showFilters, setShowFilters] = useState(false);
   const PAGE_SIZE = 10;
@@ -5811,7 +5872,7 @@ function CandidateSearch({ token }) {
   const hasActiveFilters = Object.values(filters).some((v) => v !== "");
 
   async function handleDownloadResume(candidate, e) {
-    e.stopPropagation();
+    if (e) e.stopPropagation();
     setError("");
     setDownloadingId(candidate.id);
     try {
@@ -5829,6 +5890,8 @@ function CandidateSearch({ token }) {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
+      setResults((rs) => rs.map((r) => (r.id === candidate.id ? { ...r, unlocked: true } : r)));
+      refreshPlanEverywhere();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -5861,7 +5924,10 @@ function CandidateSearch({ token }) {
       <CandidateProfileDetail
         candidateId={selectedCandidateId}
         token={token}
-        onBack={() => setSelectedCandidateId(null)}
+        onBack={() => {
+          setResults((rs) => rs.map((r) => (r.id === selectedCandidateId ? { ...r, unlocked: true } : r)));
+          setSelectedCandidateId(null);
+        }}
       />
     );
   }
@@ -5981,11 +6047,19 @@ function CandidateSearch({ token }) {
                 key={candidate.id}
                 candidate={candidate}
                 token={token}
-                onViewProfile={setSelectedCandidateId}
-                onDownloadResume={handleDownloadResume}
+                onViewProfile={() => guard(candidate, () => setSelectedCandidateId(candidate.id))}
+                onDownloadResume={(c, e) => { if (e) e.stopPropagation(); guard(c, () => handleDownloadResume(c)); }}
                 downloadingId={downloadingId}
               />
             ))}
+            {pendingOpen && (
+              <TokenConfirm
+                name={pendingOpen.candidate.full_name}
+                balance={tokensLeft}
+                onCancel={() => setPendingOpen(null)}
+                onConfirm={() => { const run = pendingOpen.run; setPendingOpen(null); run(); }}
+              />
+            )}
           </div>
 
           {totalPages > 1 && (
@@ -6555,6 +6629,7 @@ const RECRUITER_UI_CSS = `
 `;
 
 const RECRUITER_VIEW_TITLES = {
+  packages: ["Packages & tokens", "Your CT token balance and package"],
   dashboard: ["Dashboard", "Track every job post and where each applicant stands"],
   searchCandidates: ["Candidate search", "Find candidates by skill, role and experience"],
   postJob: ["Post a job", "Describe the role and start receiving applicants"],
@@ -6565,6 +6640,7 @@ const RECRUITER_VIEW_TITLES = {
 
 function RecruiterShell({ token, onLogout }) {
   const [view, setView] = useState("dashboard");
+  const { data: planData, plan, refresh: refreshPlan } = useRecruiterPlan(API_BASE, token);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   useEffect(() => {
@@ -6581,8 +6657,17 @@ function RecruiterShell({ token, onLogout }) {
     { key: "postJob", label: "Post a job", short: "Post", icon: "M12 5v14M5 12h14" },
     { key: "recruiterInterviews", label: "Interviews", short: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
     { key: "campusExploration", label: "Campus", short: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
+    { key: "packages", label: "Packages & tokens", short: "Plan", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5" },
     { key: "profile", label: "Company profile", short: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
   ];
+  const isLocked = (key) => Boolean(plan && TAB_FEATURE[key] && !plan.features.includes(TAB_FEATURE[key]));
+  const lockedPanel = (key) => (
+    <LockedFeature
+      label={(tabs.find((t) => t.key === key) || {}).label}
+      plan={plan}
+      onOpenPackages={() => setView("packages")}
+    />
+  );
 
   const [title, subtitle] = RECRUITER_VIEW_TITLES[view] || ["", ""];
 
@@ -6590,10 +6675,11 @@ function RecruiterShell({ token, onLogout }) {
     <>
       {view === "profile" && <RecruiterProfile token={token} />}
       {view === "dashboard" && <RecruiterDashboard token={token} onSessionExpired={onLogout} />}
-      {view === "searchCandidates" && <CandidateSearch token={token} />}
-      {view === "postJob" && <PostJobPage token={token} />}
-      {view === "campusExploration" && <CampusExplorationPage />}
-      {view === "recruiterInterviews" && <RecruiterInterviews token={token} apiBase={API_BASE} />}
+      {view === "searchCandidates" && (isLocked(view) ? lockedPanel(view) : <CandidateSearch token={token} tokensLeft={plan ? plan.tokens_balance : null} />)}
+      {view === "postJob" && (isLocked(view) ? lockedPanel(view) : <PostJobPage token={token} />)}
+      {view === "campusExploration" && (isLocked(view) ? lockedPanel(view) : <CampusExplorationPage />)}
+      {view === "recruiterInterviews" && (isLocked(view) ? lockedPanel(view) : <RecruiterInterviews token={token} apiBase={API_BASE} />)}
+      {view === "packages" && <RecruiterPackages apiBase={API_BASE} token={token} planData={planData} onChanged={refreshPlan} />}
     </>
   );
 
@@ -6609,7 +6695,10 @@ function RecruiterShell({ token, onLogout }) {
         >
           <img src={logo} alt="" style={{ width: 30, height: 30, borderRadius: 6, background: "#fff" }} />
           <span style={{ color: "#fff", fontFamily: "'Manrope',sans-serif", fontWeight: 800, fontSize: 16 }}>CoreTech Talents</span>
-          <span style={{ marginLeft: "auto" }}><LanguagePicker variant="dark" compact /></span>
+          <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
+            <TokenChip plan={plan} dark onClick={() => setView("packages")} />
+            <LanguagePicker variant="dark" compact />
+          </span>
           <button
             onClick={onLogout}
             style={{
@@ -6679,6 +6768,7 @@ function RecruiterShell({ token, onLogout }) {
                 <path d={tab.icon} />
               </svg>
               <span>{tab.label}</span>
+              {isLocked(tab.key) && <span aria-label="locked" style={{ marginLeft: "auto", fontSize: 12 }}>🔒</span>}
             </button>
           ))}
         </nav>
@@ -6697,9 +6787,12 @@ function RecruiterShell({ token, onLogout }) {
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
-          {view !== "postJob" && (
-            <button className="rs-post-btn" onClick={() => setView("postJob")}>+ Post a job</button>
-          )}
+          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            <TokenChip plan={plan} onClick={() => setView("packages")} />
+            {view !== "postJob" && !isLocked("postJob") && (
+              <button className="rs-post-btn" onClick={() => setView("postJob")}>+ Post a job</button>
+            )}
+          </div>
         </header>
         <div className="rs-content">{content}</div>
       </div>
@@ -6933,6 +7026,7 @@ const ADMIN_SECTIONS = [
   ["overview", "Overview", "📊"],
   ["candidates", "Candidates", "👥"],
   ["recruiters", "Recruiters", "🏢"],
+  ["packages", "Packages", "🪙"],
   ["jobs", "Jobs", "💼"],
   ["jobreports", "Job reports", "🚩"],
   ["reports", "Maintenance", "🛡️"],
@@ -6947,6 +7041,7 @@ function AdminDashboard({ adminKey, onBack }) {
   const [pendingCount, setPendingCount] = useState(0);
   const [importOnOpen, setImportOnOpen] = useState(false);
   const [reportCount, setReportCount] = useState(0);
+  const [packageCount, setPackageCount] = useState(0);
 
   useEffect(() => {
     fetch(`${API_BASE}/admin/dashboard`, { headers: { "X-Admin-Key": adminKey } })
@@ -6961,6 +7056,10 @@ function AdminDashboard({ adminKey, onBack }) {
     fetch(`${API_BASE}/admin/job-reports/summary`, { headers: { "X-Admin-Key": adminKey } })
       .then((res) => (res.ok ? res.json() : null))
       .then((sum) => setReportCount(sum ? sum.new : 0))
+      .catch(() => {});
+    fetch(`${API_BASE}/admin/packages/summary`, { headers: { "X-Admin-Key": adminKey } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((sum) => setPackageCount(sum ? sum.pending : 0))
       .catch(() => {});
   }, [adminKey]);
 
@@ -6995,6 +7094,7 @@ function AdminDashboard({ adminKey, onBack }) {
               {label}
               {key === "recruiters" && pendingCount > 0 && <span className="ac-count">{pendingCount}</span>}
               {key === "jobreports" && reportCount > 0 && <span className="ac-count">{reportCount}</span>}
+              {key === "packages" && packageCount > 0 && <span className="ac-count">{packageCount}</span>}
             </button>
           ))}
         </nav>
@@ -7009,7 +7109,7 @@ function AdminDashboard({ adminKey, onBack }) {
         <div className="ac-mobile-nav">
           {ADMIN_SECTIONS.map(([key, label, icon]) => (
             <button key={key} type="button" className={section === key ? "is-active" : ""} onClick={() => go(key)}>
-              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}
+              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}{key === "packages" && packageCount > 0 ? ` (${packageCount})` : ""}
             </button>
           ))}
           <button type="button" onClick={onBack}>Log out</button>
@@ -7036,6 +7136,12 @@ function AdminDashboard({ adminKey, onBack }) {
                     {target && <button type="button" onClick={() => go(target)}>Manage →</button>}
                   </div>
                 ))}
+              </div>
+            )}
+            {packageCount > 0 && (
+              <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", borderColor: "#DDD6FE", background: "#F5F3FF" }}>
+                <span>🪙 <b>{packageCount}</b> package request{packageCount === 1 ? "" : "s"} waiting for your approval.</span>
+                <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("packages")}>Review requests</button>
               </div>
             )}
             {reportCount > 0 && (
@@ -7065,6 +7171,8 @@ function AdminDashboard({ adminKey, onBack }) {
         )}
 
         {section === "jobs" && <AdminJobs apiBase={API_BASE} adminKey={adminKey} />}
+
+        {section === "packages" && <AdminPackages apiBase={API_BASE} adminKey={adminKey} onCountChange={setPackageCount} />}
 
         {section === "jobreports" && <AdminJobReports apiBase={API_BASE} adminKey={adminKey} onCountChange={setReportCount} />}
 
