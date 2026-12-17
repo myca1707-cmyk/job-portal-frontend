@@ -32,6 +32,8 @@ import { TAB_FEATURE, refreshPlanEverywhere, useRecruiterPlan } from "./recruite
 import InviteAccept from "./InviteAccept";
 import PrivacyCenter, { TermsGate, DataRequestPage } from "./PrivacyCenter";
 import AdminPrivacy from "./AdminPrivacy";
+import { OfferLetterEditor, OfferPage } from "./OfferLetters";
+import RecruiterInsights from "./RecruiterInsights";
 import "./AdminConsole.css";
 import './responsive.css'
 
@@ -3491,8 +3493,26 @@ function ApplicantRow({ applicant, jobId, token, onStatusChanged }) {
   );
 }
 
+const REJECTION_REASONS = [
+  ["skills_mismatch", "Skills don't match"],
+  ["experience", "Not enough experience"],
+  ["salary", "Salary expectation too high"],
+  ["location", "Location / relocation"],
+  ["notice_period", "Notice period too long"],
+  ["assessment", "Didn't clear the assessment"],
+  ["interview", "Interview performance"],
+  ["no_show", "Didn't attend the interview"],
+  ["candidate_withdrew", "Candidate withdrew"],
+  ["offer_declined", "Declined our offer"],
+  ["position_filled", "Position already filled"],
+  ["other", "Other"],
+];
+
 function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChanged }) {
   const [updating, setUpdating] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [offerOpen, setOfferOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [contact, setContact] = useState(applicant.unlocked ? { email: applicant.email, mobile: applicant.mobile_number } : null);
@@ -3517,14 +3537,14 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
     }
   }
 
-  async function updateStatus(newStatus) {
+  async function updateStatus(newStatus, reason = null) {
     setUpdating(true);
     setError("");
     try {
       const res = await fetch(`${API_BASE}/jobs/${jobId}/applicants/${applicant.application_id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify(reason ? { status: newStatus, reason } : { status: newStatus }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Failed to update status");
@@ -3695,9 +3715,12 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           {currentIndex < PIPELINE_STAGES.length - 1 && applicant.status !== "rejected" && (
             <button disabled={updating} onClick={() => updateStatus(PIPELINE_STAGES[currentIndex + 1])} className="btn-primary">Advance →</button>
           )}
-          <button disabled={updating || applicant.status === "rejected"} onClick={() => updateStatus("rejected")} style={{ color: "#B3261E" }}>
+          <button disabled={updating || applicant.status === "rejected"} onClick={() => { setRejectReason(""); setRejectOpen(true); }} style={{ color: "#B3261E" }}>
             {applicant.status === "rejected" ? "Rejected" : "Reject"}
           </button>
+          {["interview", "offer", "hired"].includes(normalizedStatus) && (
+            <button onClick={() => setOfferOpen(true)} className={normalizedStatus === "interview" ? "" : "btn-primary"}>📄 Offer letter</button>
+          )}
           <button onClick={() => handleDownloadResume()} disabled={downloading}>
             {downloading ? "Downloading..." : "Download Resume"}
           </button>
@@ -3752,9 +3775,36 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
             </button>
           </div>
         )}
+        {rejectOpen && (
+          <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem", borderTop: "1px solid #E4E3EF", paddingTop: "0.75rem" }}>
+            <label className="hint" htmlFor="reject-reason">Why are you rejecting {applicant.name}? (only you see this, in Hiring insights)</label>
+            <select id="reject-reason" value={rejectReason} onChange={(e) => setRejectReason(e.target.value)}>
+              <option value="">Choose a reason</option>
+              {REJECTION_REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+            <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
+              <button type="button" onClick={() => setRejectOpen(false)} disabled={updating}>Cancel</button>
+              <button type="button" disabled={updating || !rejectReason} onClick={() => updateStatus("rejected", rejectReason)} style={{ color: "#fff", background: "#B3261E", borderColor: "#B3261E" }}>
+                {updating ? "Saving..." : "Reject applicant"}
+              </button>
+            </div>
+          </div>
+        )}
+        {normalizedStatus === "interview" && !rejectOpen && (
+          <p className="hint" style={{ marginTop: "0.5rem" }}>Selected? Create an offer letter. Sending it moves {applicant.name} to the Offer stage.</p>
+        )}
         {ivMessage && <p className="hint" style={{ marginTop: "0.5rem" }}>{ivMessage}</p>}
         {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
       </div>
+      {offerOpen && (
+        <OfferLetterEditor
+          apiBase={API_BASE}
+          token={token}
+          applicationId={applicant.application_id}
+          onClose={() => setOfferOpen(false)}
+          onChanged={(stage) => { if (stage === "offer" && !["offer", "hired"].includes(normalizedStatus)) onStatusChanged(applicant.application_id, "offer"); }}
+        />
+      )}
     </div>
   );
 }
@@ -6641,6 +6691,7 @@ const RECRUITER_UI_CSS = `
 const RECRUITER_VIEW_TITLES = {
   packages: ["Packages & tokens", "Your CT token balance and package"],
   dashboard: ["Dashboard", "Track every job post and where each applicant stands"],
+  insights: ["Hiring insights", "Trends, hiring and rejection analysis for your jobs"],
   searchCandidates: ["Candidate search", "Find candidates by skill, role and experience"],
   postJob: ["Post a job", "Describe the role and start receiving applicants"],
   campusExploration: ["Campus", "Explore colleges and courses for campus hiring"],
@@ -6664,6 +6715,7 @@ function RecruiterShell({ token, onLogout }) {
 
   const tabs = [
     { key: "dashboard", label: "Dashboard", short: "Home", icon: "M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 6h7v10h-7V10ZM4 13h7v7H4v-7Z" },
+    { key: "insights", label: "Hiring insights", short: "Insights", icon: "M4 20V10m6 10V4m6 16v-7m4 7H2" },
     { key: "searchCandidates", label: "Candidate search", short: "Search", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-5.6-5.6" },
     { key: "postJob", label: "Post a job", short: "Post", icon: "M12 5v14M5 12h14" },
     { key: "recruiterInterviews", label: "Interviews", short: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
@@ -6687,6 +6739,7 @@ function RecruiterShell({ token, onLogout }) {
     <>
       {view === "profile" && <RecruiterProfile token={token} />}
       {view === "dashboard" && <RecruiterDashboard token={token} onSessionExpired={onLogout} />}
+      {view === "insights" && <RecruiterInsights apiBase={API_BASE} token={token} />}
       {view === "searchCandidates" && (isLocked(view) ? lockedPanel(view) : <CandidateSearch token={token} tokensLeft={plan ? plan.tokens_balance : null} />)}
       {view === "postJob" && (isLocked(view) ? lockedPanel(view) : <PostJobPage token={token} />)}
       {view === "campusExploration" && (isLocked(view) ? lockedPanel(view) : <CampusExplorationPage />)}
@@ -8124,6 +8177,7 @@ function App() {
      <Route path="/interview/:roomToken" element={<InterviewCallPage />} />
      <Route path="/invite/:token" element={<InviteAccept apiBase={API_BASE} />} />
      <Route path="/data-request" element={<DataRequestPage apiBase={API_BASE} />} />
+     <Route path="/offer/:token" element={<OfferPage apiBase={API_BASE} />} />
      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );

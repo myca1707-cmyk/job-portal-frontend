@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import "./CandidateJobs.css";
 import NatashaAssessment from "./NatashaAssessment";
 import ReportJobButton from "./ReportJob";
+import { CandidateOffers } from "./OfferLetters";
 
 // Candidate dashboard: "Jobs" and "Applications" screens in the home-page theme
 // (navy hero, violet accents, eyebrow labels, stat tiles).
@@ -492,6 +493,8 @@ export function CandidateApplications({ token, apiBase, onBrowse, onInterviews }
           { value: loading ? "–" : count("offer"), label: "Offers" },
         ]}
       />
+
+      <CandidateOffers apiBase={apiBase} token={token} />
 
       {pendingTests.length > 0 && (
         <div className="cj-callout">
