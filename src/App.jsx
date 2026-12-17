@@ -30,6 +30,8 @@ import ReportJobButton from "./ReportJob";
 import RecruiterPackages, { LockedFeature, TokenChip, TokenConfirm } from "./RecruiterPackages";
 import { TAB_FEATURE, refreshPlanEverywhere, useRecruiterPlan } from "./recruiterPlan";
 import InviteAccept from "./InviteAccept";
+import PrivacyCenter, { TermsGate, DataRequestPage } from "./PrivacyCenter";
+import AdminPrivacy from "./AdminPrivacy";
 import "./AdminConsole.css";
 import './responsive.css'
 
@@ -1992,7 +1994,7 @@ function LoginForm({ endpoint, label, onLogin, role }) {
   );
 }
 
-const PRIVACY_POLICY_VERSION = "2026-12"; // keep in sync with LEGAL_INFO.version / lastUpdated in LegalPages.jsx
+const PRIVACY_POLICY_VERSION = "2026-12-17"; // keep in sync with LEGAL_VERSION in the backend (app/core/legal.py)
 
 function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, setConsentMarketing, error }) {
   const [infoOpen, setInfoOpen] = useState(false);
@@ -2120,6 +2122,8 @@ function CandidateSignupForm({ onSuccess }) {
           marketing_consent: consentMarketing,
           consent_given_at: new Date().toISOString(),
           privacy_policy_version: PRIVACY_POLICY_VERSION,
+          accepted_terms: consentRequired,
+          age_confirmed: consentRequired,
         }),
       });
 
@@ -2226,6 +2230,8 @@ function RecruiterSignupForm({ onSuccess }) {
           marketing_consent: consentMarketing,
           consent_given_at: new Date().toISOString(),
           privacy_policy_version: PRIVACY_POLICY_VERSION,
+          accepted_terms: consentRequired,
+          age_confirmed: consentRequired,
         }),
       });
 
@@ -4535,6 +4541,7 @@ function DeleteAccountFlow({ token, endpoint, description, requirePassword = fal
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("");
+  const [doneText, setDoneText] = useState("");
 
   const handleConfirmDelete = () => {
     setDeleting(true);
@@ -4551,6 +4558,8 @@ function DeleteAccountFlow({ token, endpoint, description, requirePassword = fal
           const data = await res.json().catch(() => ({}));
           throw new Error(typeof data.detail === "string" ? data.detail : "Failed to delete account");
         }
+        const data = await res.json().catch(() => ({}));
+        setDoneText(typeof data.detail === "string" ? data.detail : "");
         setStep("success");
       })
       .catch((err) => setError(err.message))
@@ -4576,7 +4585,8 @@ function DeleteAccountFlow({ token, endpoint, description, requirePassword = fal
         <h2>Delete account</h2>
       </div>
       <p className="cp-muted">
-        {description || "This permanently removes your profile, resume and all your applications. Recruiters will no longer see you."}
+        {description || "This permanently removes your profile, resume and all your applications. Recruiters will no longer see you."}{" "}
+        Your account is hidden straight away and erased after 30 days, so you can log in and change your mind until then.
       </p>
       <button type="button" className="cp-btn cp-btn-danger-outline" onClick={() => { setConfirmText(""); setStep("confirm"); }}>
         Delete my account
@@ -4587,7 +4597,7 @@ function DeleteAccountFlow({ token, endpoint, description, requirePassword = fal
           <div className="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-del-title" onClick={(e) => e.stopPropagation()}>
             <h3 id="cp-del-title">Delete your account?</h3>
             <p className="cp-muted">
-              {description || "Your profile, resume and applications will be removed for good."} This can't be undone.
+              {description || "Your profile, resume and applications will be removed for good."} It's erased after 30 days, and after that it can't be undone.
             </p>
             <label className="cp-label" htmlFor="cp-del-confirm">
               {requirePassword ? "Enter your password to confirm" : <>Type <strong>DELETE</strong> to confirm</>}
@@ -4620,8 +4630,8 @@ function DeleteAccountFlow({ token, endpoint, description, requirePassword = fal
       {step === "success" && createPortal(
         <div style={overlay}>
           <div className="cp-modal" role="dialog" aria-modal="true" style={{ textAlign: "center" }}>
-            <h3>Account deleted</h3>
-            <p className="cp-muted">Your account and all its data have been removed. You'll now be signed out.</p>
+            <h3>Account scheduled for deletion</h3>
+            <p className="cp-muted">{doneText || "Your account will be permanently deleted in 30 days."} You'll now be signed out.</p>
             <button type="button" className="cp-btn cp-btn-primary" onClick={handleReturnHome}>Return to home</button>
           </div>
         </div>,
@@ -6636,6 +6646,7 @@ const RECRUITER_VIEW_TITLES = {
   campusExploration: ["Campus", "Explore colleges and courses for campus hiring"],
   recruiterInterviews: ["Interviews", "Schedule and run interviews with shortlisted candidates"],
   profile: ["Company profile", "How candidates see your company"],
+  privacy: ["Privacy & data", "Your consents, your data and your account"],
 };
 
 function RecruiterShell({ token, onLogout }) {
@@ -6659,6 +6670,7 @@ function RecruiterShell({ token, onLogout }) {
     { key: "campusExploration", label: "Campus", short: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
     { key: "packages", label: "Packages & tokens", short: "Plan", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5" },
     { key: "profile", label: "Company profile", short: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
+    { key: "privacy", label: "Privacy & data", short: "Privacy", icon: "M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4" },
   ];
   const isLocked = (key) => Boolean(plan && TAB_FEATURE[key] && !plan.features.includes(TAB_FEATURE[key]));
   const lockedPanel = (key) => (
@@ -6680,6 +6692,8 @@ function RecruiterShell({ token, onLogout }) {
       {view === "campusExploration" && (isLocked(view) ? lockedPanel(view) : <CampusExplorationPage />)}
       {view === "recruiterInterviews" && (isLocked(view) ? lockedPanel(view) : <RecruiterInterviews token={token} apiBase={API_BASE} />)}
       {view === "packages" && <RecruiterPackages apiBase={API_BASE} token={token} planData={planData} onChanged={refreshPlan} />}
+      {view === "privacy" && <PrivacyCenter apiBase={API_BASE} token={token} role="recruiter" onLogout={onLogout} />}
+      <TermsGate apiBase={API_BASE} token={token} onLogout={onLogout} onOpenPrivacy={() => setView("privacy")} />
     </>
   );
 
@@ -6807,6 +6821,7 @@ const CANDIDATE_VIEW_TITLES = {
   myApplications: ["My applications", "Track where each application stands"],
   myInterviews: ["My interviews", "Upcoming and past interviews"],
   myResume: ["My resume", "Upload or update the resume recruiters see"],
+  privacy: ["Privacy & data", "Who sees your profile, your data and your account"],
 };
 
 function CandidateShell({ token, onLogout }) {
@@ -6827,6 +6842,7 @@ function CandidateShell({ token, onLogout }) {
     { key: "myApplications", label: "Applications", short: "Applied", icon: "M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14l-7-3-7 3V5a2 2 0 0 1 2-2Z" },
     { key: "myInterviews", label: "Interviews", short: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
     { key: "myResume", label: "Resume", short: "Resume", icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 8H8m8 4H8m4-8H8" },
+    { key: "privacy", label: "Privacy & data", short: "Privacy", icon: "M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4" },
   ];
 
   const [title, subtitle] = CANDIDATE_VIEW_TITLES[view] || ["", ""];
@@ -6845,6 +6861,8 @@ function CandidateShell({ token, onLogout }) {
       )}
       {view === "myInterviews" && <MyInterviews token={token} apiBase={API_BASE} onBack={() => setView("profile")} />}
       {view === "myResume" && <MyResume token={token} onBack={() => setView("profile")} />}
+      {view === "privacy" && <PrivacyCenter apiBase={API_BASE} token={token} role="candidate" onLogout={onLogout} />}
+      <TermsGate apiBase={API_BASE} token={token} onLogout={onLogout} onOpenPrivacy={() => setView("privacy")} />
     </>
   );
 
@@ -7029,6 +7047,7 @@ const ADMIN_SECTIONS = [
   ["packages", "Packages", "🪙"],
   ["jobs", "Jobs", "💼"],
   ["jobreports", "Job reports", "🚩"],
+  ["privacy", "Privacy & DPDP", "🔐"],
   ["reports", "Maintenance", "🛡️"],
   ["contact", "Contact queries", "✉️"],
 ];
@@ -7042,6 +7061,7 @@ function AdminDashboard({ adminKey, onBack }) {
   const [importOnOpen, setImportOnOpen] = useState(false);
   const [reportCount, setReportCount] = useState(0);
   const [packageCount, setPackageCount] = useState(0);
+  const [privacyCount, setPrivacyCount] = useState(0);
 
   useEffect(() => {
     fetch(`${API_BASE}/admin/dashboard`, { headers: { "X-Admin-Key": adminKey } })
@@ -7060,6 +7080,10 @@ function AdminDashboard({ adminKey, onBack }) {
     fetch(`${API_BASE}/admin/packages/summary`, { headers: { "X-Admin-Key": adminKey } })
       .then((res) => (res.ok ? res.json() : null))
       .then((sum) => setPackageCount(sum ? sum.pending : 0))
+      .catch(() => {});
+    fetch(`${API_BASE}/privacy/admin/overview`, { headers: { "X-Admin-Key": adminKey } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((o) => setPrivacyCount(o ? o.requests_open + o.incidents_open : 0))
       .catch(() => {});
   }, [adminKey]);
 
@@ -7095,6 +7119,7 @@ function AdminDashboard({ adminKey, onBack }) {
               {key === "recruiters" && pendingCount > 0 && <span className="ac-count">{pendingCount}</span>}
               {key === "jobreports" && reportCount > 0 && <span className="ac-count">{reportCount}</span>}
               {key === "packages" && packageCount > 0 && <span className="ac-count">{packageCount}</span>}
+              {key === "privacy" && privacyCount > 0 && <span className="ac-count">{privacyCount}</span>}
             </button>
           ))}
         </nav>
@@ -7109,7 +7134,7 @@ function AdminDashboard({ adminKey, onBack }) {
         <div className="ac-mobile-nav">
           {ADMIN_SECTIONS.map(([key, label, icon]) => (
             <button key={key} type="button" className={section === key ? "is-active" : ""} onClick={() => go(key)}>
-              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}{key === "packages" && packageCount > 0 ? ` (${packageCount})` : ""}
+              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}{key === "packages" && packageCount > 0 ? ` (${packageCount})` : ""}{key === "privacy" && privacyCount > 0 ? ` (${privacyCount})` : ""}
             </button>
           ))}
           <button type="button" onClick={onBack}>Log out</button>
@@ -7150,6 +7175,12 @@ function AdminDashboard({ adminKey, onBack }) {
                 <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("jobreports")}>Review reports</button>
               </div>
             )}
+            {privacyCount > 0 && (
+              <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", borderColor: "#FECACA", background: "#FEF2F2" }}>
+                <span>🔐 <b>{privacyCount}</b> open privacy request{privacyCount === 1 ? "" : "s"} or breach incident{privacyCount === 1 ? "" : "s"}. Requests must be answered within 15 days.</span>
+                <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("privacy")}>Open Privacy &amp; DPDP</button>
+              </div>
+            )}
             {pendingCount > 0 && (
               <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                 <span><b>{pendingCount}</b> recruiter{pendingCount === 1 ? " is" : "s are"} waiting for approval.</span>
@@ -7175,6 +7206,8 @@ function AdminDashboard({ adminKey, onBack }) {
         {section === "packages" && <AdminPackages apiBase={API_BASE} adminKey={adminKey} onCountChange={setPackageCount} />}
 
         {section === "jobreports" && <AdminJobReports apiBase={API_BASE} adminKey={adminKey} onCountChange={setReportCount} />}
+
+        {section === "privacy" && <AdminPrivacy apiBase={API_BASE} adminKey={adminKey} />}
 
         {section === "reports" && (
           <>
@@ -8090,6 +8123,7 @@ function App() {
      <Route path="/disclaimer" element={<DisclaimerPage />} />
      <Route path="/interview/:roomToken" element={<InterviewCallPage />} />
      <Route path="/invite/:token" element={<InviteAccept apiBase={API_BASE} />} />
+     <Route path="/data-request" element={<DataRequestPage apiBase={API_BASE} />} />
      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );

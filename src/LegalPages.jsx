@@ -14,12 +14,12 @@ const LEGAL_INFO = {
   website: "https://www.coretechtalents.com",
   address: "Hosur, Krishnagiri District, Tamil Nadu, India", // add your full street address + PIN
   supportEmail: "info@coretechtalents.com",
-  grievanceOfficer: "", // ▶ ADD a real person's name (can be you) — required by the IT Rules
+  grievanceOfficer: "VIMALRAJA M", // required by the IT Rules
   grievanceEmail: "info@coretechtalents.com", // ideally a separate inbox, e.g. grievance@coretechtalents.com
   grievancePhone: "", // optional, e.g. "+91 98xxxxxxxx"
   jurisdiction: "Hosur / Krishnagiri, Tamil Nadu",
-  version: "2.0",
-  lastUpdated: "14 December 2026",
+  version: "2.1", // backend LEGAL_VERSION 2026-12-17
+  lastUpdated: "17 December 2026",
   // Service providers that process data for us (DPDP "Data Processors")
   processors: [
     { name: "Railway", role: "Backend servers, database and uploaded files (such as resumes)" },
@@ -278,12 +278,13 @@ export function PrivacyPolicy() {
           <table className="legal-table">
             <thead><tr><th>Data</th><th>How long</th></tr></thead>
             <tbody>
-              <tr><td>Your profile and resume</td><td>Until you delete your account, or after 3 years without any login (we email you 48 hours before deletion)</td></tr>
+              <tr><td>Your profile and resume</td><td>Until you delete your account, or after 1 year without any activity (we email you at least 30 days before deletion)</td></tr>
+              <tr><td>Accounts you ask us to delete</td><td>Hidden straight away and erased after 30 days. You can log in during those 30 days to keep your account</td></tr>
               <tr><td>Applications, scores, interview records</td><td>Up to 2 years after the job closes, so recruiters can complete hiring and handle disputes</td></tr>
               <tr><td>Details added by our team that you haven't confirmed</td><td>30 days, then deleted automatically</td></tr>
               <tr><td>Proctoring warning events</td><td>90 days after the assessment or interview</td></tr>
               
-              <tr><td>Security logs, login records, consent records</td><td>At least 1 year, as the DPDP Rules require</td></tr>
+              <tr><td>Security logs, login records, consent records, records of who opened your profile</td><td>At least 1 year, as the DPDP Rules require (access records: 2 years)</td></tr>
             </tbody>
           </table>
         </div>
@@ -292,18 +293,18 @@ export function PrivacyPolicy() {
 
       <Section id="p-rights" n="8" title="Your rights">
         <div className="legal-rights">
-          <div className="legal-right"><h3>Know</h3><p>Get a summary of your data, how we use it and who we have shared it with.</p></div>
+          <div className="legal-right"><h3>Know</h3><p>Get a summary of your data, how we use it and who we have shared it with, including which recruiters opened your profile.</p></div>
           <div className="legal-right"><h3>Correct</h3><p>Fix, complete or update your data. You can edit most of it yourself in your profile.</p></div>
           <div className="legal-right"><h3>Delete</h3><p>Ask us to delete your account and data once it is no longer needed for the purpose you gave it for.</p></div>
           <div className="legal-right"><h3>Withdraw</h3><p>Withdraw consent at any time. It is as easy as giving it.</p></div>
           <div className="legal-right"><h3>Nominate</h3><p>Name a person who can use these rights for you if you die or cannot act yourself.</p></div>
           <div className="legal-right"><h3>Complain</h3><p>Complain to our Grievance Officer. If you're not satisfied, you can go to the Data Protection Board of India.</p></div>
         </div>
-        <p>To use any right, email <a href={"mailto:" + I.grievanceEmail}>{I.grievanceEmail}</a> from your registered email address. You can also edit your profile or delete your account yourself. We may ask you to confirm your identity first. We will respond within a reasonable time, and never later than 90 days.</p>
+        <p>After you log in, open <strong>Privacy &amp; data</strong> to download your data, see who opened your profile, change your consents or delete your account yourself. You can also use our <Link to="/data-request">data request form</Link> or email <a href={"mailto:" + I.grievanceEmail}>{I.grievanceEmail}</a> from your registered email address. We may ask you to confirm your identity first. We acknowledge requests within 24 hours and aim to resolve them within 15 days, and never later than 90 days.</p>
       </Section>
 
       <Section id="p-withdraw" n="9" title="Withdrawing consent">
-        <p>You can withdraw consent at any time by deleting your account from your profile (Delete account), or by emailing our Grievance Officer. You can turn off newsletter emails or analytics cookies separately. After you withdraw:</p>
+        <p>You can withdraw consent at any time in <strong>Privacy &amp; data</strong>: turn off <em>Show my profile to recruiters</em>, or delete your account. You can also email our Grievance Officer. You can turn off job alerts, newsletter emails or analytics cookies separately. After you withdraw:</p>
         <ul className="legal-list">
           <li>We stop processing your data and ask our service providers to stop too, within a reasonable time.</li>
           <li>Your profile disappears from recruiter search.</li>
@@ -408,7 +409,8 @@ export function TermsOfService() {
           <li>Recruiter accounts are active only after our team approves them. We may ask for proof of your company and role.</li>
           <li>Post only real, current vacancies, with honest details about the role, location and pay.</li>
           <li><strong>Never charge candidates money</strong> for applications, interviews, training, uniforms or "security deposits". Doing so means your account is closed immediately and may be reported to the police.</li>
-          <li>Use candidate data only to hire for your own vacancies. Don't sell it, scrape it, bulk-download it or use it for marketing. Delete it when you no longer need it.</li>
+          <li>Use candidate data only to hire for your own vacancies. Don't sell it, scrape it, bulk-download it or use it for marketing. Delete downloaded resumes and candidate details when the hiring for that vacancy is over.</li>
+          <li>We record every time you open a candidate's full profile or download a resume, and candidates can see which recruiters opened their profile.</li>
           <li>Follow Indian employment and anti-discrimination laws. Don't reject candidates because of religion, caste, gender, disability or similar grounds where the law forbids it.</li>
           <li>You are responsible for your assessment questions, answer keys, marks and screening requirements. They must be related to the job and must not be discriminatory.</li>
           <li>Scores, rankings and proctoring warnings are aids. Don't reject a candidate on them alone without a fair look at the application.</li>
