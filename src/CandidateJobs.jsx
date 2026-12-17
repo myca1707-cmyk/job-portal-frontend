@@ -3,6 +3,7 @@ import "./CandidateJobs.css";
 import NatashaAssessment from "./NatashaAssessment";
 import ReportJobButton from "./ReportJob";
 import { CandidateOffers } from "./OfferLetters";
+import { BenefitBadges, JobExtrasView } from "./JobExtras";
 
 // Candidate dashboard: "Jobs" and "Applications" screens in the home-page theme
 // (navy hero, violet accents, eyebrow labels, stat tiles).
@@ -145,6 +146,7 @@ function JobTile({ job, match, applied, st, onOpen, onApply }) {
           {skills.length > 4 && <span className="is-more">+{skills.length - 4}</span>}
         </div>
       )}
+      <BenefitBadges job={job} />
 
       <div className="cj-job-foot">
         <span className="cj-posted">{job.domain ? `${job.domain} · ` : ""}Posted {timeAgo(job.created_at)}</span>
@@ -199,6 +201,7 @@ function JobDrawer({ job, match, applied, st, onApply, onClose, token, apiBase }
 
           <h4>About the role</h4>
           {paragraphs.length ? paragraphs.map((p, i) => <p key={i} className="cj-desc">{p}</p>) : <p className="cj-desc">No description provided.</p>}
+          <JobExtrasView job={job} compact />
         </div>
 
         <div className="cj-drawer-foot">
@@ -292,7 +295,7 @@ export function CandidateJobs({ token, apiBase }) {
       <Hero
         eyebrow="Jobs · Verified companies only"
         title="Find your next role."
-        sub="Openings from approved employers across manufacturing, industrial and corporate teams."
+        sub="Openings from approved employers across IT, engineering, manufacturing and business teams."
         stats={[
           { value: loading ? "–" : jobs.length, label: "Open roles" },
           { value: loading ? "–" : companies, label: "Companies hiring" },

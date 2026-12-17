@@ -8,19 +8,19 @@ const MESSAGES = [
     key: "jobseeker",
     label: "Job seeker",
     text:
-      "Hi! 👋 Looking for a job? Try CoreTech Talents — a free job portal for manufacturing, industrial and corporate jobs around Hosur and Tamil Nadu.\n\n✅ Free profile in 2 minutes\n✅ Free resume builder\n✅ Apply and track your applications\n\nJoin here: {url}",
+      "Hi! 👋 Looking for a job? Try CoreTech Talents — a free job portal for IT and non-IT jobs across Hosur, Tamil Nadu and India.\n\n✅ Free profile in 2 minutes\n✅ Free resume builder\n✅ Apply and track your applications\n\nJoin here: {url}",
   },
   {
     key: "employer",
     label: "Employer",
     text:
-      "Hiring? 🏭 CoreTech Talents helps companies find skilled people — from ITI and diploma holders to engineers and office staff.\n\n✅ Post jobs for free\n✅ Search verified candidate profiles\n✅ Screening tests and online interviews\n\nStart here: {url}",
+      "Hiring? 💼 CoreTech Talents helps companies find skilled people — from software developers and engineers to ITI holders, sales and office staff.\n\n✅ Post jobs for free\n✅ Search verified candidate profiles\n✅ Screening tests and online interviews\n\nStart here: {url}",
   },
   {
     key: "student",
     label: "Student",
     text:
-      "🎓 Finishing college, ITI or polytechnic? CoreTech Talents connects freshers with companies hiring around Hosur and Tamil Nadu. Build a free resume and apply in minutes: {url}",
+      "🎓 Finishing engineering, arts & science, ITI or polytechnic? CoreTech Talents connects freshers with IT and non-IT companies across Tamil Nadu and India. Build a free resume and apply in minutes: {url}",
   },
 ];
 
@@ -51,7 +51,7 @@ function ReferFriend() {
         preview={{
           eyebrow: "Free job portal",
           title: "CoreTech Talents",
-          meta: ["Manufacturing", "Industrial", "Corporate jobs", "Tamil Nadu"],
+          meta: ["IT jobs", "Non-IT jobs", "Freshers", "Across India"],
         }}
       />
     </>

@@ -962,6 +962,7 @@ button:disabled {
 .ab-section { padding-top: 36px; scroll-margin-top: 140px; }
 .ab-section > h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 18px; }
 .ab-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ab-cards.ab-cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ab-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: border-color 0.15s ease, transform 0.15s ease; }
 .ab-card:hover { border-color: #C9C4EF; transform: translateY(-2px); }
 .ab-icon { width: 44px; height: 44px; border-radius: 12px; background: #ECEAFD; color: #3F31B5; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
@@ -995,7 +996,7 @@ button:disabled {
 .ab-cta-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 10px; background: var(--blue-600); color: #fff; font-weight: 700; text-decoration: none; }
 .ab-cta-btn:hover { background: var(--blue-700); color: #fff; }
 @media (max-width: 900px) {
-  .ab-cards { grid-template-columns: 1fr; }
+  .ab-cards, .ab-cards.ab-cards-4 { grid-template-columns: 1fr; }
   .ab-steps { grid-template-columns: 1fr 1fr; }
   .ab-vm { grid-template-columns: 1fr; }
 }

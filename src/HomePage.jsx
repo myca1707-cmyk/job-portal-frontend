@@ -13,16 +13,16 @@ export default function HomePage({ onPostJob, onBrowseJobs, onLogin }) {
             <h1 className="ct-h1">
               Hiring, built for{" "}
               <span className="ct-accent">
-                how manufacturing
+                how IT and
                 <br />
-                and corporate teams
+                non-IT teams
               </span>{" "}
               actually work.
             </h1>
             <p className="ct-hero-sub">
-              CoreTech Talents connects industrial, manufacturing, and corporate
-              employers with verified candidates — from shop floor to head
-              office — in one pipeline.
+              CoreTech Talents connects employers with verified candidates for
+              every kind of role — software and IT, engineering, manufacturing,
+              sales, office and support — in one pipeline.
             </p>
             <div className="ct-hero-actions">
               <button className="ct-btn ct-btn-primary" onClick={onPostJob}>
@@ -226,8 +226,8 @@ export default function HomePage({ onPostJob, onBrowseJobs, onLogin }) {
                 CoreTech Talents
               </div>
               <p>
-                Connecting manufacturing, industrial, and corporate employers
-                with candidates across Tamil Nadu.
+                Connecting IT and non-IT employers with candidates across
+                Tamil Nadu and India.
               </p>
             </div>
             <div className="ct-foot-col">

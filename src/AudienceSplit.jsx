@@ -24,7 +24,7 @@ export default function AudienceSplit({
           <h2 className="audience-panel__headline">Want to get placed?</h2>
           <p className="audience-panel__support">
             Build your profile, upload your resume, and get matched with
-            manufacturing and corporate roles across India.
+            IT and non-IT roles across India.
           </p>
           <button
             className="audience-panel__cta audience-panel__cta--candidate"

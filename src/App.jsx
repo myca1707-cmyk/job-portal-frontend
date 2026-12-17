@@ -34,6 +34,8 @@ import PrivacyCenter, { TermsGate, DataRequestPage } from "./PrivacyCenter";
 import AdminPrivacy from "./AdminPrivacy";
 import { LetterChip, LetterResponses, OfferLetterEditor, OfferPage, VerifyLetterBox, VerifyLetterPage } from "./OfferLetters";
 import RecruiterInsights from "./RecruiterInsights";
+import { JobExtrasView, ResponsibilitiesField, ShiftBenefitsFields } from "./JobExtras";
+import { ProfileStrength, ProfileViews } from "./CandidateBoost";
 import "./AdminConsole.css";
 import './responsive.css'
 
@@ -75,24 +77,29 @@ function AboutSection() {
 
   const services = [
     {
-      title: "Manufacturing & industrial hiring",
-      body: "Machinists, CNC and VMC operators, setters, maintenance, quality and production roles for plants and workshops.",
+      title: "IT & technology hiring",
+      body: "Software developers, testers, cloud, data, IT support and ITES roles, from freshers to tech leads.",
+      icon: "M3 5h18v11H3zM8 21h8M12 16v5",
+    },
+    {
+      title: "Manufacturing & engineering hiring",
+      body: "CNC and VMC operators, setters, maintenance, quality, production and design engineers for plants and workshops.",
       icon: "M3 21h18M5 21V9l5 3V9l5 3V5l4 2v14",
     },
     {
-      title: "Corporate & support roles",
-      body: "HR, operations, accounts, IT and other functions that keep a growing business running.",
+      title: "Corporate & business roles",
+      body: "Sales, HR, accounts, operations, customer support and admin roles that keep a growing business running.",
       icon: "M4 7h16v13H4zM9 7V4h6v3M4 12h16",
     },
     {
       title: "Campus hiring",
-      body: "Connecting employers with engineering, polytechnic, ITI and arts & science colleges for fresher drives.",
+      body: "Connecting employers with engineering, arts & science, polytechnic and ITI colleges for fresher drives.",
       icon: "M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5",
     },
   ];
 
   const steps = [
-    ["Understand the need", "We start with the role, the shift, the machines and the skills you actually need — not just a job title."],
+    ["Understand the need", "We start with the role, the skills, the tools or machines, and the work mode or shift you actually need — not just a job title."],
     ["Find the right people", "We search our candidate pool and network, and screen for the skills and experience the role requires."],
     ["Shortlist and interview", "You see a focused shortlist and schedule interviews directly on the portal."],
     ["Join and follow up", "We stay in touch with both sides until the candidate has joined and settled in."],
@@ -121,10 +128,10 @@ function AboutSection() {
         <p className="ca-eyebrow">About us</p>
         <h1>Connecting skilled people with the companies <span>that need them.</span></h1>
         <p className="ca-lead">
-          CoreTech Talents is a recruitment and staffing company based in Hosur, Tamil Nadu. We connect skilled talent with
-          manufacturing and corporate organisations across India. Built on hands-on industry knowledge, we specialise in
-          machining, production and industrial roles, as well as corporate support functions. As a lean, founder-led team, we
-          work closely with every client — moving fast without compromising on candidate quality.
+          CoreTech Talents is a recruitment and staffing company based in Hosur, Tamil Nadu. We hire for IT and non-IT roles
+          across India: software and technology, engineering and manufacturing, and business functions such as sales, HR,
+          finance and operations. As a lean, founder-led team, we work closely with every client — moving fast without
+          compromising on candidate quality.
         </p>
         </div>
       </header>
@@ -139,7 +146,7 @@ function AboutSection() {
 
       <section id="about-what" className="ab-section">
         <h2>What we do</h2>
-        <div className="ab-cards">
+        <div className="ab-cards ab-cards-4">
           {services.map((sv) => (
             <article key={sv.title} className="ab-card ca-reveal">
               <div className="ab-icon" aria-hidden="true">
@@ -158,8 +165,8 @@ function AboutSection() {
           <article className="ab-vm-card ab-vm-dark ca-reveal">
             <p className="ab-eyebrow">Our vision</p>
             <p className="ab-vm-text">
-              To become the staffing partner of choice for manufacturing and industrial businesses across India — known for
-              talent pipelines that are fast, reliable and built on genuine relationships with candidates and training
+              To become the staffing partner of choice for businesses across India — from IT and technology companies to
+              manufacturing plants and growing corporates — known for talent pipelines that are fast, reliable and built on genuine relationships with candidates and training
               communities, not one-off transactions.
             </p>
           </article>
@@ -726,7 +733,7 @@ function LandingIntro({ onCandidate, onRecruiter }) {
           <p className="lp-eyebrow">Recruitment &amp; staffing · Hosur, Tamil Nadu</p>
           <h1>Hire skilled talent. Find your next job.</h1>
           <p className="lp-lead">
-            CoreTech Talents connects candidates with manufacturing, industrial and corporate employers across India.
+            CoreTech Talents connects candidates with IT and non-IT employers across India — from software and engineering to manufacturing, sales and office roles.
           </p>
           <div className="lp-actions">
             <button className="lp-btn lp-btn-primary" onClick={onCandidate}>Find a job</button>
@@ -1902,11 +1909,13 @@ function LoginForm({ endpoint, label, onLogin, role }) {
   const [emailTouched, setEmailTouched] = useState(false);
   const [capsOn, setCapsOn] = useState(false);
 
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const isMobileLogin = !email.includes("@") && email.replace(/\D/g, "").length >= 10;
+  const emailValid = isMobileLogin || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const showEmailError = emailTouched && email !== "" && !emailValid;
 
   function friendlyError(status, detail) {
-    if (status === 401 || status === 400) return "That email and password don't match. Check them and try again.";
+    if (status === 400 && detail) return detail;
+    if (status === 401 || status === 400) return "That email / mobile number and password don't match. Check them and try again.";
     if (status === 403) return detail || "Your account isn't active yet. If you've just signed up as a recruiter, wait for our approval email.";
     if (status === 429) return "Too many attempts. Please wait a minute and try again.";
     if (status >= 500) return "Our server is having trouble right now. Please try again in a few minutes.";
@@ -1954,13 +1963,13 @@ function LoginForm({ endpoint, label, onLogin, role }) {
       <h2>{label}</h2>
       <form onSubmit={handleSubmit} noValidate>
         <div className="field">
-          <label htmlFor={`${role}-login-email`}>Email</label>
+          <label htmlFor={`${role}-login-email`}>Email or mobile number</label>
           <input
             id={`${role}-login-email`}
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="you@example.com"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            placeholder="you@example.com or 98765 43210"
             value={email}
             onChange={(e) => { setEmail(e.target.value); setError(""); }}
             onBlur={() => setEmailTouched(true)}
@@ -1969,7 +1978,7 @@ function LoginForm({ endpoint, label, onLogin, role }) {
             className={showEmailError ? "input-bad" : ""}
             required
           />
-          {showEmailError && <p id={`${role}-email-err`} className="field-error">Enter a valid email, like name@example.com</p>}
+          {showEmailError && <p id={`${role}-email-err`} className="field-error">Enter your email (name@example.com) or your 10-digit mobile number</p>}
         </div>
         <div className="field">
           <div className="field-label-row">
@@ -2322,7 +2331,7 @@ const AUTH_COPY = {
     brandTitle: "Your next job is one profile away.",
     brandPoints: [
       "Free profile and resume builder",
-      "Jobs from verified manufacturing and corporate employers",
+      "Jobs from verified IT and non-IT employers",
       "Track every application and interview in one place",
     ],
     login: ["Welcome back", "Log in to see jobs matched to your profile."],
@@ -2957,7 +2966,7 @@ function JobCard({ job, token, onRequireLogin }) {
 
 function PostJobForm({ token, onPosted }) {
   const [step, setStep] = useState(0);
-  const steps = ["Basics", "Description", "Compensation", "Review"];
+  const steps = ["Basics", "Description", "Pay & benefits", "Review"];
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -2970,6 +2979,10 @@ function PostJobForm({ token, onPosted }) {
   const [experienceRequired, setExperienceRequired] = useState("");
   const [salary, setSalary] = useState("");
   const [domain, setDomain] = useState("");
+  const [responsibilities, setResponsibilities] = useState("");
+  const [shift, setShift] = useState("");
+  const [workMode, setWorkMode] = useState("");
+  const [benefits, setBenefits] = useState("");
   const [nonDiscriminationAck, setNonDiscriminationAck] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -3055,11 +3068,19 @@ function PostJobForm({ token, onPosted }) {
           experience_required: experienceRequired || undefined,
           salary: salary || undefined,
           domain: domain || undefined,
+          responsibilities: responsibilities.trim() || undefined,
+          shift: shift || undefined,
+          work_mode: workMode || undefined,
+          benefits: benefits || undefined,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Failed to post job");
+      setResponsibilities("");
+      setShift("");
+      setWorkMode("");
+      setBenefits("");
 
       setTitle("");
       setDescription("");
@@ -3161,6 +3182,7 @@ function PostJobForm({ token, onPosted }) {
               <textarea style={{ ...fieldStyle, minHeight: 140, resize: "vertical" }} value={description} onChange={(e) => setDescription(e.target.value)} onBlur={() => markTouched("description")} placeholder="Describe the role, responsibilities, and what a typical day looks like..." />
               {touched.description && !description.trim() && <p style={errStyle}>Add a short job description.</p>}
             </div>
+            <ResponsibilitiesField value={responsibilities} onChange={setResponsibilities} domain={domain} labelStyle={labelStyle} fieldStyle={fieldStyle} />
             <div style={{ background: "#F2F0FD", borderRadius: 10, padding: "10px 12px", fontSize: 12.5, color: "#3F31B5" }}>
               Candidates read this first — lead with what the role actually involves, not just requirements.
             </div>
@@ -3199,6 +3221,7 @@ function PostJobForm({ token, onPosted }) {
               </div>
               {touched.skills && skillList.length === 0 && <p style={errStyle}>Add at least one skill.</p>}
             </div>
+            <ShiftBenefitsFields workMode={workMode} onWorkMode={setWorkMode} shift={shift} onShift={setShift} benefits={benefits} onBenefits={setBenefits} labelStyle={labelStyle} fieldStyle={fieldStyle} />
           </div>
         )}
 
@@ -3214,6 +3237,10 @@ function PostJobForm({ token, onPosted }) {
               ["Experience", experienceRequired || "—"],
               ["Salary", salary || "Not specified"],
               ["Skills", skillList.join(", ") || "—"],
+              ["Work mode", workMode || "—"],
+              ["Shift / hours", shift || "—"],
+              ["Benefits", benefits ? `${benefits.split(",").length} selected` : "—"],
+              ["Responsibilities", responsibilities.trim() ? `${responsibilities.trim().split(/\n+/).length} listed` : "—"],
             ].map(([k, v]) => (
               <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #E3E2EC", fontSize: 13.5 }}>
                 <span style={{ color: "#6D6B80" }}>{k}</span>
@@ -3349,8 +3376,10 @@ function PostJobForm({ token, onPosted }) {
               </div>
             )}
 
+            <JobExtrasView job={{ responsibilities, shift, work_mode: workMode, benefits }} />
+
             {domain && (
-              <div>
+              <div style={{ marginTop: "1.5rem" }}>
                 <p style={{ fontSize: 14, fontWeight: 700, color: "var(--navy, #100C2E)", margin: "0 0 10px" }}>Industry</p>
                 <span style={{ display: "inline-block", background: "#F6F5FB", border: "1px solid #E3E2EC", color: "#17153B", fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999 }}>{domain}</span>
               </div>
@@ -4032,6 +4061,10 @@ function EditJobModal({ job, token, onClose, onSaved }) {
     experience_required: job.experience_required || "",
     salary: job.salary || "",
     domain: job.domain || "",
+    responsibilities: job.responsibilities || "",
+    shift: job.shift || "",
+    work_mode: job.work_mode || "",
+    benefits: job.benefits || "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -4109,7 +4142,19 @@ function EditJobModal({ job, token, onClose, onSaved }) {
         <input value={form.salary} onChange={handleChange("salary")} style={{ width: "100%", marginBottom: 10 }} />
 
         <label className="hint">Domain</label>
-        <input value={form.domain} onChange={handleChange("domain")} style={{ width: "100%", marginBottom: 16 }} />
+        <input value={form.domain} onChange={handleChange("domain")} style={{ width: "100%", marginBottom: 10 }} />
+
+        <ResponsibilitiesField value={form.responsibilities} domain={form.domain} onChange={(v) => setForm((f) => ({ ...f, responsibilities: v }))} labelStyle={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }} />
+        <ShiftBenefitsFields
+          workMode={form.work_mode}
+          onWorkMode={(v) => setForm((f) => ({ ...f, work_mode: v }))}
+          shift={form.shift}
+          onShift={(v) => setForm((f) => ({ ...f, shift: v }))}
+          benefits={form.benefits}
+          onBenefits={(v) => setForm((f) => ({ ...f, benefits: v }))}
+          labelStyle={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}
+        />
+        <div style={{ height: 8 }} />
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
           <button onClick={onClose} disabled={saving}>Cancel</button>
@@ -4618,6 +4663,7 @@ function calculateProfileCompletion(profile) {
     profile.languages_known,
     profile.preferred_locations,
     profile.institution_name,
+    profile.profile_picture_file,
   ];
   const filled = fields.filter((f) => f !== null && f !== undefined && f !== "").length;
   return Math.round((filled / fields.length) * 100);
@@ -4841,6 +4887,7 @@ function CandidateProfile({ token }) {
     institution_name: "",
     graduation_year: "",
     certifications: "",
+    technical_skills: "",
     linkedin_url: "",
     job_alerts_opt_in: false,
   };
@@ -4874,6 +4921,7 @@ function CandidateProfile({ token }) {
       institution_name: data.institution_name || "",
       graduation_year: data.graduation_year || "",
       certifications: data.certifications || "",
+      technical_skills: data.technical_skills || "",
       linkedin_url: data.linkedin_url || "",
       job_alerts_opt_in: data.job_alerts_opt_in || false,
     });
@@ -4999,6 +5047,19 @@ function CandidateProfile({ token }) {
   const initials = getInitials(profile.full_name);
   const summary = buildProfileSummary(profile);
   const skills = (profile.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const techSkills = (profile.technical_skills || "").split(",").map((s) => s.trim()).filter(Boolean);
+  function openField(id) {
+    if (id === "cp-resume") {
+      document.getElementById("cp-resume")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    setSaveMessage("");
+    setEditing(true);
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); }
+    }, 150);
+  }
   const roleLine = [profile.designation, profile.current_company].filter(Boolean).join(" · ");
   const ctc = formatCtc(profile.current_ctc);
   const quick = [
@@ -5006,16 +5067,6 @@ function CandidateProfile({ token }) {
     { label: "Notice period", value: formatNotice(profile.notice_period) || "—" },
     { label: "Expected", value: (formatCtc(profile.expected_ctc) || "—").replace(/ expected$/, "") },
   ];
-  const missing = [
-    [!profile.designation, "your current role"],
-    [!profile.skills, "skills"],
-    [isBlankValue(profile.years_of_experience), "years of experience"],
-    [!profile.education_level, "education"],
-    [isBlankValue(profile.expected_ctc), "expected salary"],
-    [!profile.notice_period, "notice period"],
-    [!profile.mother_tongue, "mother tongue"],
-    [!profile.preferred_locations, "preferred locations"],
-  ].filter(([m]) => m).map(([, t]) => t);
 
   const details = [
     ["Email", profile.email],
@@ -5132,6 +5183,11 @@ function CandidateProfile({ token }) {
               <input id="cp-skills" value={form.skills} onChange={(e) => handleFormChange("skills", e.target.value)} placeholder="e.g. CNC, Fanuc, GD&T, 5S" />
             </div>
             <div className="field">
+              <label htmlFor="cp-tech">Technical skills <span className="cp-muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+              <input id="cp-tech" maxLength={1000} value={form.technical_skills} onChange={(e) => handleFormChange("technical_skills", e.target.value)} placeholder="Software, tools or machines, e.g. Java, React, AWS, Excel, Tally, AutoCAD, Fanuc CNC" />
+              <p className="cp-muted cp-small" style={{ margin: "4px 0 0" }}>Separate with commas. Recruiters can find you by these.</p>
+            </div>
+            <div className="field">
               <label htmlFor="cp-head">One-line headline</label>
               <input id="cp-head" maxLength={140} value={form.resume_headline} onChange={(e) => handleFormChange("resume_headline", e.target.value)} placeholder="e.g. CNC programmer with 5 years in automotive parts" />
             </div>
@@ -5236,6 +5292,8 @@ function CandidateProfile({ token }) {
       <h2 className="page-title shell-dup-title">My Profile</h2>
       {saveMessage && <p className="msg-success">{saveMessage}</p>}
 
+      <ProfileViews apiBase={API_BASE} token={token} complete={completion >= 100} />
+
       {/* 1. Candidate card */}
       <section className="cp-card">
         <div className="cp-card-top">
@@ -5259,19 +5317,16 @@ function CandidateProfile({ token }) {
           ))}
         </div>
 
-        <div className="cp-progress">
-          <div className="cp-progress-label">
-            <span>Profile {completion}% complete</span>
-            {missing.length > 0 && <span className="cp-muted">Add {missing.slice(0, 3).join(", ")}</span>}
-          </div>
-          <div className="cp-bar" role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
-            <div style={{ width: `${completion}%` }} />
-          </div>
-        </div>
+        <ProfileStrength profile={profile} completion={completion} hasPhoto={Boolean(ownPhoto || profile.profile_picture_file)} onFix={openField} />
 
         {skills.length > 0 && (
           <div className="cp-skills">
             {skills.map((s) => <span key={s}>{s}</span>)}
+          </div>
+        )}
+        {techSkills.length > 0 && (
+          <div className="cp-skills" aria-label="Technical skills">
+            {techSkills.map((s) => <span key={s} style={{ background: "#ECFDF5", color: "#166534", borderColor: "#BBF7D0" }}>{s}</span>)}
           </div>
         )}
       </section>
@@ -5288,7 +5343,9 @@ function CandidateProfile({ token }) {
       </section>
 
       {/* 3. Resume */}
-      <MyResume token={token} embedded onProfileUpdated={(data) => { setProfile(data); fillForm(data); }} />
+      <div id="cp-resume" style={{ scrollMarginTop: 80 }}>
+        <MyResume token={token} embedded onProfileUpdated={(data) => { setProfile(data); fillForm(data); }} />
+      </div>
 
       {/* Details */}
       {details.length > 0 && (
@@ -5757,6 +5814,15 @@ function CandidateProfileDetail({ candidateId, token, onBack }) {
         </section>
       )}
 
+      {split(p.technical_skills).length > 0 && (
+        <section className="cp-section">
+          <div className="cp-section-head"><h2>Technical skills</h2></div>
+          <div className="cp-skills" style={{ marginTop: 0 }}>
+            {split(p.technical_skills).map((s) => <span key={s} style={{ background: "#ECFDF5", color: "#166534", borderColor: "#BBF7D0" }}>{s}</span>)}
+          </div>
+        </section>
+      )}
+
       <div className="cd-grid">
         {sections.filter((sec) => sec.rows.length > 0).map((sec) => (
           <section className="cp-section" key={sec.title}>
@@ -5826,6 +5892,7 @@ function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume
   const skillList = (candidate.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
   const visibleSkills = skillList.slice(0, 4);
   const extra = skillList.length - visibleSkills.length;
+  const techLine = (candidate.technical_skills || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 3).join(", ");
 
   const ctc = formatCtc(candidate.expected_ctc);
   const notice = formatNotice(candidate.notice_period);
@@ -5858,6 +5925,7 @@ function CandidateSearchCard({ candidate, token, onViewProfile, onDownloadResume
       </div>
 
       {candidate.resume_headline && <p className="cs-headline">{candidate.resume_headline}</p>}
+      {techLine && <p className="cs-headline" style={{ fontStyle: "normal" }}><b>Technical:</b> {techLine}</p>}
 
       {incomplete ? (
         <div className="cs-incomplete">
@@ -7877,6 +7945,7 @@ function JobDetailPage() {
         )}
 
         <p className="card-desc">{job.description}</p>
+        <JobExtrasView job={job} />
 
         {skills.length > 0 && (
           <div className="tags">
@@ -7956,7 +8025,7 @@ function CityJobsPage() {
     const previousDesc = metaDesc.getAttribute("content");
     metaDesc.setAttribute(
       "content",
-      `Browse the latest job openings in ${cityName}, Tamil Nadu. Apply directly on Coretech Talents.`
+      `Browse the latest IT and non-IT job openings in ${cityName}, Tamil Nadu. Apply directly on CoreTech Talents.`
     );
 
     return () => {

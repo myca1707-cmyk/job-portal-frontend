@@ -19,12 +19,16 @@ const FAQS = [
     answer: "Please be careful! 🛡️ Genuine employers on CoreTech Talents NEVER ask for money, registration fees, OTPs or bank details. If someone does, don't pay. Tap \"Report job\" on that job so our team can act fast. If you've lost money, call 1930 or visit cybercrime.gov.in right away.",
   },
   {
+    keywords: ["it job", "it jobs", "non it", "non-it", "software", "developer", "programmer", "tester", "it company", "it field", "only factory", "which jobs", "what jobs", "type of jobs", "kind of jobs"],
+    answer: "CoreTech Talents is for both IT and non-IT jobs! 💼 Software, testing, cloud, data and IT support, as well as engineering, manufacturing, sales, HR, accounts, healthcare and office roles. Browse jobs and filter by domain to see what fits you. Hiring? Recruiters can post IT and non-IT jobs for free.",
+  },
+  {
     keywords: ["recruiter", "hire", "hiring", "post a job", "post job", "employer", "company"],
-    answer: "Wonderful, you're hiring! 🏭 Sign up as a Recruiter from \"Log in / Sign up\". Once our team approves your account, you can post jobs, search candidates, set screening tests and schedule interviews, all for free.",
+    answer: "Wonderful, you're hiring! 💼 Sign up as a Recruiter from \"Log in / Sign up\". Once our team approves your account, you can post jobs, search candidates, set screening tests and schedule interviews, all for free.",
   },
   {
     keywords: ["fresher", "freshers", "no experience", "first job", "iti", "diploma", "polytechnic"],
-    answer: "Freshers are very welcome here! 🎓 Create your free profile, add your course and college, and build a neat resume with our free Resume Builder: /services/resume-building. Many companies around Hosur hire ITI, diploma and degree freshers.",
+    answer: "Freshers are very welcome here! 🎓 Create your free profile, add your course and college, and build a neat resume with our free Resume Builder: /services/resume-building. Companies hire IT and non-IT freshers here, from engineering, arts & science, ITI, diploma and degree courses.",
   },
   {
     keywords: ["interview", "schedule", "video call"],
