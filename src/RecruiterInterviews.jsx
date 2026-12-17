@@ -182,7 +182,7 @@ function InterviewRow({ iv, token, apiBase, onChanged }) {
   );
 }
 
-function SlotCard({ slot, token, apiBase, onChanged }) {
+function SlotCard({ slot, token, apiBase, onChanged, onBook }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const mins = Math.round((new Date(slot.end_at) - new Date(slot.start_at)) / 60000);
@@ -210,18 +210,199 @@ function SlotCard({ slot, token, apiBase, onChanged }) {
       <p style={{ margin: "0.5rem 0 0" }}>{formatIST(slot.start_at)} · {mins} min</p>
       <VenueLine iv={slot} />
       {slot.note && <p className="card-meta" style={{ marginTop: "0.35rem" }}>{slot.note}</p>}
-      <p className="hint" style={{ marginTop: "0.5rem" }}>
-        To fill this slot, open an applicant from My Dashboard, choose Schedule interview and pick this slot.
-      </p>
-      <button disabled={busy} onClick={remove} style={{ color: "#B3261E", marginTop: "0.5rem" }}>
-        {busy ? "Removing..." : "Remove slot"}
-      </button>
+      <p className="hint" style={{ marginTop: "0.5rem" }}>Not booked yet. Choose who this interview is with.</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "0.5rem" }}>
+        {onBook && <button className="btn-primary" onClick={() => onBook(slot)}>Book for a candidate</button>}
+        <button disabled={busy} onClick={remove} style={{ color: "#B3261E" }}>
+          {busy ? "Removing..." : "Remove slot"}
+        </button>
+      </div>
       {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
     </div>
   );
 }
 
-function BlockTimeForm({ token, apiBase, preset, onDone, onClose }) {
+const STAGE_NAMES = { applied: "Applied", shortlisted: "Shortlisted", interview: "Interview", offer: "Offer", hired: "Hired" };
+
+// Book an interview with a specific applicant: find them by email, name or Job ID, pick a time,
+// and they get an email invite with a calendar file. The time is blocked on your calendar.
+function BookInterviewForm({ token, apiBase, preset, onDone }) {
+  const slot = preset?.slot || null;
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState(null);
+  const [searching, setSearching] = useState(false);
+  const [picked, setPicked] = useState(null);
+  const [date, setDate] = useState(preset?.date || todayIstKey());
+  const [time, setTime] = useState(preset?.time || "11:00");
+  const [duration, setDuration] = useState(30);
+  const [mode, setMode] = useState(slot ? (slot.mode === "in_person" ? "in_person" : "virtual") : "virtual");
+  const [venue, setVenue] = useState(slot?.venue || "");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (preset?.date) setDate(preset.date);
+    if (preset?.time) setTime(preset.time);
+  }, [preset]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (picked || q.length < 2) { setResults(null); return undefined; }
+    const t = setTimeout(() => {
+      setSearching(true);
+      fetch(`${apiBase}/interviews/find-candidates?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${token}` } })
+        .then((res) => (res.ok ? res.json() : []))
+        .then((list) => setResults(Array.isArray(list) ? list : []))
+        .catch(() => setResults([]))
+        .finally(() => setSearching(false));
+    }, 350);
+    return () => clearTimeout(t);
+  }, [query, picked, apiBase, token]);
+
+  async function book() {
+    setError("");
+    if (!picked) { setError("Choose who the interview is with"); return; }
+    const when = slot ? slot.start_at : istToIso(date, time);
+    if (!when || new Date(when) < new Date()) { setError("Choose a time in the future"); return; }
+    if (!slot && mode === "in_person" && !venue.trim()) { setError("Add the venue address for an in-person interview"); return; }
+    setBusy(true);
+    try {
+      await apiCall(apiBase, token, "/interviews", "POST", {
+        application_id: picked.application_id,
+        scheduled_at: when,
+        duration_min: slot ? Math.max(15, Math.min(60, Math.round((new Date(slot.end_at) - new Date(slot.start_at)) / 60000 / 15) * 15)) : Number(duration),
+        instructions: note.trim() || null,
+        mode,
+        venue: mode === "in_person" ? (venue.trim() || slot?.venue || null) : null,
+        slot_id: slot ? slot.id : null,
+      });
+      onDone(`Interview booked with ${picked.candidate_name}. They've been emailed the invite with a calendar file, and you got a copy. The time is now blocked on your calendar.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const q = query.trim();
+  const isEmail = q.includes("@");
+
+  return (
+    <>
+      <p style={{ fontWeight: 700, margin: "0 0 6px" }}>1. Who is the interview with?</p>
+      {picked ? (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#F5F3FF", border: "1px solid #DDD6FE", borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
+          <div>
+            <strong>{picked.candidate_name}</strong>
+            <div className="hint" style={{ margin: 0 }}>{picked.job_code ? `${picked.job_code} · ` : ""}{picked.job_title} · {STAGE_NAMES[picked.stage] || picked.stage}</div>
+          </div>
+          <button type="button" className="btn-link" onClick={() => { setPicked(null); setQuery(""); }}>Change</button>
+        </div>
+      ) : (
+        <div style={{ marginBottom: 12 }}>
+          <input
+            type="text"
+            aria-label="Candidate email, name or Job ID"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Candidate's email, name or Job ID (e.g. CT-J-2026-0001)"
+            style={{ width: "100%", boxSizing: "border-box" }}
+          />
+          {searching && <p className="hint" style={{ margin: "6px 0 0" }}>Searching your applicants...</p>}
+          {results && results.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, maxHeight: 260, overflowY: "auto" }}>
+              {results.map((r) => (
+                <button
+                  key={r.application_id}
+                  type="button"
+                  onClick={() => setPicked(r)}
+                  style={{ textAlign: "left", display: "flex", flexDirection: "column", gap: 2, padding: "9px 12px", borderRadius: 10, border: "1px solid #E4E3EF", background: "#fff", cursor: "pointer" }}
+                >
+                  <strong>{r.candidate_name}</strong>
+                  <span className="hint" style={{ margin: 0 }}>{r.job_code ? `${r.job_code} · ` : ""}{r.job_title} · {STAGE_NAMES[r.stage] || r.stage}</span>
+                  {r.has_interview_at && <span style={{ fontSize: 12, color: "#92400E" }}>Already has an interview on {formatIST(r.has_interview_at)}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+          {results && results.length === 0 && !searching && (
+            <p className="hint" style={{ margin: "6px 0 0" }}>
+              {isEmail
+                ? "No applicant with this email. Interviews can only be booked with people who applied to one of your jobs. Share the job link and ask them to apply first."
+                : "No applicant matches. Try their email, full name or the Job ID."}
+            </p>
+          )}
+          {!results && <p className="hint" style={{ margin: "6px 0 0" }}>Only people who applied to your jobs can be found. Rejected applicants aren't shown.</p>}
+        </div>
+      )}
+
+      <p style={{ fontWeight: 700, margin: "0 0 6px" }}>2. When and how?</p>
+      {slot ? (
+        <p className="hint" style={{ marginTop: 0 }}>Using your open slot: <b>{formatIST(slot.start_at)}</b> · {MODE_LABELS[mode]}{slot.venue ? ` · ${slot.venue}` : ""}</p>
+      ) : (
+        <>
+          <div style={{ marginBottom: 10 }}>
+            <div className="ivc-segment" role="group" aria-label="Interview type">
+              {Object.entries(MODE_LABELS).map(([k, label]) => (
+                <button key={k} type="button" className={mode === k ? "is-active" : ""} onClick={() => setMode(k)}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="ivc-form">
+            <label>Date (IST)<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+            <label>Time (IST)<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+            <label>Duration
+              <select value={duration} onChange={(e) => setDuration(e.target.value)}>
+                <option value={15}>15 minutes</option>
+                <option value={30}>30 minutes</option>
+                <option value={45}>45 minutes</option>
+                <option value={60}>60 minutes</option>
+              </select>
+            </label>
+            {mode === "in_person" && (
+              <label style={{ gridColumn: "1 / -1" }}>Venue address
+                <input type="text" value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Office address, floor, who to ask for at reception" />
+              </label>
+            )}
+          </div>
+        </>
+      )}
+      <div className="ivc-form" style={{ marginTop: 6 }}>
+        <label style={{ gridColumn: "1 / -1" }}>Note for the candidate (optional)
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Keep your resume and ID ready" />
+        </label>
+      </div>
+      <button className="btn-primary" style={{ marginTop: 12 }} disabled={busy || !picked} onClick={book}>
+        {busy ? "Booking..." : picked ? `Book & email invite to ${picked.candidate_name.split(" ")[0]}` : "Book & email invite"}
+      </button>
+      <p className="hint" style={{ margin: "6px 0 0" }}>The candidate gets an email with the details and a calendar file. You get a copy, so the time is blocked in your own calendar too.</p>
+      {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
+    </>
+  );
+}
+
+// One panel for both: book with a candidate, or keep slots open for anyone
+function CalendarActionPanel({ token, apiBase, preset, initialKind = "book", onDone, onClose }) {
+  const [kind, setKind] = useState(preset?.slot ? "book" : initialKind);
+  useEffect(() => { if (preset?.slot) setKind("book"); }, [preset]);
+  return (
+    <div className="card" style={{ marginBottom: "1rem" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, gap: 10, flexWrap: "wrap" }}>
+        <div className="ivc-segment" role="group" aria-label="What do you want to do?">
+          <button type="button" className={kind === "book" ? "is-active" : ""} onClick={() => setKind("book")}>Book with a candidate</button>
+          {!preset?.slot && <button type="button" className={kind === "open" ? "is-active" : ""} onClick={() => setKind("open")}>Keep slots open</button>}
+        </div>
+        <button className="btn-link" onClick={onClose}>Close ✕</button>
+      </div>
+      {kind === "book"
+        ? <BookInterviewForm token={token} apiBase={apiBase} preset={preset} onDone={onDone} />
+        : <BlockTimeForm token={token} apiBase={apiBase} preset={preset} onDone={onDone} onClose={onClose} embedded />}
+    </div>
+  );
+}
+
+function BlockTimeForm({ token, apiBase, preset, onDone, onClose, embedded = false }) {
   const [date, setDate] = useState(preset?.date || todayIstKey());
   const [start, setStart] = useState(preset?.time || "10:00");
   const [end, setEnd] = useState(() => {
@@ -282,11 +463,14 @@ function BlockTimeForm({ token, apiBase, preset, onDone, onClose }) {
   }
 
   return (
-    <div className="card" style={{ marginBottom: "1rem" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <h3 style={{ margin: 0 }}>Block interview slots</h3>
-        <button className="btn-link" onClick={onClose}>Close ✕</button>
-      </div>
+    <div className={embedded ? "" : "card"} style={embedded ? undefined : { marginBottom: "1rem" }}>
+      {!embedded && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <h3 style={{ margin: 0 }}>Block interview slots</h3>
+          <button className="btn-link" onClick={onClose}>Close ✕</button>
+        </div>
+      )}
+      {embedded && <p className="hint" style={{ marginTop: 0 }}>Open slots aren't for anyone yet. Book them later for a candidate from this calendar or from an applicant's card.</p>}
       <div style={{ marginBottom: 10 }}>
         <div className="ivc-segment" role="group" aria-label="Interview type">
           {Object.entries(MODE_LABELS).map(([k, label]) => (
@@ -339,6 +523,7 @@ export default function RecruiterInterviews({ token, apiBase }) {
   const [error, setError] = useState("");
   const [blockPreset, setBlockPreset] = useState(null);
   const [showBlock, setShowBlock] = useState(false);
+  const [panelKind, setPanelKind] = useState("book");
   const [flash, setFlash] = useState("");
 
   function load() {
@@ -395,18 +580,23 @@ export default function RecruiterInterviews({ token, apiBase }) {
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0 0 1rem" }}>
         <button className={mode === "calendar" ? "btn-primary" : ""} onClick={() => setMode("calendar")}>Calendar</button>
         <button className={mode === "list" ? "btn-primary" : ""} onClick={() => setMode("list")}>List</button>
-        <button style={{ marginLeft: "auto" }} onClick={() => { setBlockPreset(null); setShowBlock((s) => !s); }}>
-          + Block interview slots
+        <button className="btn-primary" style={{ marginLeft: "auto" }} onClick={() => { setBlockPreset(null); setPanelKind("book"); setShowBlock(true); }}>
+          + Book interview
+        </button>
+        <button onClick={() => { setBlockPreset(null); setPanelKind("open"); setShowBlock(true); }}>
+          Block open slots
         </button>
       </div>
 
       {flash && <p className="hint" style={{ marginBottom: "0.75rem" }}>{flash}</p>}
 
       {showBlock && (
-        <BlockTimeForm
+        <CalendarActionPanel
+          key={`${panelKind}-${blockPreset?.slot?.id || blockPreset?.date || "new"}-${blockPreset?.time || ""}`}
           token={token}
           apiBase={apiBase}
           preset={blockPreset}
+          initialKind={panelKind}
           onClose={() => setShowBlock(false)}
           onDone={(msg) => { setShowBlock(false); setFlash(msg); load(); }}
         />
@@ -417,20 +607,23 @@ export default function RecruiterInterviews({ token, apiBase }) {
 
       {mode === "calendar" && !loading && (
         <>
-          <p className="hint" style={{ marginBottom: "0.5rem" }}>Click an empty time on the calendar to block slots there.</p>
+          <p className="hint" style={{ marginBottom: "0.5rem" }}>Click an empty time to book an interview with a candidate there, or to keep slots open.</p>
           <InterviewCalendar
             items={items}
             slots={slots}
             titleOf={(iv) => iv.candidate_name || "Interview"}
             renderCard={row}
-            renderSlot={(s) => <SlotCard slot={s} token={token} apiBase={apiBase} onChanged={load} />}
-            onEmptyClick={(date, time) => { setBlockPreset({ date, time }); setShowBlock(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            renderSlot={(s) => (
+              <SlotCard slot={s} token={token} apiBase={apiBase} onChanged={load}
+                onBook={(slot) => { setBlockPreset({ slot }); setPanelKind("book"); setShowBlock(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+            )}
+            onEmptyClick={(date, time) => { setBlockPreset({ date, time }); setPanelKind("book"); setShowBlock(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
           />
         </>
       )}
 
       {mode === "list" && !loading && !error && items.length === 0 && (
-        <p className="hint">No interviews yet. Open an applicant from My Dashboard and choose Schedule interview.</p>
+        <p className="hint">No interviews yet. Use “+ Book interview” and type the candidate's email, name or Job ID.</p>
       )}
 
       {mode === "list" && attention.length > 0 && (<><h3 style={{ marginTop: "1rem" }}>Needs your answer</h3>{attention.map(row)}</>)}

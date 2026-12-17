@@ -276,7 +276,7 @@ export default function RecruiterInsights({ apiBase, token }) {
         </div>
         <select value={jobId} onChange={(e) => setJobId(e.target.value)} aria-label="Job">
           <option value="">All jobs</option>
-          {(data?.jobs || []).map((j) => <option key={j.id} value={j.id}>{j.title}{j.is_active ? "" : " (closed)"}</option>)}
+          {(data?.jobs || []).map((j) => <option key={j.id} value={j.id}>{j.job_code ? `${j.job_code} · ` : ""}{j.title}{j.is_active ? "" : " (closed)"}</option>)}
         </select>
       </div>
 
@@ -373,7 +373,7 @@ export default function RecruiterInsights({ apiBase, token }) {
                   <tbody>
                     {perJob.map((j) => (
                       <tr key={j.job_id}>
-                        <td><strong>{j.title}</strong>{!j.is_active && <span className="ri-closed">closed</span>}</td>
+                        <td><strong>{j.title}</strong>{!j.is_active && <span className="ri-closed">closed</span>}{j.job_code && <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11.5, color: "#3F31B5" }}>{j.job_code}</div>}</td>
                         <td>{j.applications}</td><td>{j.in_progress}</td><td>{j.offer}</td><td>{j.hired}</td><td>{j.rejected}</td><td>{j.days_open ?? "–"}</td>
                       </tr>
                     ))}

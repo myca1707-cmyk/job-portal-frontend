@@ -3888,6 +3888,7 @@ function JobApplicantsPanel({ job, token, onBack }) {
     <div>
       <button className="btn-link" onClick={onBack}>← Back to my jobs</button>
       <h2 className="page-title">{job.title} — Applicants</h2>
+      {job.job_code && <p className="hint" style={{ marginTop: -6 }}>Job ID <b style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "#3F31B5" }}>{job.job_code}</b></p>}
 
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center", margin: "0.75rem 0 0.25rem" }}>
         <button className={tab === "pipeline" ? "btn-primary" : ""} onClick={() => setTab("pipeline")}>Pipeline</button>
@@ -4132,6 +4133,7 @@ function RecruiterDashboard({ token, onSessionExpired }) {
   const [editingJob, setEditingJob] = useState(null);
   const [statusUpdating, setStatusUpdating] = useState(null);
   const [jobFilter, setJobFilter] = useState("active");
+  const [jobQuery, setJobQuery] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -4208,7 +4210,11 @@ function RecruiterDashboard({ token, onSessionExpired }) {
 
   const activeJobs = myJobs.filter((j) => j.is_active !== false);
   const inactiveJobs = myJobs.filter((j) => j.is_active === false);
-  const listed = jobFilter === "active" ? activeJobs : inactiveJobs;
+  const needle = jobQuery.trim().toLowerCase();
+  // Searching looks through all jobs (active and inactive) by Job ID, title, location or company
+  const listed = needle
+    ? myJobs.filter((j) => [j.job_code, j.title, j.location, j.company_name].filter(Boolean).join(" ").toLowerCase().includes(needle))
+    : jobFilter === "active" ? activeJobs : inactiveJobs;
   const stageTotal = (i) => myJobs.reduce((sum, j) => sum + ((jobStats[j.id] || [])[i] || 0), 0);
   const totalApplicants = myJobs.reduce(
     (sum, j) => sum + (jobStats[j.id] || []).reduce((a, b) => a + b, 0),
@@ -4251,6 +4257,17 @@ function RecruiterDashboard({ token, onSessionExpired }) {
           <div className="rd-panel">
             <div className="rd-panel-head">
               <h2>Your job posts</h2>
+              <label style={{ flex: "1 1 240px", maxWidth: 380, display: "flex", alignItems: "center", gap: 8, border: "1px solid #D9D7EA", borderRadius: 10, padding: "0 12px", minHeight: 40, background: "#fff" }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55536E" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input
+                  aria-label="Search your jobs"
+                  value={jobQuery}
+                  onChange={(e) => setJobQuery(e.target.value)}
+                  placeholder="Search by Job ID, title or location"
+                  style={{ flex: 1, border: 0, outline: "none", font: "inherit", fontSize: 14, minWidth: 0, background: "transparent" }}
+                />
+                {jobQuery && <button type="button" aria-label="Clear search" onClick={() => setJobQuery("")} style={{ border: 0, background: "none", cursor: "pointer", color: "#55536E", fontSize: 14 }}>✕</button>}
+              </label>
               <div className="rd-tabs" role="tablist" aria-label="Filter job posts">
                 <button
                   role="tab"
@@ -4272,9 +4289,12 @@ function RecruiterDashboard({ token, onSessionExpired }) {
             </div>
 
             {loading && <p className="rd-empty">Loading your jobs...</p>}
+            {!loading && needle && (
+              <p className="hint" style={{ margin: "0 0 8px" }}>{listed.length} job{listed.length === 1 ? "" : "s"} match “{jobQuery.trim()}” (active and inactive)</p>
+            )}
             {!loading && listed.length === 0 && (
               <p className="rd-empty">
-                {myJobs.length === 0
+                {needle ? "No job matches that Job ID, title or location." : myJobs.length === 0
                   ? "You haven't posted any jobs yet. Use “Post a job” to get started."
                   : jobFilter === "active"
                   ? "No active jobs right now."
@@ -4310,7 +4330,8 @@ function RecruiterDashboard({ token, onSessionExpired }) {
                     <div className="rd-job">
                       <div className="rd-job-title">{job.title}</div>
                       <div className="rd-job-sub">
-                        {[job.company_name, job.employment_type].filter(Boolean).join(" · ")}
+                        {job.job_code && <span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11.5, fontWeight: 700, background: "#ECEAFD", color: "#3F31B5", borderRadius: 6, padding: "2px 7px", marginRight: 8, whiteSpace: "nowrap" }}>{job.job_code}</span>}
+                        {[job.company_name, job.employment_type, needle && job.is_active === false ? "Inactive" : null].filter(Boolean).join(" · ")}
                       </div>
                     </div>
                     <div className="rd-loc">{job.location}</div>

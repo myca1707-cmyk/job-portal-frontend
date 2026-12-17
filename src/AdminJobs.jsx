@@ -85,7 +85,7 @@ export default function AdminJobs({ apiBase, adminKey }) {
         <div className="ac-toolbar">
           <div className="ac-search">
             <span aria-hidden="true">🔍</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, company, location, recruiter email..." />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Job ID, title, company, location, recruiter email..." />
           </div>
           <div className="ac-chips">
             {[["all", "All", counts.all], ["active", "Open", counts.active], ["closed", "Closed", counts.all != null ? counts.all - counts.active : null]].map(([k, label, n]) => (
@@ -111,6 +111,7 @@ export default function AdminJobs({ apiBase, adminKey }) {
                 <tr key={j.id}>
                   <td className="ac-name">
                     <strong>{j.title}</strong>
+                    {j.job_code && <span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, fontWeight: 700, color: "#3F31B5" }}>{j.job_code}</span>}
                     <span>{[j.company_name, j.location, j.salary].filter(Boolean).join(" · ")}</span>
                     <span style={{ display: "block" }}>Posted {fmtDate(j.created_at)}</span>
                   </td>
