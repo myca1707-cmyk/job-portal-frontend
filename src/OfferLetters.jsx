@@ -7,7 +7,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
+import logo from "./assets/coretech-logo.png";
 import "./OfferLetters.css";
+
+const SITE = "coretechtalents.com";
+
+// Faint repeating "CoreTech Talents" mark behind every letter (also prints)
+function Watermark() {
+  return (
+    <div className="ol-watermark" aria-hidden="true">
+      <svg width="100%" height="100%">
+        <defs>
+          <pattern id="ol-wm" width="260" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+            <text x="0" y="60" fontFamily="Manrope, Arial, sans-serif" fontSize="20" fontWeight="800" fill="#312E81" fillOpacity="0.07" letterSpacing="2">CORETECH TALENTS</text>
+            <text x="130" y="135" fontFamily="Manrope, Arial, sans-serif" fontSize="20" fontWeight="800" fill="#312E81" fillOpacity="0.07" letterSpacing="2">CORETECH TALENTS</text>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#ol-wm)" />
+      </svg>
+      <img src={logo} alt="" className="ol-watermark-logo" />
+    </div>
+  );
+}
 
 const STATUS = {
   draft: ["Draft", "ol-b-grey"],
@@ -115,10 +136,11 @@ export function buildOfferBody(f) {
 
 /* ---------------- The letter itself (screen + print) ---------------- */
 
-export function OfferDocument({ fields: f = {}, body = "", status, letterType = "offer" }) {
+export function OfferDocument({ fields: f = {}, body = "", status, letterType = "offer", verifyCode, watermark = true }) {
   const loi = letterType === "loi";
   return (
     <article className="ol-paper">
+      {watermark && <Watermark />}
       <header className="ol-head">
         <div>
           <div className="ol-company">{f.company_name || "Company name"}</div>
@@ -141,7 +163,18 @@ export function OfferDocument({ fields: f = {}, body = "", status, letterType = 
         <div className="ol-sign-space" />
         <p><strong>{f.signatory_name || "Name"}</strong><br />{f.signatory_designation || ""}</p>
       </footer>
-      <p className="ol-foot">{loi ? "Letter of Intent" : "Provisional offer"} issued through CoreTech Talents. Genuine employers never ask for money for a job.</p>
+      <div className="ol-foot">
+        <div className="ol-foot-brand">
+          <img src={logo} alt="" />
+          <span>{loi ? "Letter of Intent" : "Provisional offer"} issued through <b>CoreTech Talents</b></span>
+        </div>
+        <div>
+          {verifyCode
+            ? <>Verification ID <b>{verifyCode}</b> · check it is genuine at {SITE}/verify/{verifyCode.replace("-", "")}</>
+            : "A verification ID is added when the letter is saved."}
+        </div>
+        <div>Genuine employers never ask for money for a job. Report any request for payment to info@coretechtalents.com.</div>
+      </div>
     </article>
   );
 }
@@ -194,12 +227,14 @@ export function OfferLetterEditor({ apiBase, token, applicationId, onClose, onCh
   const [sendOpen, setSendOpen] = useState(false);
   const [note, setNote] = useState("");
   const [tab, setTab] = useState("edit"); // mobile: edit | preview
+  const [watermark, setWatermark] = useState(true); // removed only on the Enterprise package
 
   useEffect(() => {
     call(apiBase, token, `/offers/application/${applicationId}?type=${letterType}`)
       .then((d) => {
         setStage(d.stage);
         setEmail(d.candidate_email || "");
+        setWatermark(d.watermark !== false);
         if (d.offer) {
           setOffer(d.offer);
           setFields(d.offer.fields);
@@ -293,6 +328,9 @@ export function OfferLetterEditor({ apiBase, token, applicationId, onClose, onCh
             </div>
             <div className={"ol-editor-grid show-" + tab}>
               <div className="ol-form">
+                {watermark
+                  ? <p className="ol-note ol-note-muted">Letters carry the CoreTech Talents watermark. The <b>Enterprise</b> package removes it (Packages &amp; tokens tab). The verification ID always stays, so candidates can check the letter is genuine.</p>
+                  : <p className="ol-note ol-note-ok">✓ Enterprise package: your letters have no CoreTech watermark.</p>}
                 {loi && <p className="ol-note">A Letter of Intent tells the candidate you plan to hire them, before the formal offer. It isn't binding, and accepting it doesn't move them to Hired.</p>}
                 {!loi && stage && !["offer", "hired", "interview"].includes(stage) && (
                   <p className="ol-note">This applicant is at the <b>{stage}</b> stage. Sending the offer moves them to <b>Offer</b>.</p>
@@ -328,7 +366,7 @@ export function OfferLetterEditor({ apiBase, token, applicationId, onClose, onCh
                 </fieldset>
               </div>
               <div className="ol-preview">
-                <OfferDocument fields={fields} body={body} status={offer?.status} letterType={letterType} />
+                <OfferDocument fields={fields} body={body} status={offer?.status} letterType={letterType} verifyCode={offer?.verify_code} watermark={watermark} />
               </div>
             </div>
           </>
@@ -381,7 +419,59 @@ export function OfferLetterEditor({ apiBase, token, applicationId, onClose, onCh
 
 /* ---------------- Candidate: view & respond ---------------- */
 
-function OfferView({ offer, onRespond, busy, error }) {
+const REPORT_REASONS = [
+  ["asked_money", "They asked me to pay money (fee, deposit, training, uniform...)"],
+  ["fake_job", "The company or job seems fake"],
+  ["cheating", "Something else looks like fraud"],
+  ["other", "Other problem with this letter"],
+];
+
+function ReportLetter({ onReport }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("asked_money");
+  const [details, setDetails] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      setDone((await onReport({ reason, details })).message);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) return <p className="ol-note ol-note-ok" style={{ marginTop: 12 }}>{done}</p>;
+  if (!open) return <button type="button" className="ol-report-link" onClick={() => setOpen(true)}>🚩 Report this letter</button>;
+  return (
+    <div className="ol-decline">
+      <h4 style={{ margin: "0 0 8px" }}>Report this letter to CoreTech Talents</h4>
+      <label className="ol-field">
+        <span>What's wrong?</span>
+        <select value={reason} onChange={(e) => setReason(e.target.value)} className="ol-select">
+          {REPORT_REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      </label>
+      <label className="ol-field" style={{ marginTop: 8 }}>
+        <span>Tell us what happened</span>
+        <textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="e.g. Someone called from this company and asked me to pay ₹3,000 for a training kit" />
+      </label>
+      {error && <p className="ol-error">{error}</p>}
+      <div className="ol-actions">
+        <span className="ol-spacer" />
+        <button type="button" className="ol-btn" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" className="ol-btn ol-btn-danger" onClick={submit} disabled={busy || details.trim().length < 10}>{busy ? "Sending..." : "Send report"}</button>
+      </div>
+    </div>
+  );
+}
+
+function OfferView({ offer, onRespond, onReport, busy, error }) {
   const [declining, setDeclining] = useState(false);
   const [note, setNote] = useState("");
   const f = offer.fields || {};
@@ -396,7 +486,7 @@ function OfferView({ offer, onRespond, busy, error }) {
       {offer.status === "declined" && <p className="ol-note ol-note-bad">You declined this {loi ? "Letter of Intent" : "offer"}.</p>}
       {offer.status === "sent" && offer.expired && <p className="ol-note ol-note-bad">The date to reply has passed. Contact {f.company_name} if you're still interested.</p>}
       {canAnswer && <p className="ol-note">🎉 Congratulations! {f.company_name} has selected you{loi ? " and sent you a Letter of Intent. Your formal offer letter follows after your documents are checked" : ""}. Please reply by <b>{fmtLetterDate(f.valid_until)}</b>.</p>}
-      <OfferDocument fields={f} body={offer.body} status={offer.status} letterType={offer.letter_type} />
+      <OfferDocument fields={f} body={offer.body} status={offer.status} letterType={offer.letter_type} verifyCode={offer.verify_code} watermark={offer.watermark !== false} />
       {error && <p className="ol-error">{error}</p>}
       <div className="ol-actions">
         <button type="button" className="ol-btn" onClick={printLetter}>⬇ Download PDF</button>
@@ -421,7 +511,8 @@ function OfferView({ offer, onRespond, busy, error }) {
           </div>
         </div>
       )}
-      <p className="ol-hint" style={{ marginTop: 10 }}>⚠ Never pay anyone for a job offer. If {f.company_name || "anyone"} asks you for money, report it to info@coretechtalents.com.</p>
+      <p className="ol-hint" style={{ marginTop: 10 }}>⚠ Never pay anyone for a job offer. If {f.company_name || "anyone"} asks you for money, report it below.</p>
+      {onReport && <ReportLetter onReport={onReport} />}
     </div>
   );
 }
@@ -477,7 +568,8 @@ export function CandidateOffers({ apiBase, token }) {
               <h2>Your {open.letter_type === "loi" ? "Letter of Intent" : "offer letter"}</h2>
               <button type="button" className="ol-x" onClick={() => setOpen(null)} aria-label="Close">✕</button>
             </div>
-            <OfferView offer={open} onRespond={respond} busy={busy} error={error} />
+            <OfferView offer={open} onRespond={respond} busy={busy} error={error}
+              onReport={(body) => call(apiBase, token, `/offers/candidate/${open.id}/report`, { method: "POST", body: JSON.stringify(body) })} />
           </div>
         </div>,
         document.body
@@ -521,8 +613,129 @@ export function OfferPage({ apiBase }) {
         {title && <p className="ol-public-sub">{title}</p>}
         {!offer && !error && <p className="ol-public-sub">Loading...</p>}
         {error && <div className="ol-card"><p className="ol-error">{error}</p><Link to="/?login=candidate" className="ol-btn ol-btn-primary">Log in</Link></div>}
-        {offer && <div className="ol-card"><OfferView offer={offer} onRespond={respond} busy={busy} error={respondError} /></div>}
+        {offer && <div className="ol-card"><OfferView offer={offer} onRespond={respond} busy={busy} error={respondError}
+          onReport={(body) => call(apiBase, null, `/offers/view/${token}/report`, { method: "POST", body: JSON.stringify(body) })} /></div>}
       </div>
     </div>
   );
+}
+
+/* ---------------- Public: /verify and /verify/:code ---------------- */
+
+export function VerifyLetterPage({ apiBase }) {
+  const { code: codeParam } = useParams();
+  const [code, setCode] = useState(codeParam || "");
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function check(value) {
+    const v = (value || "").trim();
+    if (!v) return;
+    setBusy(true);
+    setError("");
+    try {
+      setResult(await call(apiBase, null, `/offers/verify/${encodeURIComponent(v)}`));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => { if (codeParam) check(codeParam); }, [codeParam]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const STATUS_TEXT = { sent: "Issued, waiting for the candidate's reply", accepted: "Issued and accepted by the candidate", declined: "Issued, declined by the candidate", withdrawn: "Withdrawn by the company — no longer valid" };
+
+  return (
+    <div className="ol-public">
+      <div className="ol-public-inner ol-public-narrow">
+        <Link to="/" className="ol-back">← CoreTech Talents</Link>
+        <h1>Verify a letter</h1>
+        <p className="ol-public-sub">Check that an offer letter or Letter of Intent was really issued through CoreTech Talents.</p>
+        <div className="ol-card ol-verify">
+          <form onSubmit={(e) => { e.preventDefault(); check(code); }} className="ol-verify-form">
+            <label className="ol-field">
+              <span>Verification ID (at the bottom of the letter)</span>
+              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-1234" maxLength={12} autoCapitalize="characters" />
+            </label>
+            <button type="submit" className="ol-btn ol-btn-primary" disabled={busy || !code.trim()}>{busy ? "Checking..." : "Verify"}</button>
+          </form>
+          {error && <p className="ol-error">{error}</p>}
+          {result && !result.valid && <div className="ol-verify-result is-bad"><strong>✗ Not found</strong><p>{result.message}</p></div>}
+          {result && result.valid && (
+            <div className={"ol-verify-result " + (result.status === "withdrawn" ? "is-bad" : "is-ok")}>
+              <strong>{result.status === "withdrawn" ? "⚠ Genuine, but withdrawn" : "✓ Genuine letter"}</strong>
+              <dl>
+                <dt>Type</dt><dd>{LETTER_NAME[result.letter_type]}</dd>
+                <dt>Company</dt><dd>{result.company_name}</dd>
+                <dt>Role</dt><dd>{result.designation}</dd>
+                <dt>Issued to</dt><dd>{result.candidate}</dd>
+                <dt>Letter date</dt><dd>{fmtLetterDate(result.letter_date)}</dd>
+                <dt>Status</dt><dd>{STATUS_TEXT[result.status] || result.status}</dd>
+              </dl>
+              <p>Check that these details match your letter exactly. A genuine employer will never ask you to pay money for a job.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Recruiter: replies to letters (top of the dashboard) ---------------- */
+
+export function LetterResponses({ apiBase, token }) {
+  const [data, setData] = useState(null);
+  const [hidden, setHidden] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("ct_seen_letter_replies") || "[]"); } catch { return []; }
+  });
+
+  useEffect(() => {
+    call(apiBase, token, "/offers/recruiter/responses?days=14").then(setData).catch(() => {});
+  }, [apiBase, token]);
+
+  function dismiss(ids) {
+    const next = [...new Set([...hidden, ...ids])].slice(-200);
+    setHidden(next);
+    try { localStorage.setItem("ct_seen_letter_replies", JSON.stringify(next)); } catch { /* ignore */ }
+  }
+
+  if (!data) return null;
+  const items = data.items.filter((i) => !hidden.includes(`${i.id}-${i.status}`));
+  if (items.length === 0) return null;
+
+  return (
+    <section className="ol-replies" aria-live="polite">
+      <div className="ol-replies-head">
+        <strong>🔔 Replies to your letters</strong>
+        <button type="button" className="ol-btn ol-btn-sm" onClick={() => dismiss(items.map((i) => `${i.id}-${i.status}`))}>Mark all as seen</button>
+      </div>
+      <ul>
+        {items.map((i) => (
+          <li key={`${i.id}-${i.status}`} className={i.status === "accepted" ? "is-ok" : "is-bad"}>
+            <span>
+              <b>{i.candidate_name}</b> {i.status === "accepted" ? (i.letter_type === "loi" ? "confirmed interest in" : "accepted") : "declined"} your{" "}
+              {i.letter_type === "loi" ? "Letter of Intent" : "offer"} for <b>{i.designation}</b>
+              {i.note ? <em> — “{i.note}”</em> : null}
+              <small> · {new Date(i.responded_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>
+              {i.status === "accepted" && i.letter_type === "loi" && <small className="ol-next"> Next: send the offer letter from their applicant card.</small>}
+            </span>
+            <button type="button" className="ol-x ol-x-sm" aria-label="Dismiss" onClick={() => dismiss([`${i.id}-${i.status}`])}>✕</button>
+          </li>
+        ))}
+      </ul>
+      {data.waiting > 0 && <p className="ol-hint" style={{ margin: "6px 0 0" }}>{data.waiting} letter{data.waiting === 1 ? " is" : "s are"} still waiting for a reply.</p>}
+    </section>
+  );
+}
+
+/* Small chip for applicant cards */
+export function LetterChip({ letters }) {
+  if (!letters) return null;
+  const pick = letters.offer && letters.offer !== "draft" ? ["Offer", letters.offer] : letters.loi && letters.loi !== "draft" ? ["LOI", letters.loi] : null;
+  if (!pick) return null;
+  const [kind, st] = pick;
+  const text = { sent: "sent", accepted: kind === "LOI" ? "confirmed" : "accepted ✓", declined: "declined", withdrawn: "withdrawn" }[st] || st;
+  return <span className={"ol-chip ol-chip-" + st}>{kind} {text}</span>;
 }

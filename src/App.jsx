@@ -32,7 +32,7 @@ import { TAB_FEATURE, refreshPlanEverywhere, useRecruiterPlan } from "./recruite
 import InviteAccept from "./InviteAccept";
 import PrivacyCenter, { TermsGate, DataRequestPage } from "./PrivacyCenter";
 import AdminPrivacy from "./AdminPrivacy";
-import { OfferLetterEditor, OfferPage } from "./OfferLetters";
+import { LetterChip, LetterResponses, OfferLetterEditor, OfferPage, VerifyLetterPage } from "./OfferLetters";
 import RecruiterInsights from "./RecruiterInsights";
 import "./AdminConsole.css";
 import './responsive.css'
@@ -3821,6 +3821,7 @@ function KanbanCard({ applicant, onOpen, test }) {
       style={{ padding: "0.6rem 0.75rem", marginBottom: "0.5rem", cursor: "pointer" }}
     >
       <p style={{ fontWeight: 600, fontSize: 13, margin: 0 }}>{applicant.name}</p>
+      <LetterChip letters={applicant.letters} />
       {test && test.status !== "in_progress" && (
         <p style={{ margin: "4px 0 0", fontSize: 11.5, fontWeight: 700, color: test.knocked_out ? "#B42318" : test.passed ? "#1E8E5A" : "#B7791F" }}>
           {test.knocked_out ? "Screened out" : `${Math.round(test.percent || 0)}% · #${test.rank}`}
@@ -6742,6 +6743,7 @@ function RecruiterShell({ token, onLogout }) {
   const content = (
     <>
       {view === "profile" && <RecruiterProfile token={token} />}
+      {view === "dashboard" && <LetterResponses apiBase={API_BASE} token={token} />}
       {view === "dashboard" && <RecruiterDashboard token={token} onSessionExpired={onLogout} />}
       {view === "insights" && <RecruiterInsights apiBase={API_BASE} token={token} />}
       {view === "searchCandidates" && (isLocked(view) ? lockedPanel(view) : <CandidateSearch token={token} tokensLeft={plan ? plan.tokens_balance : null} />)}
@@ -8182,6 +8184,8 @@ function App() {
      <Route path="/invite/:token" element={<InviteAccept apiBase={API_BASE} />} />
      <Route path="/data-request" element={<DataRequestPage apiBase={API_BASE} />} />
      <Route path="/offer/:token" element={<OfferPage apiBase={API_BASE} />} />
+     <Route path="/verify" element={<VerifyLetterPage apiBase={API_BASE} />} />
+     <Route path="/verify/:code" element={<VerifyLetterPage apiBase={API_BASE} />} />
      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );
