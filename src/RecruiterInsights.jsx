@@ -357,7 +357,8 @@ export default function RecruiterInsights({ apiBase, token }) {
                     <div><strong>{k.offers_declined}</strong><span>Declined</span></div>
                     <div><strong>{k.offers_pending}</strong><span>Waiting</span></div>
                   </div>
-                  <p className="ri-muted ri-foot">Send offer letters from an applicant's card once they reach the Offer or Hired stage.</p>
+                  {k.lois_sent > 0 && <p className="ri-muted ri-foot">Letters of Intent: {k.lois_sent} sent, {k.lois_accepted} confirmed by candidates.</p>}
+                  <p className="ri-muted ri-foot">Send a Letter of Intent or offer letter from an applicant's card.</p>
                 </Card>
               </div>
             </>

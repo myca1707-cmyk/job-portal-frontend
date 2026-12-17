@@ -3512,7 +3512,7 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
   const [updating, setUpdating] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
-  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(null); // "offer" | "loi" | null
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [contact, setContact] = useState(applicant.unlocked ? { email: applicant.email, mobile: applicant.mobile_number } : null);
@@ -3718,8 +3718,11 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           <button disabled={updating || applicant.status === "rejected"} onClick={() => { setRejectReason(""); setRejectOpen(true); }} style={{ color: "#B3261E" }}>
             {applicant.status === "rejected" ? "Rejected" : "Reject"}
           </button>
+          {["shortlisted", "interview", "offer"].includes(normalizedStatus) && (
+            <button onClick={() => setOfferOpen("loi")}>📝 Letter of Intent</button>
+          )}
           {["interview", "offer", "hired"].includes(normalizedStatus) && (
-            <button onClick={() => setOfferOpen(true)} className={normalizedStatus === "interview" ? "" : "btn-primary"}>📄 Offer letter</button>
+            <button onClick={() => setOfferOpen("offer")} className={normalizedStatus === "interview" ? "" : "btn-primary"}>📄 Offer letter</button>
           )}
           <button onClick={() => handleDownloadResume()} disabled={downloading}>
             {downloading ? "Downloading..." : "Download Resume"}
@@ -3791,7 +3794,7 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           </div>
         )}
         {normalizedStatus === "interview" && !rejectOpen && (
-          <p className="hint" style={{ marginTop: "0.5rem" }}>Selected? Create an offer letter. Sending it moves {applicant.name} to the Offer stage.</p>
+          <p className="hint" style={{ marginTop: "0.5rem" }}>Selected? Send a Letter of Intent first, or go straight to the offer letter. Sending the offer letter moves {applicant.name} to the Offer stage.</p>
         )}
         {ivMessage && <p className="hint" style={{ marginTop: "0.5rem" }}>{ivMessage}</p>}
         {error && <p className="msg-error" style={{ marginTop: "0.5rem" }}>{error}</p>}
@@ -3801,7 +3804,8 @@ function ApplicantDetailModal({ applicant, jobId, token, onClose, onStatusChange
           apiBase={API_BASE}
           token={token}
           applicationId={applicant.application_id}
-          onClose={() => setOfferOpen(false)}
+          letterType={offerOpen}
+          onClose={() => setOfferOpen(null)}
           onChanged={(stage) => { if (stage === "offer" && !["offer", "hired"].includes(normalizedStatus)) onStatusChanged(applicant.application_id, "offer"); }}
         />
       )}
