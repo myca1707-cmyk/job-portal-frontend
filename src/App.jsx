@@ -32,7 +32,7 @@ import { TAB_FEATURE, refreshPlanEverywhere, useRecruiterPlan } from "./recruite
 import InviteAccept from "./InviteAccept";
 import PrivacyCenter, { TermsGate, DataRequestPage } from "./PrivacyCenter";
 import AdminPrivacy from "./AdminPrivacy";
-import { LetterChip, LetterResponses, OfferLetterEditor, OfferPage, VerifyLetterPage } from "./OfferLetters";
+import { LetterChip, LetterResponses, OfferLetterEditor, OfferPage, VerifyLetterBox, VerifyLetterPage } from "./OfferLetters";
 import RecruiterInsights from "./RecruiterInsights";
 import "./AdminConsole.css";
 import './responsive.css'
@@ -294,6 +294,13 @@ const SV_SERVICES = [
     tag: "Free",
     icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 2v6h6M8 13h8M8 17h6",
   },
+  {
+    id: "verify",
+    name: "Verify your offer letter",
+    tagline: "Got an offer letter or LOI? Check it's genuine before you resign or pay anyone.",
+    tag: "Free",
+    icon: "M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3zM9 12l2 2 4-4",
+  },
 ];
 
 function ServicesPage({ onCampusExploration, onHire }) {
@@ -549,6 +556,17 @@ function ServicesPage({ onCampusExploration, onHire }) {
                 <li>No sign-up needed to try it</li>
               </ul>
               <button type="button" className="ca-btn ca-btn-primary" onClick={() => setShowResumeConsent(true)}>Open the resume builder</button>
+            </div>
+          )}
+
+          {active.id === "verify" && (
+            <div className="sv-resume sv-verify">
+              <ul>
+                <li>Every offer letter and Letter of Intent sent through CoreTech Talents has a Verification ID at the bottom</li>
+                <li>Type it below to see the company, role and whether the letter is still valid</li>
+                <li>Not found? The letter may be fake. Never pay money or share OTPs for a job</li>
+              </ul>
+              <VerifyLetterBox apiBase={API_BASE} />
             </div>
           )}
         </div>

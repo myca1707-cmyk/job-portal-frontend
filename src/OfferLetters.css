@@ -159,3 +159,7 @@
 .ol-chip-sent { background: #FEF3C7; color: #92400E; }
 .ol-chip-accepted { background: #DCFCE7; color: #166534; }
 .ol-chip-declined, .ol-chip-withdrawn { background: #FEE2E2; color: #991B1B; }
+
+/* "Verify your offer letter" on the Services page (inside the dark detail panel) */
+.sv-verify ul { grid-template-columns: 1fr; }
+.sv-verify .ol-card { color: #17153B; text-align: left; box-shadow: none; }

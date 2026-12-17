@@ -622,9 +622,16 @@ export function OfferPage({ apiBase }) {
 
 /* ---------------- Public: /verify and /verify/:code ---------------- */
 
-export function VerifyLetterPage({ apiBase }) {
-  const { code: codeParam } = useParams();
-  const [code, setCode] = useState(codeParam || "");
+const VERIFY_STATUS_TEXT = {
+  sent: "Issued, waiting for the candidate's reply",
+  accepted: "Issued and accepted by the candidate",
+  declined: "Issued, declined by the candidate",
+  withdrawn: "Withdrawn by the company — no longer valid",
+};
+
+// The verify form + result. Used on the Services page and on /verify.
+export function VerifyLetterBox({ apiBase, initialCode = "" }) {
+  const [code, setCode] = useState(initialCode);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -643,41 +650,48 @@ export function VerifyLetterPage({ apiBase }) {
     }
   }
 
-  useEffect(() => { if (codeParam) check(codeParam); }, [codeParam]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (initialCode) check(initialCode); }, [initialCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const STATUS_TEXT = { sent: "Issued, waiting for the candidate's reply", accepted: "Issued and accepted by the candidate", declined: "Issued, declined by the candidate", withdrawn: "Withdrawn by the company — no longer valid" };
+  return (
+    <div className="ol-card ol-verify">
+      <form onSubmit={(e) => { e.preventDefault(); check(code); }} className="ol-verify-form">
+        <label className="ol-field">
+          <span>Verification ID (at the bottom of the letter)</span>
+          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-1234" maxLength={12} autoCapitalize="characters" />
+        </label>
+        <button type="submit" className="ol-btn ol-btn-primary" disabled={busy || !code.trim()}>{busy ? "Checking..." : "Verify"}</button>
+      </form>
+      {error && <p className="ol-error">{error}</p>}
+      {result && !result.valid && <div className="ol-verify-result is-bad"><strong>✗ Not found</strong><p>{result.message}</p></div>}
+      {result && result.valid && (
+        <div className={"ol-verify-result " + (result.status === "withdrawn" ? "is-bad" : "is-ok")}>
+          <strong>{result.status === "withdrawn" ? "⚠ Genuine, but withdrawn" : "✓ Genuine letter"}</strong>
+          <dl>
+            <dt>Type</dt><dd>{LETTER_NAME[result.letter_type]}</dd>
+            <dt>Company</dt><dd>{result.company_name}</dd>
+            <dt>Role</dt><dd>{result.designation}</dd>
+            <dt>Issued to</dt><dd>{result.candidate}</dd>
+            <dt>Letter date</dt><dd>{fmtLetterDate(result.letter_date)}</dd>
+            <dt>Status</dt><dd>{VERIFY_STATUS_TEXT[result.status] || result.status}</dd>
+          </dl>
+          <p>Check that these details match your letter exactly. A genuine employer will never ask you to pay money for a job.</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
+/* ---------------- /verify/:code — the link printed on every letter ---------------- */
+
+export function VerifyLetterPage({ apiBase }) {
+  const { code } = useParams();
   return (
     <div className="ol-public">
       <div className="ol-public-inner ol-public-narrow">
         <Link to="/" className="ol-back">← CoreTech Talents</Link>
         <h1>Verify a letter</h1>
         <p className="ol-public-sub">Check that an offer letter or Letter of Intent was really issued through CoreTech Talents.</p>
-        <div className="ol-card ol-verify">
-          <form onSubmit={(e) => { e.preventDefault(); check(code); }} className="ol-verify-form">
-            <label className="ol-field">
-              <span>Verification ID (at the bottom of the letter)</span>
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-1234" maxLength={12} autoCapitalize="characters" />
-            </label>
-            <button type="submit" className="ol-btn ol-btn-primary" disabled={busy || !code.trim()}>{busy ? "Checking..." : "Verify"}</button>
-          </form>
-          {error && <p className="ol-error">{error}</p>}
-          {result && !result.valid && <div className="ol-verify-result is-bad"><strong>✗ Not found</strong><p>{result.message}</p></div>}
-          {result && result.valid && (
-            <div className={"ol-verify-result " + (result.status === "withdrawn" ? "is-bad" : "is-ok")}>
-              <strong>{result.status === "withdrawn" ? "⚠ Genuine, but withdrawn" : "✓ Genuine letter"}</strong>
-              <dl>
-                <dt>Type</dt><dd>{LETTER_NAME[result.letter_type]}</dd>
-                <dt>Company</dt><dd>{result.company_name}</dd>
-                <dt>Role</dt><dd>{result.designation}</dd>
-                <dt>Issued to</dt><dd>{result.candidate}</dd>
-                <dt>Letter date</dt><dd>{fmtLetterDate(result.letter_date)}</dd>
-                <dt>Status</dt><dd>{STATUS_TEXT[result.status] || result.status}</dd>
-              </dl>
-              <p>Check that these details match your letter exactly. A genuine employer will never ask you to pay money for a job.</p>
-            </div>
-          )}
-        </div>
+        <VerifyLetterBox apiBase={apiBase} initialCode={code || ""} />
       </div>
     </div>
   );
