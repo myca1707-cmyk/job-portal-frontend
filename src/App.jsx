@@ -6866,7 +6866,7 @@ const RECRUITER_UI_CSS = `
 
 const RECRUITER_VIEW_TITLES = {
   packages: ["Packages & tokens", "Your CT token balance and package"],
-  dashboard: ["Dashboard", "Track every job post and where each applicant stands"],
+  dashboard: ["Dashboard", "Your job posts, applicants and interviews in one place"],
   insights: ["Hiring insights", "Trends, hiring and rejection analysis for your jobs"],
   searchCandidates: ["Candidate search", "Find candidates by skill, role and experience"],
   postJob: ["Post a job", "Describe the role and start receiving applicants"],
@@ -6894,16 +6894,25 @@ function RecruiterShell({ token, onLogout }) {
     { key: "insights", label: "Hiring insights", short: "Insights", icon: "M4 20V10m6 10V4m6 16v-7m4 7H2" },
     { key: "searchCandidates", label: "Candidate search", short: "Search", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-5.6-5.6" },
     { key: "postJob", label: "Post a job", short: "Post", icon: "M12 5v14M5 12h14" },
-    { key: "recruiterInterviews", label: "Interviews", short: "Interviews", icon: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },
-    { key: "campusExploration", label: "Campus", short: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
     { key: "packages", label: "Packages & tokens", short: "Plan", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5" },
     { key: "profile", label: "Company profile", short: "Profile", icon: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z" },
     { key: "privacy", label: "Privacy & data", short: "Privacy", icon: "M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4" },
+    { key: "campusExploration", label: "Campus", short: "Campus", icon: "M12 3 2 8l10 5 10-5-10-5Zm0 10L2 8v8l10 5 10-5V8l-10 5Z" },
   ];
+  // Phone bottom bar: these four + "More" (the rest open from More, Campus last)
+  const PHONE_BAR = ["dashboard", "searchCandidates", "postJob", "insights"];
+  const barTabs = tabs.filter((t) => PHONE_BAR.includes(t.key));
+  const moreTabs = tabs.filter((t) => !PHONE_BAR.includes(t.key));
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [dashTab, setDashTab] = useState("jobs"); // Dashboard switch: "jobs" | "interviews"
+  function go(key) {
+    setView(key);
+    setMoreOpen(false);
+  }
   const isLocked = (key) => Boolean(plan && TAB_FEATURE[key] && !plan.features.includes(TAB_FEATURE[key]));
   const lockedPanel = (key) => (
     <LockedFeature
-      label={(tabs.find((t) => t.key === key) || {}).label}
+      label={(tabs.find((t) => t.key === key) || {}).label || (key === "recruiterInterviews" ? "Interviews" : "")}
       plan={plan}
       onOpenPackages={() => setView("packages")}
     />
@@ -6914,13 +6923,33 @@ function RecruiterShell({ token, onLogout }) {
   const content = (
     <>
       {view === "profile" && <RecruiterProfile token={token} />}
-      {view === "dashboard" && <LetterResponses apiBase={API_BASE} token={token} />}
-      {view === "dashboard" && <RecruiterDashboard token={token} onSessionExpired={onLogout} />}
+      {view === "dashboard" && (
+        <div role="tablist" aria-label="Dashboard" style={{ display: "flex", gap: 4, padding: 4, marginBottom: 16, background: "#EEEDF7", borderRadius: 12, maxWidth: 360 }}>
+          {[["jobs", "Jobs & applicants"], ["interviews", "Interviews"]].map(([k, label]) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={dashTab === k}
+              onClick={() => setDashTab(k)}
+              style={{
+                flex: 1, minHeight: 40, border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700, fontSize: 14,
+                background: dashTab === k ? "#fff" : "transparent", color: dashTab === k ? "#3B2FB0" : "#55536E",
+                boxShadow: dashTab === k ? "0 1px 3px rgba(23,21,59,0.12)" : "none",
+              }}
+            >
+              {label}
+              {k === "interviews" && isLocked("recruiterInterviews") && <span aria-label="locked"> 🔒</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === "dashboard" && dashTab === "jobs" && <LetterResponses apiBase={API_BASE} token={token} />}
+      {view === "dashboard" && dashTab === "jobs" && <RecruiterDashboard token={token} onSessionExpired={onLogout} />}
+      {view === "dashboard" && dashTab === "interviews" && (isLocked("recruiterInterviews") ? lockedPanel("recruiterInterviews") : <RecruiterInterviews token={token} apiBase={API_BASE} />)}
       {view === "insights" && <RecruiterInsights apiBase={API_BASE} token={token} />}
       {view === "searchCandidates" && (isLocked(view) ? lockedPanel(view) : <CandidateSearch token={token} tokensLeft={plan ? plan.tokens_balance : null} />)}
       {view === "postJob" && (isLocked(view) ? lockedPanel(view) : <PostJobPage token={token} />)}
       {view === "campusExploration" && (isLocked(view) ? lockedPanel(view) : <CampusExplorationPage />)}
-      {view === "recruiterInterviews" && (isLocked(view) ? lockedPanel(view) : <RecruiterInterviews token={token} apiBase={API_BASE} />)}
       {view === "packages" && <RecruiterPackages apiBase={API_BASE} token={token} planData={planData} onChanged={refreshPlan} />}
       {view === "privacy" && <PrivacyCenter apiBase={API_BASE} token={token} role="recruiter" onLogout={onLogout} />}
       <TermsGate apiBase={API_BASE} token={token} onLogout={onLogout} onOpenPrivacy={() => setView("privacy")} />
@@ -6967,13 +6996,15 @@ function RecruiterShell({ token, onLogout }) {
             display: "flex", flexWrap: "nowrap", paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
-          {tabs.map((tab) => {
-            const active = view === tab.key;
+          {[...barTabs, { key: "__more", short: "More", icon: "M5 12h.01M12 12h.01M19 12h.01" }].map((tab) => {
+            const isMore = tab.key === "__more";
+            const active = isMore ? moreOpen || moreTabs.some((t) => t.key === view) : view === tab.key && !moreOpen;
             return (
               <button
                 key={tab.key}
-                onClick={() => setView(tab.key)}
-                aria-current={active ? "page" : undefined}
+                onClick={() => (isMore ? setMoreOpen((o) => !o) : go(tab.key))}
+                aria-current={!isMore && active ? "page" : undefined}
+                aria-expanded={isMore ? moreOpen : undefined}
                 style={{
                   flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
                   padding: "8px 0 7px", minHeight: 58, background: "none", border: "none", cursor: "pointer",
@@ -6988,6 +7019,43 @@ function RecruiterShell({ token, onLogout }) {
             );
           })}
         </nav>
+
+        {moreOpen && (
+          <div
+            onClick={() => setMoreOpen(false)}
+            style={{ position: "fixed", inset: 0, zIndex: 59, background: "rgba(23,21,59,0.35)" }}
+          >
+            <div
+              role="menu"
+              aria-label="More"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: "absolute", left: 0, right: 0, bottom: "calc(58px + env(safe-area-inset-bottom, 0px))",
+                background: "#fff", borderRadius: "18px 18px 0 0", padding: "8px 8px 10px",
+                boxShadow: "0 -8px 24px rgba(23,21,59,0.15)",
+              }}
+            >
+              {moreTabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  role="menuitem"
+                  onClick={() => go(tab.key)}
+                  style={{
+                    display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 52, padding: "0 16px",
+                    background: view === tab.key ? "#F1EFFD" : "none", border: "none", borderRadius: 12, cursor: "pointer",
+                    color: view === tab.key ? "#3B2FB0" : "#1E1B4B", fontSize: 16, fontWeight: 600, textAlign: "left",
+                  }}
+                >
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={tab.icon} />
+                  </svg>
+                  <span>{tab.label}</span>
+                  {isLocked(tab.key) && <span aria-label="locked" style={{ marginLeft: "auto", fontSize: 13 }}>🔒</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
