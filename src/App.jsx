@@ -3400,14 +3400,34 @@ function PostJobForm({ token, onPosted }) {
   );
 }
 
-function PostJobPage({ token }) {
+const JOB_POST_COST = 10; // CT tokens per new job post (the server decides; this is for the note)
+
+function PostJobPage({ token, tokensLeft = null, onTokensChanged }) {
   const [posted, setPosted] = useState(false);
+  const short = tokensLeft != null && tokensLeft < JOB_POST_COST;
 
   return (
     <div>
       <h2 className="page-title shell-dup-title">Post a Job</h2>
-      <PostJobForm token={token} onPosted={() => { setPosted(true); setTimeout(() => setPosted(false), 3000); }} />
-      {posted && <p className="msg-success">Job posted successfully.</p>}
+      <p
+        style={{
+          margin: "0 0 14px", padding: "10px 14px", borderRadius: 10, fontSize: 14,
+          background: short ? "#FEF2F2" : "#F1EFFD", color: short ? "#991B1B" : "#3B2FB0",
+        }}
+      >
+        Posting a job uses <b>{JOB_POST_COST} CT tokens</b>
+        {tokensLeft != null && <> · you have <b>{tokensLeft}</b></>}
+        {short && ". Not enough tokens: they top up on your renewal date, or request an upgrade in Packages."}
+      </p>
+      <PostJobForm
+        token={token}
+        onPosted={() => {
+          setPosted(true);
+          setTimeout(() => setPosted(false), 3000);
+          if (onTokensChanged) onTokensChanged();
+        }}
+      />
+      {posted && <p className="msg-success">Job posted successfully. {JOB_POST_COST} CT tokens used.</p>}
     </div>
   );
 }
@@ -6948,7 +6968,7 @@ function RecruiterShell({ token, onLogout }) {
       {view === "dashboard" && dashTab === "interviews" && (isLocked("recruiterInterviews") ? lockedPanel("recruiterInterviews") : <RecruiterInterviews token={token} apiBase={API_BASE} />)}
       {view === "insights" && <RecruiterInsights apiBase={API_BASE} token={token} />}
       {view === "searchCandidates" && (isLocked(view) ? lockedPanel(view) : <CandidateSearch token={token} tokensLeft={plan ? plan.tokens_balance : null} />)}
-      {view === "postJob" && (isLocked(view) ? lockedPanel(view) : <PostJobPage token={token} />)}
+      {view === "postJob" && (isLocked(view) ? lockedPanel(view) : <PostJobPage token={token} tokensLeft={plan ? plan.tokens_balance : null} onTokensChanged={refreshPlan} />)}
       {view === "campusExploration" && (isLocked(view) ? lockedPanel(view) : <CampusExplorationPage />)}
       {view === "packages" && <RecruiterPackages apiBase={API_BASE} token={token} planData={planData} onChanged={refreshPlan} />}
       {view === "privacy" && <PrivacyCenter apiBase={API_BASE} token={token} role="recruiter" onLogout={onLogout} />}

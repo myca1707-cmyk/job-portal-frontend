@@ -164,7 +164,7 @@ export default function RecruiterPackages({ apiBase, token, planData, onChanged 
               <span>CT tokens left</span>
             </div>
           </div>
-          <p className="rp-muted">1 token = 1 full candidate profile</p>
+          <p className="rp-muted">1 token = 1 full candidate profile · {planData.costs?.job_post ?? 10} tokens = 1 job post</p>
         </div>
       </section>
 

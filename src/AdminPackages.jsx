@@ -200,7 +200,7 @@ export default function AdminPackages({ apiBase, adminKey, onCountChange }) {
         <div>
           <small>CT tokens</small>
           <h1>Packages</h1>
-          <p>Approve recruiters' package requests and manage their CT token balances. 1 token = 1 full candidate profile.</p>
+          <p>Approve recruiters' package requests and manage their CT token balances. 1 token = 1 full candidate profile, 10 tokens = 1 job post. Packages give 180–500 tokens a month, and no balance can go above 500.</p>
         </div>
       </div>
 
