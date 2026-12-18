@@ -6253,9 +6253,21 @@ function CandidateSearch({ token, tokensLeft }) {
 /* ===== CANDIDATE_SEARCH_END ===== */
 
 function AdminLogin({ onLogin }) {
+  // "key" = old single passkey; "2fa" = email + password + authenticator code (once set up on the server)
+  const [mode, setMode] = useState(null);
   const [key, setKey] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/admin/auth/mode`)
+      .then((r) => (r.ok ? r.json() : { two_factor: false }))
+      .then((d) => setMode(d.two_factor ? "2fa" : "key"))
+      .catch(() => setMode("key"));
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -6263,6 +6275,18 @@ function AdminLogin({ onLogin }) {
     setLoading(true);
 
     try {
+      if (mode === "2fa") {
+        const res = await fetch(`${API_BASE}/admin/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, code }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Login failed");
+        onLogin(data.token, data.expires_at);
+        return;
+      }
+
       const res = await fetch(`${API_BASE}/admin/dashboard`, { headers: { "X-Admin-Key": key } });
 
       if (!res.ok) {
@@ -6270,9 +6294,10 @@ function AdminLogin({ onLogin }) {
         throw new Error(data.detail || "Invalid admin key");
       }
 
-      onLogin(key);
+      onLogin(key, null);
     } catch (err) {
       setError(err.message);
+      setCode("");
     } finally {
       setLoading(false);
     }
@@ -6285,13 +6310,30 @@ function AdminLogin({ onLogin }) {
         <small>Restricted area</small>
         <h1>CoreTech Console</h1>
         <p>Super admin access only.</p>
-        <label htmlFor="admin-passkey">Admin passkey</label>
-        <input id="admin-passkey" type="password" autoComplete="current-password" value={key} onChange={(e) => setKey(e.target.value)} required autoFocus />
+        {mode === null && <p>Loading...</p>}
+        {mode === "key" && (
+          <>
+            <label htmlFor="admin-passkey">Admin passkey</label>
+            <input id="admin-passkey" type="password" autoComplete="current-password" value={key} onChange={(e) => setKey(e.target.value)} required autoFocus />
+          </>
+        )}
+        {mode === "2fa" && (
+          <>
+            <label htmlFor="admin-email">Email</label>
+            <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+            <label htmlFor="admin-password">Password</label>
+            <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <label htmlFor="admin-code">6-digit code from your authenticator app</label>
+            <input id="admin-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} required />
+          </>
+        )}
         {error && <div className="ac-msg err">{error}</div>}
-        <button type="submit" className="ac-btn acl-submit" disabled={loading}>
+        <button type="submit" className="ac-btn acl-submit" disabled={loading || mode === null}>
           {loading ? "Verifying..." : "Log in"}
         </button>
-        <span className="acl-note">You'll be logged out when you close this browser.</span>
+        <span className="acl-note">
+          {mode === "2fa" ? "Your session ends after 12 hours or when you close this browser." : "You'll be logged out when you close this browser."}
+        </span>
       </form>
     </div>
   );
@@ -6321,9 +6363,11 @@ function AdminPage() {
     };
   }, []);
 
-  function login(key) {
+  function login(key, expiresAt) {
     try {
       sessionStorage.setItem("admin_key", key);
+      if (expiresAt) sessionStorage.setItem("admin_key_exp", String(expiresAt));
+      else sessionStorage.removeItem("admin_key_exp");
     } catch {
       /* storage blocked: stays logged in for this tab only */
     }
@@ -6333,11 +6377,31 @@ function AdminPage() {
   function logout() {
     try {
       sessionStorage.removeItem("admin_key");
+      sessionStorage.removeItem("admin_key_exp");
     } catch {
       /* ignore */
     }
     setAdminKey(null);
   }
+
+  // Two-step login sessions last 12 hours: go back to the login screen when one ends.
+  useEffect(() => {
+    if (!adminKey) return undefined;
+    let exp = 0;
+    try {
+      exp = Number(sessionStorage.getItem("admin_key_exp") || 0);
+    } catch {
+      /* ignore */
+    }
+    if (!exp) return undefined;
+    const ms = exp * 1000 - Date.now();
+    if (ms <= 0) {
+      logout();
+      return undefined;
+    }
+    const t = setTimeout(logout, Math.min(ms, 2147483647));
+    return () => clearTimeout(t);
+  }, [adminKey]);
 
   if (!adminKey) return <AdminLogin onLogin={login} />;
   return (
