@@ -86,7 +86,7 @@ const TOPICS = [
     id: "services",
     keys: ["services", "what do you offer", "what can you do", "features", "what all", "offerings", "service page"],
     mood: "happy",
-    text: "Here's everything we offer 🌟\n\nFor job seekers (all free):\n• Browse and apply to IT and non-IT jobs\n• Free Resume Builder (with AI help to polish it)\n• Online interviews and screening tests inside the portal\n• Verify your offer letter\n• Coretech Minis: short job videos\n• Weekly job alerts by email\n\nFor employers:\n• Tech & non-tech hiring\n• Coretech Expert Solutions: a dedicated recruiter in your office\n• Campus exploration for college hiring drives\n• Job ads on our YouTube Shorts, WhatsApp and Coretech Minis\n\nWhich one would you like to know more about?",
+    text: "Here's everything we offer 🌟\n\nFor job seekers (all free):\n• Browse and apply to IT and non-IT jobs\n• Free Resume Builder with a live preview\n• Online interviews and screening tests inside the portal\n• Verify your offer letter\n• Coretech Minis: short job videos\n• Weekly job alerts by email\n\nFor employers:\n• Tech & non-tech hiring\n• Coretech Expert Solutions: a dedicated recruiter in your office\n• Campus exploration for college hiring drives\n• Job ads on our YouTube Shorts, WhatsApp and Coretech Minis\n\nWhich one would you like to know more about?",
     chips: ["How do I apply for a job?", "Build my resume", "How do I post a job?", "Coretech Expert Solutions"],
   },
   {
@@ -172,7 +172,6 @@ const TOPICS = [
     steps: [
       "Open the Resume Builder from the Services page (or the link above).",
       "Fill in Personal details, then Experience, Education and Skills. Watch the live preview as you type.",
-      "Want it polished? Use the AI help: tell it what you want and it improves the wording for you.",
       "Go to Preview & Download and save it as a PDF.",
       "Then create your free profile and upload it, so recruiters can find you! 🚀",
     ],
