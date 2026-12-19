@@ -1,106 +1,45 @@
 import { useEffect, useRef, useState } from "react";
-import { natashaAnswer, NATASHA_RESUME_QUICK_REPLIES } from "./NatashaKnowledge";
+import { natashaAnswer } from "./NatashaKnowledge";
+import { natashaGuide, NATASHA_SMALL_TALK, NATASHA_START_CHIPS } from "./NatashaGuide";
 import NatashaAvatar from "./NatashaAvatar";
+import NatashaCharacter from "./NatashaCharacter";
+import NatashaStage from "./NatashaStage";
 import "./Natasha.css";
 
-// Natasha — friendly FAQ assistant on the public pages (rule-based, no AI / API cost).
+// Natasha: CoreTech Talents' guide on the public pages (rule-based, no AI / API cost).
+// Knows every service for candidates and recruiters (NatashaGuide.js), the Resume Builder, roles and
+// qualifications (NatashaKnowledge.jsx), and walks people through tasks one step at a time.
 
-const FAQS = [
-  {
-    keywords: ["hi", "hello", "hey", "hii", "vanakkam", "namaste", "good morning", "good evening"],
-    answer: "Hello! 😊 Lovely to meet you. I'm Natasha, your career buddy at CoreTech Talents. Are you looking for a job, or hiring for your company?",
-  },
-  {
-    keywords: ["thank", "thanks", "thx", "nandri"],
-    answer: "You're most welcome! 💜 I'm right here if you need anything else. All the best with your job search!",
-  },
-  {
-    keywords: ["money", "fee", "pay", "payment", "deposit", "scam", "fraud", "fake", "cheat", "report"],
-    answer: "Please be careful! 🛡️ Genuine employers on CoreTech Talents NEVER ask for money, registration fees, OTPs or bank details. If someone does, don't pay. Tap \"Report job\" on that job so our team can act fast. If you've lost money, call 1930 or visit cybercrime.gov.in right away.",
-  },
-  {
-    keywords: ["it job", "it jobs", "non it", "non-it", "software", "developer", "programmer", "tester", "it company", "it field", "only factory", "which jobs", "what jobs", "type of jobs", "kind of jobs"],
-    answer: "CoreTech Talents is for both IT and non-IT jobs! 💼 Software, testing, cloud, data and IT support, as well as engineering, manufacturing, sales, HR, accounts, healthcare and office roles. Browse jobs and filter by domain to see what fits you. Hiring? Recruiters can post IT and non-IT jobs for free.",
-  },
-  {
-    keywords: ["recruiter", "hire", "hiring", "post a job", "post job", "employer", "company"],
-    answer: "Wonderful, you're hiring! 💼 Sign up as a Recruiter from \"Log in / Sign up\". Once our team approves your account, you can post jobs, search candidates, set screening tests and schedule interviews, all for free.",
-  },
-  {
-    keywords: ["fresher", "freshers", "no experience", "first job", "iti", "diploma", "polytechnic"],
-    answer: "Freshers are very welcome here! 🎓 Create your free profile, add your course and college, and build a neat resume with our free Resume Builder: /services/resume-building. Companies hire IT and non-IT freshers here, from engineering, arts & science, ITI, diploma and degree courses.",
-  },
-  {
-    keywords: ["interview", "schedule", "video call"],
-    answer: "Interviews happen right inside CoreTech Talents 🎥. When a recruiter schedules one, you'll get an email and see it under My Interviews. Join a few minutes early from a quiet place with good light, and you'll do great!",
-  },
-  {
-    keywords: ["assessment", "test", "screening", "proctor", "exam"],
-    answer: "Some jobs have a short screening test that I run for the recruiter 📝. It's usually a few multiple-choice or yes/no questions. Keep the test window open and stay in front of the camera, and don't worry, I'll gently remind you if anything looks off.",
-  },
-  {
-    keywords: ["campus", "college drive", "campus drive", "placement"],
-    answer: "Our Campus Exploration helps recruiters find colleges, ITIs and polytechnics across Tamil Nadu for hiring drives 🏫. It's available to approved recruiter accounts.",
-  },
-  {
-    keywords: ["privacy", "my data", "delete my", "delete account", "personal data"],
-    answer: "Your privacy matters to us 💜. Recruiters see your phone and email only when they open your full profile, and we never sell your data. You can delete your account any time from your profile. Read more in our Privacy Policy: /privacy-policy",
-  },
-  {
-    keywords: ["forgot password", "reset password", "password", "otp"],
-    answer: "No worries, it happens to everyone! 🔑 On the log-in screen, tap \"Forgot password\" and we'll email you a one-time code to set a new password.",
-  },
-  {
-    keywords: ["signup", "sign up", "register", "account", "login", "log in"],
-    answer: "Easy! Tap \"Log in / Sign up\" at the top, choose Candidate or Recruiter, and sign up with your email. Recruiter accounts are checked by our team before the first login.",
-  },
-  {
-    keywords: ["free", "cost", "price", "charge", "charges"],
-    answer: "CoreTech Talents is completely free for candidates: your profile, applications, Resume Builder, everything 🎁. Recruiter services are free right now too.",
-  },
-  {
-    keywords: ["tamil", "kannada", "telugu", "language"],
-    answer: "You can use the portal in English, தமிழ், ಕನ್ನಡ or తెలుగు 🌏. Just tap the language button at the top of the page.",
-  },
-  {
-    keywords: ["contact", "support", "human", "talk to", "call", "email", "complaint"],
-    answer: "I'd love to connect you with my team! 💬 Use the Contact Us button on the home page, or email info@coretechtalents.com. We usually reply within a working day.",
-  },
-  {
-    keywords: ["job", "jobs", "opening", "vacancy", "vacancies", "apply", "work"],
-    answer: "Let's find you something great! ✨ You can browse all open jobs right here on the home page. To apply, tap \"Log in / Sign up\" at the top and create your free candidate profile. It only takes about 2 minutes.",
-  },
-];
-
-const FALLBACK =
-  "Hmm, I'm not sure about that one yet 🤔. Try asking me about jobs, signing up, the Resume Builder, interviews, or staying safe from job scams. Or email my team at info@coretechtalents.com and they'll help you personally.";
-
-const TOPICS = [
-  { label: "🔎 Find a job", q: "How do I find a job?" },
-  { label: "📄 Free resume builder", q: "Build my resume" },
-  { label: "🎓 I'm a fresher", q: "I'm a fresher" },
-  { label: "🏭 I'm hiring", q: "I want to post a job" },
-  { label: "🛡️ Avoid job scams", q: "Someone asked me to pay money" },
-  { label: "💬 Talk to the team", q: "How do I contact support?" },
-];
+const FALLBACK = {
+  mood: "think",
+  text: "Hmm, I'm not sure about that one yet 🤔. I can guide you on jobs, your profile, the Resume Builder, interviews, offer letters, hiring, packages and staying safe from scams. Or email my team at info@coretechtalents.com and they'll help you personally.",
+  chips: NATASHA_START_CHIPS,
+};
 
 function answerFor(text) {
-  const fromKnowledge = natashaAnswer(text);
-  if (fromKnowledge) return fromKnowledge;
-  const t = " " + text.toLowerCase().replace(/[^a-z0-9:' ஀-౿]/g, " ").replace(/\s+/g, " ") + " ";
-  for (const faq of FAQS) {
-    if (faq.keywords.some((kw) => (kw.length <= 3 ? t.includes(" " + kw + " ") : t.includes(kw)))) return faq.answer;
-  }
+  const guide = natashaGuide(text);
+  if (guide && guide.score >= 3) return guide;              // a clear phrase match (or small talk)
+  const fromKnowledge = natashaAnswer(text);                // resume, roles, skills, qualifications
+  if (fromKnowledge) return { text: fromKnowledge, mood: "happy" };
+  if (guide) return guide;                                  // a single-word match
   return FALLBACK;
 }
 
 // Turn site paths, emails and web addresses in Natasha's answers into tappable links
-const LINK_RE = /(\/services\/resume-building|\/privacy-policy|\/terms-of-service|\/disclaimer|[\w.+-]+@[\w-]+\.[\w.]+|cybercrime\.gov\.in|https?:\/\/[^\s)]+)/g;
+const LINK_RE = /(\/services\/resume-building|\/privacy-policy|\/terms-of-service|\/disclaimer|\/data-request|\/verify|[\w.+-]+@[\w-]+\.[\w.]+|cybercrime\.gov\.in|https?:\/\/[^\s)]+)/g;
+const LINK_LABEL = {
+  "/services/resume-building": "Resume Builder",
+  "/privacy-policy": "Privacy Policy",
+  "/terms-of-service": "Terms of Service",
+  "/disclaimer": "Disclaimer",
+  "/data-request": "data request form",
+  "/verify": "Verify a letter",
+};
 function Linkify({ text }) {
   const parts = String(text).split(LINK_RE);
   return parts.map((p, i) => {
     if (i % 2 === 0) return p;
-    const label = { "/services/resume-building": "Resume Builder", "/privacy-policy": "Privacy Policy", "/terms-of-service": "Terms of Service", "/disclaimer": "Disclaimer" }[p] || p;
+    const label = LINK_LABEL[p] || p;
     const href = p.includes("@") ? `mailto:${p}` : p.startsWith("/") || p.startsWith("http") ? p : `https://${p}`;
     const external = !p.startsWith("/");
     return (
@@ -111,20 +50,54 @@ function Linkify({ text }) {
   });
 }
 
-const GREETING = "Hi there, I'm Natasha! 👋\nI'm here to make your job search a little easier. What can I help you with today?";
+const GREETING = "Hi there, I'm Natasha! 👋\nYour guide at CoreTech Talents. Ask me anything, or tap a topic below and I'll walk you through it step by step.";
 
 export default function ChatbotWidget() {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [messages, setMessages] = useState([{ from: "bot", text: GREETING }]);
-  const [showTopics, setShowTopics] = useState(true);
+  const [mood, setMood] = useState("idle");
+  const [messages, setMessages] = useState([{ from: "bot", text: GREETING, chips: NATASHA_START_CHIPS }]);
+  const [cue, setCue] = useState(null);
+  const [roomHidden, setRoomHidden] = useState(() => {
+    try { return localStorage.getItem("natasha_room") === "off"; } catch { return false; }
+  });
+  const cueSeq = useRef(0);
   const listRef = useRef(null);
   const inputRef = useRef(null);
-  const timer = useRef(null);
+  const timers = useRef([]);
 
-  // Friendly nudge once per visit
+  function later(fn, ms) {
+    const t = setTimeout(fn, ms);
+    timers.current.push(t);
+    return t;
+  }
+  function clearTimers() {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }
+  // tell Natasha (in her room) what to act out
+  function act(type, actMood) {
+    cueSeq.current += 1;
+    setCue({ seq: cueSeq.current, type, mood: actMood });
+  }
+
+  function toggleRoom() {
+    setRoomHidden((h) => {
+      try { localStorage.setItem("natasha_room", h ? "on" : "off"); } catch { /* ignore */ }
+      if (h) later(() => act("enter"), 50);
+      return !h;
+    });
+  }
+
+  function showMood(m, ms = 2600) {
+    setMood(m);
+    if (m !== "idle") later(() => setMood((cur) => (cur === m ? "idle" : cur)), ms);
+  }
+
+  // Friendly nudge once per visit: Natasha waves from the corner
   useEffect(() => {
     let seen = false;
     try {
@@ -133,15 +106,16 @@ export default function ChatbotWidget() {
       /* ignore */
     }
     if (seen) return undefined;
-    const t = setTimeout(() => setTeaser(true), 6000);
+    const t = setTimeout(() => { setTeaser(true); showMood("wave", 3200); }, 6000);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, typing, open]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => clearTimers(), []);
 
   function closeTeaser() {
     setTeaser(false);
@@ -154,8 +128,45 @@ export default function ChatbotWidget() {
 
   function openChat() {
     closeTeaser();
+    setClosing(false);
     setOpen(true);
-    setTimeout(() => inputRef.current && inputRef.current.focus(), 250);
+    showMood("wave", 2600);
+    later(() => act("enter"), 120);
+    later(() => inputRef.current && inputRef.current.focus(), 250);
+  }
+
+  function closeChat() {
+    // wave goodbye, then close
+    setClosing(true);
+    setMood("bye");
+    act("bye");
+    later(() => { setOpen(false); setClosing(false); setMood("idle"); }, roomHidden ? 1300 : 2300);
+  }
+
+  // Natasha "says" a reply: typing dots + talking mouth, then the bubble and her reaction
+  function say(reply) {
+    setTyping(true);
+    setMood("idle");
+    const text = reply.text;
+    // what she does while "finding" the answer
+    const unsure = reply === FALLBACK || reply.mood === "stern";
+    const small = reply.id && NATASHA_SMALL_TALK.has(reply.id);
+    const pre = unsure ? "pace" : small ? "listen" : reply.steps || text.length > 160 ? "lookup" : "think";
+    act(pre);
+    const base = Math.min(1500, 500 + text.length * 3);
+    const delay = roomHidden ? base : { pace: 2900, lookup: 2500, think: 1400, listen: 800 }[pre];
+    later(() => {
+      setTyping(false);
+      const msg = { from: "bot", text, chips: reply.chips };
+      const next = [msg];
+      if (reply.steps && reply.steps.length) {
+        next.push({ from: "bot", kind: "step", steps: reply.steps, index: 0, chips: reply.chips });
+        msg.chips = null;
+      }
+      setMessages((m) => [...m, ...next]);
+      showMood(reply.mood || "happy", reply.mood === "bye" ? 3000 : 2400);
+      act("answer", reply.mood || "happy");
+    }, delay);
   }
 
   function send(raw) {
@@ -163,49 +174,82 @@ export default function ChatbotWidget() {
     if (!text || typing) return;
     setMessages((m) => [...m, { from: "user", text }]);
     setInput("");
-    setShowTopics(false);
-    setTyping(true);
-    const reply = answerFor(text);
-    const delay = Math.min(1400, 500 + reply.length * 4);
-    timer.current = setTimeout(() => {
-      setTyping(false);
-      setMessages((m) => [...m, { from: "bot", text: reply }]);
-    }, delay);
+    say(answerFor(text));
+  }
+
+  function nextStep(msgIndex) {
+    setMessages((m) => {
+      const cur = m[msgIndex];
+      if (!cur || cur.index + 1 >= cur.steps.length) return m;
+      const copy = m.slice();
+      copy[msgIndex] = { ...cur, done: true };
+      copy.push({ ...cur, index: cur.index + 1, done: false });
+      return copy;
+    });
+    showMood("happy", 1400);
   }
 
   function restart() {
-    clearTimeout(timer.current);
+    clearTimers();
     setTyping(false);
-    setMessages([{ from: "bot", text: GREETING }]);
-    setShowTopics(true);
+    setMessages([{ from: "bot", text: GREETING, chips: NATASHA_START_CHIPS }]);
+    showMood("wave", 2200);
   }
+
+  const last = messages[messages.length - 1];
+  const lastIsStep = last && last.kind === "step";
+  const stepFinished = lastIsStep && last.index === last.steps.length - 1;
+  const chips = typing ? null : lastIsStep ? (stepFinished ? last.chips || NATASHA_START_CHIPS : null) : last && last.from === "bot" ? last.chips : null;
 
   return (
     <div className={"nt-root" + (open ? " is-open" : "")}>
       {open && (
-        <section className="nt-panel" role="dialog" aria-label="Chat with Natasha">
-          <header className="nt-head">
+        <section className={"nt-panel" + (closing ? " is-closing" : "")} role="dialog" aria-label="Chat with Natasha">
+          <header className="nt-head nt-head-slim">
             <div className="nt-head-av">
-              <NatashaAvatar size={46} ring />
+              <NatashaAvatar size={42} ring />
               <span className="nt-online" aria-hidden="true" />
             </div>
             <div className="nt-head-text">
               <strong>Natasha</strong>
-              <span>Your career buddy · online</span>
+              <span>{closing ? "Bye! See you soon 👋" : typing ? "typing..." : "Your CoreTech guide"}</span>
             </div>
+            <button type="button" className="nt-icon" onClick={toggleRoom} aria-label={roomHidden ? "Show Natasha's room" : "Hide Natasha's room"} title={roomHidden ? "Show Natasha's room" : "Hide Natasha's room"}>{roomHidden ? "🏠" : "▴"}</button>
             <button type="button" className="nt-icon" onClick={restart} aria-label="Start over" title="Start over">↺</button>
-            <button type="button" className="nt-icon" onClick={() => setOpen(false)} aria-label="Close chat" title="Close">✕</button>
+            <button type="button" className="nt-icon" onClick={closeChat} aria-label="Close chat" title="Close">✕</button>
           </header>
+
+          <NatashaStage cue={cue} hidden={roomHidden} />
 
           <div className="nt-body" ref={listRef}>
             <div className="nt-day">Today</div>
             {messages.map((m, i) => (
-              <div key={i} className={"nt-row " + (m.from === "bot" ? "is-bot" : "is-user")}>
-                {m.from === "bot" && <NatashaAvatar size={28} className="nt-mini" />}
-                <div className="nt-bubble">
-                  <Linkify text={m.text} />
+              m.kind === "step" ? (
+                <div key={i} className="nt-row is-bot">
+                  <NatashaAvatar size={28} className="nt-mini" />
+                  <div className={"nt-bubble nt-step" + (m.done ? " is-done" : "")}>
+                    <div className="nt-step-head">
+                      <span>Step {m.index + 1} of {m.steps.length}</span>
+                      <span className="nt-step-bar"><i style={{ width: `${((m.index + 1) / m.steps.length) * 100}%` }} /></span>
+                    </div>
+                    <Linkify text={m.steps[m.index]} />
+                    {!m.done && i === messages.length - 1 && (
+                      m.index + 1 < m.steps.length ? (
+                        <button type="button" className="nt-next" onClick={() => nextStep(i)}>Next step ➜</button>
+                      ) : (
+                        <span className="nt-step-end">✓ All done! You've got this 💪</span>
+                      )
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div key={i} className={"nt-row " + (m.from === "bot" ? "is-bot" : "is-user")}>
+                  {m.from === "bot" && <NatashaAvatar size={28} className="nt-mini" />}
+                  <div className="nt-bubble">
+                    <Linkify text={m.text} />
+                  </div>
+                </div>
+              )
             ))}
             {typing && (
               <div className="nt-row is-bot">
@@ -215,23 +259,21 @@ export default function ChatbotWidget() {
                 </div>
               </div>
             )}
-            {showTopics && !typing && (
+            {chips && chips.length > 0 && (
               <div className="nt-topics">
-                {TOPICS.map((t) => (
-                  <button key={t.label} type="button" onClick={() => send(t.q)}>{t.label}</button>
+                {chips.map((c) => (
+                  <button key={c} type="button" onClick={() => send(c)}>{c}</button>
                 ))}
               </div>
             )}
           </div>
 
-          {!showTopics && (
-            <div className="nt-chips" aria-label="Suggested questions">
-              <button type="button" className="is-strong" onClick={() => setShowTopics(true)}>✨ Topics</button>
-              {NATASHA_RESUME_QUICK_REPLIES.slice(0, 5).map((q) => (
-                <button key={q} type="button" onClick={() => send(q)}>{q}</button>
-              ))}
-            </div>
-          )}
+          <div className="nt-chips" aria-label="Quick topics">
+            <button type="button" className="is-strong" onClick={() => send("help")}>✨ Topics</button>
+            {["Find a job", "Build my resume", "I'm hiring", "Packages", "Avoid job scams"].map((q) => (
+              <button key={q} type="button" onClick={() => send(q)}>{q}</button>
+            ))}
+          </div>
 
           <form className="nt-input" onSubmit={(e) => { e.preventDefault(); send(input); }}>
             <input
@@ -239,15 +281,19 @@ export default function ChatbotWidget() {
               type="text"
               value={input}
               maxLength={300}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your question..."
+              onChange={(e) => {
+                if (!input && e.target.value && !typing) act("listen");
+                setInput(e.target.value);
+              }}
+              onFocus={() => !typing && setMood("idle")}
+              placeholder="Ask me anything..."
               aria-label="Your message"
             />
             <button type="submit" className="nt-send" disabled={!input.trim() || typing} aria-label="Send">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z" /></svg>
             </button>
           </form>
-          <p className="nt-fine">Natasha answers common questions automatically. For anything else, email info@coretechtalents.com</p>
+          <p className="nt-fine">Natasha is a virtual assistant. For anything else, email info@coretechtalents.com</p>
         </section>
       )}
 
@@ -256,20 +302,19 @@ export default function ChatbotWidget() {
           <button type="button" className="nt-teaser-x" onClick={closeTeaser} aria-label="Dismiss">×</button>
           <button type="button" className="nt-teaser-body" onClick={openChat}>
             <strong>Hi there! 👋 I'm Natasha.</strong>
-            <span>Need help finding a job or building your resume?</span>
+            <span>Looking for a job or hiring? I'll guide you step by step.</span>
           </button>
         </div>
       )}
 
       {!open && (
         <button type="button" className="nt-launcher" onClick={openChat} aria-label="Chat with Natasha">
-          <span className="nt-launcher-av">
-            <NatashaAvatar size={52} ring />
-            <span className="nt-online" aria-hidden="true" />
+          <span className="nt-launcher-char">
+            <NatashaCharacter size={58} mood={teaser ? mood : "idle"} />
           </span>
           <span className="nt-launcher-text">
             <strong>Ask Natasha</strong>
-            <small>Here to help 💜</small>
+            <small>Your CoreTech guide 💜</small>
           </span>
         </button>
       )}

@@ -1,0 +1,187 @@
+/* ================= Natasha's room (top of the chat) ================= */
+.ns-stage {
+  position: relative; height: 150px; flex: 0 0 auto; overflow: hidden; user-select: none;
+  background: linear-gradient(180deg, #F5EDFF 0%, #FDF2F8 72%);
+  border-bottom: 1px solid #F3E8FF;
+}
+.ns-stage.is-small { height: 0; border-bottom: 0; }
+.ns-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, #E9D5FF, #DDD6FE); }
+.ns-floor::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(124, 58, 237, .10) 46px 48px); }
+.ns-skirting { position: absolute; left: 0; right: 0; bottom: 26px; height: 5px; background: #fff; opacity: .8; }
+
+.ns-window { position: absolute; left: 7%; top: 16px; width: 64px; height: 56px; border-radius: 8px; border: 4px solid #fff; background: linear-gradient(180deg, #BFDBFE, #FBCFE8); box-shadow: 0 2px 8px rgba(124, 58, 237, .15); }
+.ns-window::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #fff; transform: translateX(-50%); }
+.ns-window::after { content: ""; position: absolute; left: 10px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: #FDE68A; box-shadow: 0 0 10px #FDE68A; }
+
+.ns-poster { position: absolute; left: 38%; top: 20px; padding: 6px 9px; border-radius: 6px; background: linear-gradient(135deg, #312E81, #7C3AED); color: #fff; font: 800 9px/1.2 "Manrope", system-ui, sans-serif; letter-spacing: .04em; box-shadow: 0 3px 8px rgba(49, 46, 129, .25); transform: rotate(-2deg); }
+.ns-poster small { display: block; font-weight: 600; color: #DDD6FE; font-size: 7.5px; letter-spacing: 0; }
+
+.ns-desk { position: absolute; left: 3%; bottom: 26px; width: 74px; height: 34px; }
+.ns-desk-top { position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 3px; background: #A78BFA; }
+.ns-desk-leg { position: absolute; top: 6px; width: 4px; height: 28px; background: #8B5CF6; }
+.ns-desk-leg.l { left: 6px; } .ns-desk-leg.r { right: 6px; }
+.ns-laptop { position: absolute; left: 18px; top: -20px; width: 30px; height: 20px; border-radius: 3px 3px 0 0; background: #312E81; }
+.ns-laptop::after { content: ""; position: absolute; inset: 3px; border-radius: 2px; background: linear-gradient(135deg, #A5B4FC, #F9A8D4); }
+.ns-mug { position: absolute; left: 54px; top: -9px; width: 8px; height: 9px; border-radius: 0 0 2px 2px; background: #F472B6; }
+
+.ns-plant { position: absolute; left: 30%; bottom: 26px; width: 22px; height: 40px; }
+.ns-plant i { position: absolute; bottom: 0; left: 4px; width: 14px; height: 12px; border-radius: 0 0 4px 4px; background: #F472B6; }
+.ns-plant b { position: absolute; bottom: 10px; width: 9px; height: 22px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #34D399; transform-origin: bottom center; }
+.ns-plant b:nth-child(2) { left: 2px; transform: rotate(-22deg); }
+.ns-plant b:nth-child(3) { left: 7px; height: 28px; background: #10B981; }
+.ns-plant b:nth-child(4) { left: 11px; transform: rotate(24deg); }
+
+.ns-shelf { position: absolute; left: 80%; bottom: 26px; width: 62px; height: 112px; border-radius: 4px 4px 0 0; background: #C4B5FD; box-shadow: inset 0 0 0 4px #A78BFA; }
+.ns-shelf-row { position: absolute; left: 4px; right: 4px; height: 4px; background: #A78BFA; }
+.ns-books { position: absolute; left: 7px; right: 7px; display: flex; align-items: flex-end; gap: 2px; }
+.ns-books i { display: block; width: 6px; border-radius: 1px; }
+.ns-books .gap { width: 7px; background: transparent !important; }
+.ns-stage.book-out .ns-books .pick { opacity: 0; }
+
+.ns-door { position: absolute; left: -2px; bottom: 26px; width: 6px; height: 96px; background: #A78BFA; border-radius: 0 3px 0 0; opacity: .7; }
+
+/* the walker */
+.ns-walker { position: absolute; bottom: 6px; z-index: 2; transform: translateX(-50%); transition-property: left; transition-timing-function: linear; will-change: left; }
+.ns-face { transition: transform .15s ease; }
+.ns-face.left { transform: scaleX(-1); }
+
+.ns-toggle { position: absolute; right: 6px; top: 6px; z-index: 3; border: 0; background: rgba(255, 255, 255, .7); color: #7E22CE; border-radius: 999px; font: 700 10.5px "Inter", system-ui, sans-serif; padding: 3px 8px; cursor: pointer; }
+.ns-show { align-self: center; border: 0; background: #F3E8FF; color: #7E22CE; border-radius: 999px; font: 700 11px "Inter", system-ui, sans-serif; padding: 3px 10px; cursor: pointer; margin: 6px 0 0; }
+
+/* ================= Natasha's body animations ================= */
+.nf { display: block; overflow: visible; }
+.nf * { transform-box: view-box; }
+.nf-all { transform-origin: 40px 152px; }
+.nf-body { transform-origin: 40px 96px; }
+.nf-head { transform-origin: 40px 46px; }
+.nf-eyes { transform-origin: 40px 31px; animation: nf-blink 4.6s infinite; }
+.nf-leg-l { transform-origin: 35px 94px; }
+.nf-leg-r { transform-origin: 45px 94px; }
+.nf-arm-l { transform-origin: 25.5px 56px; }
+.nf-fore-l { transform-origin: 24.5px 76px; }
+.nf-arm-r { transform-origin: 54.5px 56px; }
+.nf-fore-r { transform-origin: 55.5px 76px; }
+.nf-arm, .nf-fore, .nf-head, .nf-leg, .nf-body { transition: transform .25s ease; }
+.nf-book, .nf-fx, .nf-mouth, .nf-frown { opacity: 0; }
+.nf-book { transition: opacity .2s; }
+
+/* idle: breathing and a little sway */
+.nf--idle .nf-body { animation: nf-breathe 3.4s ease-in-out infinite; }
+.nf--idle .nf-arm-l { transform: rotate(4deg); }
+.nf--idle .nf-arm-r { transform: rotate(-4deg); }
+.nf--idle .nf-head { animation: nf-look 6s ease-in-out infinite; }
+
+/* walking and tense pacing */
+.nf--walk .nf-leg-l, .nf--pace .nf-leg-l { animation: nf-step .62s ease-in-out infinite alternate; }
+.nf--walk .nf-leg-r, .nf--pace .nf-leg-r { animation: nf-step .62s ease-in-out infinite alternate-reverse; }
+.nf--walk .nf-arm-l { animation: nf-swing-l .62s ease-in-out infinite alternate; }
+.nf--walk .nf-arm-r { animation: nf-swing-r .62s ease-in-out infinite alternate; }
+.nf--walk .nf-all, .nf--pace .nf-all { animation: nf-bob .31s ease-in-out infinite alternate; }
+.nf--pace .nf-leg-l, .nf--pace .nf-leg-r, .nf--pace .nf-all { animation-duration: .4s; }
+.nf--pace .nf-all { animation-duration: .2s; }
+.nf--pace .nf-arm-r { transform: rotate(14deg); }
+.nf--pace .nf-fore-r { transform: rotate(96deg); }
+.nf--pace .nf-arm-l { transform: rotate(-14deg); }
+.nf--pace .nf-fore-l { transform: rotate(-96deg); }
+.nf--pace .nf-head { transform: rotate(7deg); }
+.nf--pace .nf-fx-sweat { opacity: 1; animation: nf-drip 1s ease-in infinite; }
+.nf--pace .nf-smile { opacity: 0; }
+.nf--pace .nf-frown { opacity: 1; }
+
+/* reaching up to the shelf (on tiptoe) */
+.nf--reach .nf-all { transform: translateY(-3px); }
+.nf--reach .nf-arm-r { transform: rotate(-168deg); }
+.nf--reach .nf-fore-r { transform: rotate(-8deg); }
+.nf--reach .nf-arm-l { transform: rotate(10deg); }
+.nf--reach .nf-head { transform: rotate(-9deg) translateY(-1px); }
+.nf--reach .nf-fx-q { opacity: 1; }
+
+/* reading a book */
+.nf--read .nf-book { opacity: 1; }
+.nf--read .nf-arm-r { transform: rotate(-6deg); }
+.nf--read .nf-fore-r { transform: rotate(78deg); }
+.nf--read .nf-arm-l { transform: rotate(6deg); }
+.nf--read .nf-fore-l { transform: rotate(-78deg); }
+.nf--read .nf-head { transform: rotate(3deg) translateY(1.5px); }
+.nf--read .nf-eyes { animation: nf-read 1.4s ease-in-out infinite; }
+.nf--read .nf-page { animation: nf-flip 1.4s ease-in-out infinite; }
+
+/* talking with her hands */
+.nf--talk .nf-arm-r { animation: nf-talk-upper 1.1s ease-in-out infinite alternate; }
+.nf--talk .nf-fore-r { animation: nf-talk-fore 0.55s ease-in-out infinite alternate; }
+.nf--talk .nf-arm-l { transform: rotate(6deg); }
+.nf--talk .nf-head { animation: nf-nod 1.1s ease-in-out infinite; }
+
+/* waving */
+.nf--wave .nf-arm-r { transform: rotate(-150deg); }
+.nf--wave .nf-fore-r { animation: nf-wave .32s ease-in-out infinite alternate; }
+.nf--wave .nf-arm-l { transform: rotate(5deg); }
+.nf--wave .nf-head { transform: rotate(-6deg); }
+
+/* happy hop */
+.nf--hop .nf-all { animation: nf-hop .5s cubic-bezier(.3, 1.5, .5, 1) 3; }
+.nf--hop .nf-arm-r { transform: rotate(-135deg); }
+.nf--hop .nf-arm-l { transform: rotate(135deg); }
+.nf--hop .nf-fx-spark { opacity: 1; animation: nf-twinkle .5s ease-in-out infinite alternate; transform-origin: 40px 26px; }
+
+/* shrug: "hmm, not sure" */
+.nf--shrug .nf-arm-r { transform: rotate(-40deg); }
+.nf--shrug .nf-fore-r { transform: rotate(-55deg); }
+.nf--shrug .nf-arm-l { transform: rotate(40deg); }
+.nf--shrug .nf-fore-l { transform: rotate(55deg); }
+.nf--shrug .nf-body { transform: translateY(-1.5px); }
+.nf--shrug .nf-head { transform: rotate(9deg); }
+.nf--shrug .nf-fx-q { opacity: 1; }
+
+/* thinking, hand on chin */
+.nf--chin .nf-arm-r { transform: rotate(14deg); }
+.nf--chin .nf-fore-r { transform: rotate(96deg); }
+.nf--chin .nf-arm-l { transform: rotate(-14deg); }
+.nf--chin .nf-fore-l { transform: rotate(-96deg); }
+.nf--chin .nf-head { animation: nf-ponder 2.2s ease-in-out infinite alternate; }
+.nf--chin .nf-fx-q { opacity: 1; animation: nf-float 1.2s ease-in-out infinite alternate; }
+
+/* stern: hands on hips, shaking her head (scam warnings) */
+.nf--stern .nf-arm-r { transform: rotate(-38deg); }
+.nf--stern .nf-fore-r { transform: rotate(105deg); }
+.nf--stern .nf-arm-l { transform: rotate(38deg); }
+.nf--stern .nf-fore-l { transform: rotate(-105deg); }
+.nf--stern .nf-head { animation: nf-shake .45s ease-in-out 4; }
+.nf--stern .nf-fx-bang { opacity: 1; }
+.nf--stern .nf-smile { opacity: 0; }
+.nf--stern .nf-frown { opacity: 1; }
+
+/* listening while you type */
+.nf--listen .nf-head { transform: rotate(8deg); }
+.nf--listen .nf-body { transform: rotate(2deg); }
+.nf--listen .nf-arm-l { transform: rotate(4deg); }
+.nf--listen .nf-arm-r { transform: rotate(-4deg); }
+
+/* mouth while talking */
+.nf--talking .nf-mouth { animation: nf-mouth .26s steps(2, jump-none) infinite alternate; transform-origin: 40px 38px; }
+.nf--talking .nf-smile, .nf--talking .nf-frown { opacity: 0 !important; }
+
+@keyframes nf-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.01, 1.018); } }
+@keyframes nf-look { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
+@keyframes nf-blink { 0%, 45%, 50%, 100% { transform: scaleY(1); } 47.5% { transform: scaleY(.1); } }
+@keyframes nf-step { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+@keyframes nf-swing-l { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+@keyframes nf-swing-r { from { transform: rotate(-18deg); } to { transform: rotate(16deg); } }
+@keyframes nf-bob { from { transform: translateY(0); } to { transform: translateY(-1.8px); } }
+@keyframes nf-drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(6px); opacity: 0; } }
+@keyframes nf-read { 0%, 100% { transform: translate(-1px, 1px); } 50% { transform: translate(1px, 1px); } }
+@keyframes nf-flip { 0%, 70%, 100% { opacity: 1; } 85% { opacity: .2; } }
+@keyframes nf-talk-upper { from { transform: rotate(-18deg); } to { transform: rotate(-34deg); } }
+@keyframes nf-talk-fore { from { transform: rotate(55deg); } to { transform: rotate(95deg); } }
+@keyframes nf-nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg) translateY(.6px); } }
+@keyframes nf-wave { from { transform: rotate(-28deg); } to { transform: rotate(22deg); } }
+@keyframes nf-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-14px); } }
+@keyframes nf-twinkle { from { transform: scale(.8); } to { transform: scale(1.15); } }
+@keyframes nf-ponder { from { transform: rotate(5deg); } to { transform: rotate(10deg) translateY(-.6px); } }
+@keyframes nf-float { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes nf-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes nf-mouth { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf *, .ns-walker { animation: none !important; transition: none !important; }
+}
