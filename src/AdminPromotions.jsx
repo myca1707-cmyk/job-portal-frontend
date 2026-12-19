@@ -36,6 +36,7 @@ function PromoCard({ p, apiBase, adminKey, onChanged, setMsg, setError }) {
   const [design, setDesign] = useState({ ad_headline: p.ad_headline || "", ad_tagline: p.ad_tagline || "", ad_cta: p.ad_cta || "" });
   const [sizeKey, setSizeKey] = useState(p.channels.includes("youtube") ? "youtube" : "whatsapp");
   const [ytLink, setYtLink] = useState("");
+  const [fixLink, setFixLink] = useState("");
   const [waRef, setWaRef] = useState("");
   const [busy, setBusy] = useState("");
   const job = p.job || {};
@@ -174,6 +175,14 @@ function PromoCard({ p, apiBase, adminKey, onChanged, setMsg, setError }) {
                   <input placeholder="https://youtube.com/shorts/..." value={ytLink} onChange={(e) => setYtLink(e.target.value)} />
                   <button type="button" className="ac-btn ac-btn-sm" disabled={!!busy || !ytLink.trim()} onClick={() => call("/posted", { channel: "youtube", link: ytLink.trim() }, "POST", "yt")}>
                     {busy === "yt" ? "Saving..." : "▶ Mark YouTube as posted"}
+                  </button>
+                </div>
+              )}
+              {ytDone && (
+                <div className="pm-post">
+                  <input placeholder="Change the YouTube video link: https://youtube.com/shorts/..." value={fixLink} onChange={(e) => setFixLink(e.target.value)} />
+                  <button type="button" className="ac-btn ac-btn-ghost ac-btn-sm" disabled={!!busy || !fixLink.trim()} onClick={async () => { if (await call("/youtube-link", { link: fixLink.trim() }, "POST", "fix")) setFixLink(""); }}>
+                    {busy === "fix" ? "Saving..." : "Update YouTube link"}
                   </button>
                 </div>
               )}
