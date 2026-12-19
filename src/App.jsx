@@ -26,6 +26,7 @@ import AdminCandidates from "./AdminCandidates";
 import AdminJobs from "./AdminJobs";
 import AdminJobReports from "./AdminJobReports";
 import AdminPromotions from "./AdminPromotions";
+import { HeardFromField, SignupSources, savedSource } from "./SignupSource";
 import JobPromotion from "./JobPromotion";
 import AdminPackages from "./AdminPackages";
 import ReportJobButton from "./ReportJob";
@@ -2166,6 +2167,7 @@ function CandidateSignupForm({ onSuccess }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [consentRequired, setConsentRequired] = useState(false);
   const [consentMarketing, setConsentMarketing] = useState(false);
+  const [heardFrom, setHeardFrom] = useState(savedSource);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -2204,6 +2206,7 @@ function CandidateSignupForm({ onSuccess }) {
           privacy_policy_version: PRIVACY_POLICY_VERSION,
           accepted_terms: consentRequired,
           age_confirmed: consentRequired,
+          heard_from: heardFrom || undefined,
         }),
       });
 
@@ -2247,6 +2250,7 @@ function CandidateSignupForm({ onSuccess }) {
           <label>Confirm password</label>
           <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
         </div>
+        <HeardFromField value={heardFrom} onChange={setHeardFrom} />
 
         <SignupConsent
           consentRequired={consentRequired}
@@ -2273,6 +2277,7 @@ function RecruiterSignupForm({ onSuccess }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [consentRequired, setConsentRequired] = useState(false);
   const [consentMarketing, setConsentMarketing] = useState(false);
+  const [heardFrom, setHeardFrom] = useState(savedSource);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -2312,6 +2317,7 @@ function RecruiterSignupForm({ onSuccess }) {
           privacy_policy_version: PRIVACY_POLICY_VERSION,
           accepted_terms: consentRequired,
           age_confirmed: consentRequired,
+          heard_from: heardFrom || undefined,
         }),
       });
 
@@ -2359,6 +2365,7 @@ function RecruiterSignupForm({ onSuccess }) {
           <label>Confirm password</label>
           <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
         </div>
+        <HeardFromField value={heardFrom} onChange={setHeardFrom} />
 
         <SignupConsent
           consentRequired={consentRequired}
@@ -7573,6 +7580,7 @@ function AdminDashboard({ adminKey, onBack }) {
               </div>
             )}
             <AdminAnalytics adminKey={adminKey} />
+            <SignupSources apiBase={API_BASE} adminKey={adminKey} />
           </>
         )}
 
