@@ -25,6 +25,8 @@ import MaintenanceReports from "./MaintenanceReports";
 import AdminCandidates from "./AdminCandidates";
 import AdminJobs from "./AdminJobs";
 import AdminJobReports from "./AdminJobReports";
+import AdminPromotions from "./AdminPromotions";
+import JobPromotion from "./JobPromotion";
 import AdminPackages from "./AdminPackages";
 import ReportJobButton from "./ReportJob";
 import RecruiterPackages, { LockedFeature, TokenChip, TokenConfirm } from "./RecruiterPackages";
@@ -302,6 +304,13 @@ const SV_SERVICES = [
     icon: "M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 2v6h6M8 13h8M8 17h6",
   },
   {
+    id: "minis",
+    name: "Coretech Minis",
+    tagline: "Short job videos: swipe through new openings and apply in one tap.",
+    tag: "Free",
+    icon: "M4 4h16v16H4zM10 9l5 3-5 3z",
+  },
+  {
     id: "verify",
     name: "Verify your offer letter",
     tagline: "Got an offer letter or LOI? Check it's genuine before you resign or pay anyone.",
@@ -563,6 +572,17 @@ function ServicesPage({ onCampusExploration, onHire }) {
                 <li>No sign-up needed to try it</li>
               </ul>
               <button type="button" className="ca-btn ca-btn-primary" onClick={() => setShowResumeConsent(true)}>Open the resume builder</button>
+            </div>
+          )}
+
+          {active.id === "minis" && (
+            <div className="sv-resume">
+              <ul>
+                <li>New jobs as short videos, also posted on our YouTube channel</li>
+                <li>Plus quick tips on resumes and interviews</li>
+                <li>On a job video, tap "Apply free" to open the job</li>
+              </ul>
+              <div className="sv-minis-embed"><CoretechMinis /></div>
             </div>
           )}
 
@@ -1196,8 +1216,33 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
+function useJobMinis() {
+  // Job ads the Super Admin published on Coretech Minis (each is a YouTube Short of a live job)
+  const [jobMinis, setJobMinis] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_BASE}/minis`)
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => {
+        if (!alive) return;
+        setJobMinis((d.items || []).filter((it) => it.youtube_url).map((it) => ({
+          key: it.post_id,
+          title: [it.job.title, it.job.company_name].filter(Boolean).join(" · "),
+          tag: "Job ad",
+          videoUrl: it.youtube_url,
+          jobId: it.job.id,
+          meta: [it.job.location, it.job.salary].filter(Boolean).join(" · "),
+        })));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return jobMinis;
+}
+
 function CoretechMinis() {
-  const minis = CORETECH_MINIS;
+  const jobMinis = useJobMinis();
+  const minis = useMemo(() => [...jobMinis, ...CORETECH_MINIS], [jobMinis]);
   const AUTO_MS = 5000;
   const reduced = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
@@ -1303,7 +1348,7 @@ function CoretechMinis() {
           };
           return (
             <div
-              key={m.title}
+              key={m.key || m.title}
               className={"ca-mini" + (isActive ? " active" : "")}
               style={style}
               onClick={() => onCardClick(i, m)}
@@ -1346,6 +1391,12 @@ function CoretechMinis() {
         <div className="ca-caption-text" key={index}>
           <span className="ca-caption-tag">{active.tag}</span>
           <strong>{active.title}</strong>
+          {active.jobId && (
+            <span className="ca-caption-job">
+              {active.meta && <small>{active.meta}</small>}
+              <Link to={`/jobs/${active.jobId}`} className="ca-caption-apply">Apply free →</Link>
+            </span>
+          )}
         </div>
       </div>
 
@@ -1356,7 +1407,7 @@ function CoretechMinis() {
         <div className="ca-dots" role="tablist" aria-label="Choose a video">
           {minis.map((m, i) => (
             <button
-              key={m.title}
+              key={m.key || m.title}
               type="button"
               role="tab"
               aria-selected={i === index}
@@ -3094,7 +3145,7 @@ function PostJobForm({ token, onPosted }) {
       setNonDiscriminationAck(false);
       setTouched({});
       setStep(0);
-      onPosted();
+      onPosted(data);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -3404,6 +3455,7 @@ const JOB_POST_COST = 10; // CT tokens per new job post (the server decides; thi
 
 function PostJobPage({ token, tokensLeft = null, onTokensChanged }) {
   const [posted, setPosted] = useState(false);
+  const [lastJobId, setLastJobId] = useState(null); // offered first in the YouTube/WhatsApp ad panel
   const short = tokensLeft != null && tokensLeft < JOB_POST_COST;
 
   return (
@@ -3421,13 +3473,15 @@ function PostJobPage({ token, tokensLeft = null, onTokensChanged }) {
       </p>
       <PostJobForm
         token={token}
-        onPosted={() => {
+        onPosted={(job) => {
+          if (job && job.id) setLastJobId(job.id);
           setPosted(true);
           setTimeout(() => setPosted(false), 3000);
           if (onTokensChanged) onTokensChanged();
         }}
       />
       {posted && <p className="msg-success">Job posted successfully. {JOB_POST_COST} CT tokens used.</p>}
+      <JobPromotion apiBase={API_BASE} token={token} justPostedJobId={lastJobId} />
     </div>
   );
 }
@@ -7365,6 +7419,7 @@ const ADMIN_SECTIONS = [
   ["packages", "Packages", "🪙"],
   ["jobs", "Jobs", "💼"],
   ["jobreports", "Job reports", "🚩"],
+  ["adrequests", "Ad requests", "📣"],
   ["privacy", "Privacy & DPDP", "🔐"],
   ["reports", "Maintenance", "🛡️"],
   ["contact", "Contact queries", "✉️"],
@@ -7380,6 +7435,7 @@ function AdminDashboard({ adminKey, onBack }) {
   const [reportCount, setReportCount] = useState(0);
   const [packageCount, setPackageCount] = useState(0);
   const [privacyCount, setPrivacyCount] = useState(0);
+  const [adCount, setAdCount] = useState(0);
 
   useEffect(() => {
     fetch(`${API_BASE}/admin/dashboard`, { headers: { "X-Admin-Key": adminKey } })
@@ -7398,6 +7454,10 @@ function AdminDashboard({ adminKey, onBack }) {
     fetch(`${API_BASE}/admin/packages/summary`, { headers: { "X-Admin-Key": adminKey } })
       .then((res) => (res.ok ? res.json() : null))
       .then((sum) => setPackageCount(sum ? sum.pending : 0))
+      .catch(() => {});
+    fetch(`${API_BASE}/admin/promotions/summary`, { headers: { "X-Admin-Key": adminKey } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((sum) => setAdCount(sum ? sum.pending : 0))
       .catch(() => {});
     fetch(`${API_BASE}/privacy/admin/overview`, { headers: { "X-Admin-Key": adminKey } })
       .then((res) => (res.ok ? res.json() : null))
@@ -7438,6 +7498,7 @@ function AdminDashboard({ adminKey, onBack }) {
               {key === "jobreports" && reportCount > 0 && <span className="ac-count">{reportCount}</span>}
               {key === "packages" && packageCount > 0 && <span className="ac-count">{packageCount}</span>}
               {key === "privacy" && privacyCount > 0 && <span className="ac-count">{privacyCount}</span>}
+              {key === "adrequests" && adCount > 0 && <span className="ac-count">{adCount}</span>}
             </button>
           ))}
         </nav>
@@ -7452,7 +7513,7 @@ function AdminDashboard({ adminKey, onBack }) {
         <div className="ac-mobile-nav">
           {ADMIN_SECTIONS.map(([key, label, icon]) => (
             <button key={key} type="button" className={section === key ? "is-active" : ""} onClick={() => go(key)}>
-              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}{key === "packages" && packageCount > 0 ? ` (${packageCount})` : ""}{key === "privacy" && privacyCount > 0 ? ` (${privacyCount})` : ""}
+              {icon} {label}{key === "recruiters" && pendingCount > 0 ? ` (${pendingCount})` : ""}{key === "jobreports" && reportCount > 0 ? ` (${reportCount})` : ""}{key === "packages" && packageCount > 0 ? ` (${packageCount})` : ""}{key === "privacy" && privacyCount > 0 ? ` (${privacyCount})` : ""}{key === "adrequests" && adCount > 0 ? ` (${adCount})` : ""}
             </button>
           ))}
           <button type="button" onClick={onBack}>Log out</button>
@@ -7485,6 +7546,12 @@ function AdminDashboard({ adminKey, onBack }) {
               <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", borderColor: "#DDD6FE", background: "#F5F3FF" }}>
                 <span>🪙 <b>{packageCount}</b> package request{packageCount === 1 ? "" : "s"} waiting for your approval.</span>
                 <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("packages")}>Review requests</button>
+              </div>
+            )}
+            {adCount > 0 && (
+              <div className="ac-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", borderColor: "#FDE68A", background: "#FFFBEB" }}>
+                <span>📣 <b>{adCount}</b> YouTube/WhatsApp ad request{adCount === 1 ? "" : "s"} waiting for your approval.</span>
+                <button type="button" className="ac-btn ac-btn-sm" onClick={() => go("adrequests")}>Review ad requests</button>
               </div>
             )}
             {reportCount > 0 && (
@@ -7524,6 +7591,8 @@ function AdminDashboard({ adminKey, onBack }) {
         {section === "packages" && <AdminPackages apiBase={API_BASE} adminKey={adminKey} onCountChange={setPackageCount} />}
 
         {section === "jobreports" && <AdminJobReports apiBase={API_BASE} adminKey={adminKey} onCountChange={setReportCount} />}
+
+        {section === "adrequests" && <AdminPromotions apiBase={API_BASE} adminKey={adminKey} onCountChange={setAdCount} />}
 
         {section === "privacy" && <AdminPrivacy apiBase={API_BASE} adminKey={adminKey} />}
 
