@@ -130,6 +130,7 @@ export default function NatashaStage({ cue, hidden = false }) {
   if (hidden) return null;
   return (
     <div className={"ns-stage" + (bookOut ? " book-out" : "")} aria-hidden="true">
+      <div className="ns-scene">
       <div className="ns-door" />
       <div className="ns-window" />
       <div className="ns-poster">CORETECH<small>Talents · Hosur</small></div>
@@ -160,6 +161,7 @@ export default function NatashaStage({ cue, hidden = false }) {
         <div className={"ns-face " + face}>
           <NatashaFigure pose={pose} talking={pose === "talk"} height={118} />
         </div>
+      </div>
       </div>
     </div>
   );

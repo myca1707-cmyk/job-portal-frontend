@@ -293,7 +293,7 @@ export default function ChatbotWidget() {
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z" /></svg>
             </button>
           </form>
-          <p className="nt-fine">Natasha is a virtual assistant. For anything else, email info@coretechtalents.com</p>
+          <p className="nt-fine">Virtual assistant · info@coretechtalents.com</p>
         </section>
       )}
 

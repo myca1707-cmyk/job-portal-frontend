@@ -1,10 +1,12 @@
 /* ================= Natasha's room (top of the chat) ================= */
 .ns-stage {
-  position: relative; height: 150px; flex: 0 0 auto; overflow: hidden; user-select: none;
+  position: relative; height: 104px; flex: 0 0 auto; overflow: hidden; user-select: none;
   background: linear-gradient(180deg, #F5EDFF 0%, #FDF2F8 72%);
   border-bottom: 1px solid #F3E8FF;
 }
 .ns-stage.is-small { height: 0; border-bottom: 0; }
+/* the room is drawn at full size and scaled down to fit the compact chat */
+.ns-scene { position: absolute; left: 0; bottom: 0; width: calc(100% / 0.69); height: 150px; transform: scale(0.69); transform-origin: left bottom; }
 .ns-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, #E9D5FF, #DDD6FE); }
 .ns-floor::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(124, 58, 237, .10) 46px 48px); }
 .ns-skirting { position: absolute; left: 0; right: 0; bottom: 26px; height: 5px; background: #fff; opacity: .8; }
