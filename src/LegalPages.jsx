@@ -18,8 +18,8 @@ const LEGAL_INFO = {
   grievanceEmail: "info@coretechtalents.com", // ideally a separate inbox, e.g. grievance@coretechtalents.com
   grievancePhone: "", // optional, e.g. "+91 98xxxxxxxx"
   jurisdiction: "Hosur / Krishnagiri, Tamil Nadu",
-  version: "2.1", // backend LEGAL_VERSION 2026-12-17
-  lastUpdated: "17 December 2026",
+  version: "2.2", // backend LEGAL_VERSION 2026-12-22
+  lastUpdated: "22 December 2026",
   // Service providers that process data for us (DPDP "Data Processors")
   processors: [
     { name: "Railway", role: "Backend servers, database and uploaded files (such as resumes)" },
@@ -415,6 +415,15 @@ export function TermsOfService() {
           <li>You are responsible for your assessment questions, answer keys, marks and screening requirements. They must be related to the job and must not be discriminatory.</li>
           <li>Scores, rankings and proctoring warnings are aids. Don't reject a candidate on them alone without a fair look at the application.</li>
           <li>Keep scheduled interviews, or tell candidates about changes in good time.</li>
+          <li id="t-ads">
+            <strong>Advertising your jobs.</strong> By posting a job, you allow {I.brand} to advertise it free of charge on our website, the Coretech Minis video feed, our YouTube channel (including Shorts), our WhatsApp channel and groups, and our other social media pages. An ad may show the job title, company name, location, salary, experience, skills, benefits and Job ID. It never includes any candidate's personal data. You confirm that you are allowed to share these job details publicly.
+            <ul className="legal-list legal-list-compact">
+              <li>On the Enterprise package you can also request ads yourself. Your consent is recorded in the portal, and each ad gets a Post ID.</li>
+              <li>To have an ad taken down, email {I.supportEmail} with the Job ID or Post ID. We remove it from our website straight away and from our YouTube, WhatsApp and social media pages within 3 working days.</li>
+              <li>Closing or pausing a job removes it from Coretech Minis automatically.</li>
+              <li>We cannot remove copies that other people have already shared, saved or downloaded.</li>
+            </ul>
+          </li>
         </ul>
       </Section>
 
@@ -448,7 +457,7 @@ export function TermsOfService() {
       </Section>
 
       <Section id="t-ip" n="9" title="Content & ownership">
-        <p>You own the content you upload, such as your resume, profile or job posts. You let us store it, display it and process it only to run the portal for you, as our Privacy Policy describes. The {I.brand} name, logo, design and software belong to us. Please don't copy them.</p>
+        <p>You own the content you upload, such as your resume, profile or job posts. You let us store it, display it and process it to run the portal for you, as our Privacy Policy describes, and, for job posts, to advertise them as Section 5 explains. The {I.brand} name, logo, design and software belong to us. Please don't copy them.</p>
       </Section>
 
       <Section id="t-suspend" n="10" title="Suspension & closing accounts">

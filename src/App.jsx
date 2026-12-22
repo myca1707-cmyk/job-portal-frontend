@@ -2075,7 +2075,7 @@ function LoginForm({ endpoint, label, onLogin, role }) {
   );
 }
 
-const PRIVACY_POLICY_VERSION = "2026-12-17"; // keep in sync with LEGAL_VERSION in the backend (app/core/legal.py)
+const PRIVACY_POLICY_VERSION = "2026-12-22"; // keep in sync with LEGAL_VERSION in the backend (app/core/legal.py)
 
 function SignupConsent({ consentRequired, setConsentRequired, consentMarketing, setConsentMarketing, error }) {
   const [infoOpen, setInfoOpen] = useState(false);
